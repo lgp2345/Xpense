@@ -105,6 +105,8 @@ export async function findSpaceConflicts(
     }
     return method.call(candidate, input);
   }
-  const rows = await executor.execute(buildSpaceConflictStatement(input));
-  return Array.from(rows) as RentalContractSpaceConflictRecord[];
+  const rows = await executor.execute<RentalContractSpaceConflictRecord>(
+    buildSpaceConflictStatement(input),
+  );
+  return Array.from(rows);
 }

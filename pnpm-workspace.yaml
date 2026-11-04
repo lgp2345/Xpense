@@ -8,9 +8,9 @@ allowBuilds:
 
 catalog:
   '@biomejs/biome': 2.5.1
-  '@types/node': ^24.10.2
-  dotenv-cli: 11.0.0
+  '@types/node': ^26.6.6
+  dotenv-cli: 11.1.0
   turbo: ^2.9.18
-  typescript: ^6.0.3
-  vitest: ^4.0.16
-  zod: ^4.4.3
+  typescript: ^7.0.2
+  vitest: ^5.0.5
+  zod: ^4.6.7

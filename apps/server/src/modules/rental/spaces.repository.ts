@@ -151,10 +151,10 @@ export class SpacesRepository {
     executor: AppDbExecutor = this.db,
   ): Promise<string[]> {
     return Array.from(
-      await executor.execute(
+      await executor.execute<{ id: string }>(
         buildSpaceDescendantIdsQuery(executor, organizationId, propertyId, id),
       ),
-    ).map((row) => String((row as { id: string }).id));
+    ).map((row) => String(row.id));
   }
 
   /** 对当前页空间执行一次合同事实批量查询。 */
