@@ -1,3 +1,5 @@
+import { is, SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { organizations } from "../db/schema/identity.js";
 import { rentalContractSpaces, rentalContracts, rentalSpaces } from "../db/schema.js";
 import { SPACE_CONFLICT_QUERY_ADAPTER } from "../modules/rental/contract-conflicts.queries.js";
@@ -454,43 +456,23 @@ export function createRentalDatabaseFake(
               whereQuery = query;
               return {
                 limit: async (limit: unknown) => {
-                  const whereText = readSqlText(whereQuery).join(" ");
-                  const whereValues = readSqlPrimitiveValues(whereQuery);
-                  const whereChunks =
-                    whereQuery &&
-                    typeof whereQuery === "object" &&
-                    "queryChunks" in whereQuery &&
-                    Array.isArray(whereQuery.queryChunks)
-                      ? (whereQuery.queryChunks as unknown[])
-                      : [];
-                  const [wherePrefix, whereColumn, whereOperator, whereValue, whereSuffix] =
-                    whereChunks;
-                  const organizationIds = [
-                    ...new Set(
-                      whereValues.filter((value) => /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(value)),
-                    ),
-                  ];
+                  if (!is(whereQuery, SQL)) {
+                    throw new Error("Rental test database capability unavailable: select");
+                  }
+                  const query = new PgDialect().sqlToQuery(whereQuery);
+                  const organizationId = query.params[0];
                   if (
                     fromTable !== organizations ||
                     limit !== 1 ||
-                    whereChunks.length !== 5 ||
-                    readSqlText(wherePrefix).join("") !== "" ||
-                    !whereColumn ||
-                    typeof whereColumn !== "object" ||
-                    !("name" in whereColumn) ||
-                    whereColumn.name !== "id" ||
-                    !("table" in whereColumn) ||
-                    whereColumn.table !== organizations ||
-                    readSqlText(whereOperator).join("") !== " = " ||
-                    readSqlChunkValue(whereValue) !== organizationIds[0] ||
-                    readSqlText(whereSuffix).join("") !== "" ||
-                    !whereText.includes("=") ||
-                    organizationIds.length !== 1
+                    query.sql !== '"organizations"."id" = $1' ||
+                    query.params.length !== 1 ||
+                    typeof organizationId !== "string" ||
+                    !/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(organizationId)
                   ) {
                     throw new Error("Rental test database capability unavailable: select");
                   }
-                  return organizationIds[0] === testIds.organization ||
-                    organizationIds[0] === testIds.otherOrganization
+                  return organizationId === testIds.organization ||
+                    organizationId === testIds.otherOrganization
                     ? [{ timezone: "Asia/Shanghai", baseCurrency: "CNY" }]
                     : [];
                 },
@@ -693,16 +675,6 @@ function readSqlText(chunk: unknown): string[] {
   const value = readSqlChunkValue(chunk);
   if (typeof value === "string") return [value];
   if (Array.isArray(value)) return value.flatMap(readSqlText);
-  return [];
-}
-
-function readSqlPrimitiveValues(value: unknown): string[] {
-  if (typeof value === "string") return [value];
-  if (Array.isArray(value)) return value.flatMap(readSqlPrimitiveValues);
-  if (value && typeof value === "object" && "queryChunks" in value)
-    return readSqlPrimitiveValues((value as { queryChunks: unknown[] }).queryChunks);
-  if (value && typeof value === "object" && "value" in value)
-    return readSqlPrimitiveValues((value as { value: unknown }).value);
   return [];
 }
 

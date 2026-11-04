@@ -6,6 +6,8 @@ import {
 } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import type { PermissionKey } from "@xpense/shared";
+import type { SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { describe, expect, it, vi } from "vitest";
 import type { AuthContext } from "../../common/auth/auth-context.js";
 import type { SessionAuthContext } from "../../common/auth/session-auth-context.js";
@@ -445,18 +447,16 @@ describe("MenuRepository", () => {
     });
     expect(from).toHaveBeenCalledWith(menus);
 
-    const condition = where.mock.calls[0]?.[0] as {
-      queryChunks: Array<{ value?: unknown } | unknown>;
-    };
-    expect(condition.queryChunks[1]).toBe(menus.organizationId);
-    expect(condition.queryChunks[2]).toMatchObject({ value: [" = "] });
-    expect(condition.queryChunks[3]).toMatchObject({ value: organizationId });
+    const dialect = new PgDialect();
+    const condition = dialect.sqlToQuery(where.mock.calls[0]?.[0] as SQL);
+    expect(condition.sql).toBe('"menus"."organization_id" = $1');
+    expect(condition.params).toEqual([organizationId]);
 
-    const ordering = orderBy.mock.calls[0] as Array<{ queryChunks: unknown[] }>;
-    expect(ordering[0]?.queryChunks[1]).toBe(menus.sortOrder);
-    expect(ordering[0]?.queryChunks[2]).toMatchObject({ value: [" asc"] });
-    expect(ordering[1]?.queryChunks[1]).toBe(menus.id);
-    expect(ordering[1]?.queryChunks[2]).toMatchObject({ value: [" asc"] });
+    const ordering = orderBy.mock.calls[0] as SQL[];
+    expect(ordering.map((query) => dialect.sqlToQuery(query).sql)).toEqual([
+      '"menus"."sort_order" asc',
+      '"menus"."id" asc',
+    ]);
     expect(select).toHaveBeenCalledOnce();
   });
 

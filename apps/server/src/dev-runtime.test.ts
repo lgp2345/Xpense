@@ -17,7 +17,7 @@ describe("server development runtime", () => {
     ) as ServerPackageManifest;
 
     expect(manifest.scripts?.dev).toBe("dotenv -e ../../.env -- nest start --watch --exec tsx");
-    expect(manifest.devDependencies?.["@nestjs/cli"]).toBe("12.0.0");
+    expect(manifest.devDependencies?.["@nestjs/cli"]).toBe("12.0.11");
   });
 
   it("resolves the shared workspace package to compiled ESM in production", async () => {
