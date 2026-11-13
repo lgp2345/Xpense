@@ -11,6 +11,7 @@ import { AuditModule } from "./modules/audit/audit.module.js";
 import { AuthModule } from "./modules/auth/auth.module.js";
 import { IamModule } from "./modules/iam/iam.module.js";
 import { OrganizationsModule } from "./modules/organizations/organizations.module.js";
+import { PersonalBookkeepingModule } from "./modules/personal-bookkeeping/personal-bookkeeping.module.js";
 import { RentalModule } from "./modules/rental/rental.module.js";
 import { UserModule } from "./modules/user/user.module.js";
 
@@ -25,6 +26,7 @@ import { UserModule } from "./modules/user/user.module.js";
     UserModule,
     AuditModule,
     RentalModule,
+    PersonalBookkeepingModule,
   ],
   providers: [
     {

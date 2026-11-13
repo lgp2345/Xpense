@@ -162,6 +162,7 @@ function renderRouter(router: ReturnType<typeof createAppRouter>, queryClient = 
 
 function createSession(): WebSessionDependency {
   return {
+    personalBookkeepingApi: {} as WebSessionDependency["personalBookkeepingApi"],
     organizationsApi: {} as WebSessionDependency["organizationsApi"],
     authApi: {} as WebSessionDependency["authApi"],
     authStore: createAuthStore(),

@@ -16,6 +16,10 @@ import { ApiError, createApiClient } from "./api-client";
 import { type AuthApi, createAuthApi, type LoginRequest, type UserOrganization } from "./auth-api";
 import { createIamApi, type IamApi } from "./iam-api";
 import { createOrganizationsApi, type OrganizationsApi } from "./organizations-api";
+import {
+  createPersonalBookkeepingApi,
+  type PersonalBookkeepingApi,
+} from "./personal-bookkeeping-api";
 import { createRentalApi, type RentalApi } from "./rental-api";
 import { createRentalBillsApi, type RentalBillsApi } from "./rental-bills-api";
 import { createRentalFinanceApi, type RentalFinanceApi } from "./rental-finance-api";
@@ -41,6 +45,7 @@ export type WebSessionDependency = {
   authStore: AuthStoreApi;
   iamApi: IamApi;
   organizationsApi: OrganizationsApi;
+  personalBookkeepingApi: PersonalBookkeepingApi;
   menuStore: MenuStoreApi;
   rentalApi: RentalApi;
   rentalBillsApi: RentalBillsApi;
@@ -621,6 +626,7 @@ export function createWebSession(options: CreateWebSessionOptions): WebSessionDe
     authStore: options.authStore,
     iamApi,
     organizationsApi: createOrganizationsApi(apiClient),
+    personalBookkeepingApi: createPersonalBookkeepingApi(apiClient),
     menuStore: sessionMenuStore,
     rentalApi,
     rentalBillsApi,

@@ -1,9 +1,8 @@
 import { Link, useMatches, useNavigate, useRouterState } from "@tanstack/react-router";
 import type { RouteKey } from "@xpense/shared";
-import { Building2, ChevronRight, RotateCcw } from "lucide-react";
+import { Building2, ChevronRight, NotebookPen, RotateCcw } from "lucide-react";
 import { type ComponentProps, useMemo } from "react";
 import { useStore } from "zustand";
-
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   Sidebar,
@@ -21,6 +20,7 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { normalizePersonalBookkeepingSearch } from "@/features/personal-bookkeeping/personal-bookkeeping-search";
 import type { WebSessionDependency } from "@/services/web-session";
 import {
   buildNavigationGroups,
@@ -65,6 +65,27 @@ export function AppSidebar({ session }: { session: WebSessionDependency }) {
         <TeamSwitcher session={session} />
       </SidebarHeader>
       <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>个人</SidebarGroupLabel>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                isActive={platformPath === "/personal/bookkeeping"}
+                tooltip="个人记账"
+                render={
+                  <Link
+                    to="/personal/bookkeeping"
+                    search={normalizePersonalBookkeepingSearch({})}
+                    onClick={() => setOpenMobile(false)}
+                  >
+                    <NotebookPen />
+                    <span>个人记账</span>
+                  </Link>
+                }
+              />
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
         {platform
           ? null
           : navigationGroups.map((group) => (

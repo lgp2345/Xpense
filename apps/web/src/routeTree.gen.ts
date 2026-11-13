@@ -23,6 +23,7 @@ import { Route as AuthenticatediamOrganizationSettingsRouteImport } from './rout
 import { Route as AuthenticatediamRolesRouteImport } from './routes/_authenticated/(iam)/roles'
 import { Route as AuthenticatediamSessionsRouteImport } from './routes/_authenticated/(iam)/sessions'
 import { Route as SessionShellAccountPasswordRouteImport } from './routes/_session/_shell/account/password'
+import { Route as SessionShellPersonalBookkeepingRouteImport } from './routes/_session/_shell/personal/bookkeeping'
 import { Route as SessionShellSystemMenuResetRouteImport } from './routes/_session/_shell/system/menu-reset'
 import { Route as AuthenticatedrentalRentalsBillsIndexRouteImport } from './routes/_authenticated/(rental)/rentals/bills/index'
 import { Route as AuthenticatedrentalRentalsBillsBillIdRouteImport } from './routes/_authenticated/(rental)/rentals/bills/$billId'
@@ -107,6 +108,12 @@ const SessionShellAccountPasswordRoute =
   SessionShellAccountPasswordRouteImport.update({
     id: '/account/password',
     path: '/account/password',
+    getParentRoute: () => SessionShellRoute,
+  } as any)
+const SessionShellPersonalBookkeepingRoute =
+  SessionShellPersonalBookkeepingRouteImport.update({
+    id: '/personal/bookkeeping',
+    path: '/personal/bookkeeping',
     getParentRoute: () => SessionShellRoute,
   } as any)
 const SessionShellSystemMenuResetRoute =
@@ -206,6 +213,7 @@ export interface FileRoutesByFullPath {
   '/roles': typeof AuthenticatediamRolesRoute
   '/sessions': typeof AuthenticatediamSessionsRoute
   '/account/password': typeof SessionShellAccountPasswordRoute
+  '/personal/bookkeeping': typeof SessionShellPersonalBookkeepingRoute
   '/system/menu-reset': typeof SessionShellSystemMenuResetRoute
   '/rentals/bills/$billId': typeof AuthenticatedrentalRentalsBillsBillIdRoute
   '/rentals/contracts/$contractId': typeof AuthenticatedrentalRentalsContractsContractIdRoute
@@ -233,6 +241,7 @@ export interface FileRoutesByTo {
   '/roles': typeof AuthenticatediamRolesRoute
   '/sessions': typeof AuthenticatediamSessionsRoute
   '/account/password': typeof SessionShellAccountPasswordRoute
+  '/personal/bookkeeping': typeof SessionShellPersonalBookkeepingRoute
   '/system/menu-reset': typeof SessionShellSystemMenuResetRoute
   '/rentals/bills/$billId': typeof AuthenticatedrentalRentalsBillsBillIdRoute
   '/rentals/contracts/$contractId': typeof AuthenticatedrentalRentalsContractsContractIdRoute
@@ -264,6 +273,7 @@ export interface FileRoutesById {
   '/_authenticated/(iam)/sessions': typeof AuthenticatediamSessionsRoute
   '/_authenticated/(core)/': typeof AuthenticatedcoreIndexRoute
   '/_session/_shell/account/password': typeof SessionShellAccountPasswordRoute
+  '/_session/_shell/personal/bookkeeping': typeof SessionShellPersonalBookkeepingRoute
   '/_session/_shell/system/menu-reset': typeof SessionShellSystemMenuResetRoute
   '/_authenticated/(rental)/rentals/bills/$billId': typeof AuthenticatedrentalRentalsBillsBillIdRoute
   '/_authenticated/(rental)/rentals/contracts/$contractId': typeof AuthenticatedrentalRentalsContractsContractIdRoute
@@ -293,6 +303,7 @@ export interface FileRouteTypes {
     | '/roles'
     | '/sessions'
     | '/account/password'
+    | '/personal/bookkeeping'
     | '/system/menu-reset'
     | '/rentals/bills/$billId'
     | '/rentals/contracts/$contractId'
@@ -320,6 +331,7 @@ export interface FileRouteTypes {
     | '/roles'
     | '/sessions'
     | '/account/password'
+    | '/personal/bookkeeping'
     | '/system/menu-reset'
     | '/rentals/bills/$billId'
     | '/rentals/contracts/$contractId'
@@ -350,6 +362,7 @@ export interface FileRouteTypes {
     | '/_authenticated/(iam)/sessions'
     | '/_authenticated/(core)/'
     | '/_session/_shell/account/password'
+    | '/_session/_shell/personal/bookkeeping'
     | '/_session/_shell/system/menu-reset'
     | '/_authenticated/(rental)/rentals/bills/$billId'
     | '/_authenticated/(rental)/rentals/contracts/$contractId'
@@ -471,6 +484,13 @@ declare module '@tanstack/react-router' {
       path: '/account/password'
       fullPath: '/account/password'
       preLoaderRoute: typeof SessionShellAccountPasswordRouteImport
+      parentRoute: typeof SessionShellRoute
+    }
+    '/_session/_shell/personal/bookkeeping': {
+      id: '/_session/_shell/personal/bookkeeping'
+      path: '/personal/bookkeeping'
+      fullPath: '/personal/bookkeeping'
+      preLoaderRoute: typeof SessionShellPersonalBookkeepingRouteImport
       parentRoute: typeof SessionShellRoute
     }
     '/_session/_shell/system/menu-reset': {
@@ -631,6 +651,7 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
 
 interface SessionShellRouteChildren {
   SessionShellAccountPasswordRoute: typeof SessionShellAccountPasswordRoute
+  SessionShellPersonalBookkeepingRoute: typeof SessionShellPersonalBookkeepingRoute
   SessionShellSystemMenuResetRoute: typeof SessionShellSystemMenuResetRoute
   SessionShellPlatformOrganizationsOrganizationIdRoute: typeof SessionShellPlatformOrganizationsOrganizationIdRoute
   SessionShellPlatformOrganizationsNewRoute: typeof SessionShellPlatformOrganizationsNewRoute
@@ -639,6 +660,7 @@ interface SessionShellRouteChildren {
 
 const SessionShellRouteChildren: SessionShellRouteChildren = {
   SessionShellAccountPasswordRoute: SessionShellAccountPasswordRoute,
+  SessionShellPersonalBookkeepingRoute: SessionShellPersonalBookkeepingRoute,
   SessionShellSystemMenuResetRoute: SessionShellSystemMenuResetRoute,
   SessionShellPlatformOrganizationsOrganizationIdRoute:
     SessionShellPlatformOrganizationsOrganizationIdRoute,

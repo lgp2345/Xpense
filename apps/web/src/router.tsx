@@ -1,7 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createRouter, type RouterHistory, RouterProvider } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-
 import {
   clearPageWorkspacesForUser,
   getBrowserPageWorkspaceStorage,
@@ -14,6 +13,7 @@ import {
   clearOrganizationSettingsQueries,
   clearOrganizationsQueries,
 } from "./services/organizations-query";
+import { clearPersonalBookkeepingQueries } from "./services/personal-bookkeeping-query";
 import { clearRentalQueries } from "./services/rental-query";
 import { type WebSessionDependency, webSession } from "./services/web-session";
 import type { AuthStoreApi } from "./stores/auth-store";
@@ -93,6 +93,7 @@ export function AppRouter({
     let isActive = true;
     let restore = restoreRef.current;
 
+    clearPersonalBookkeepingQueries(queryClient);
     clearRentalQueries(queryClient);
     clearOrganizationsQueries(queryClient);
     clearOrganizationSettingsQueries(queryClient);
@@ -123,6 +124,11 @@ export function AppRouter({
 
   useEffect(() => {
     const unsubscribeAuth = activeSession.authStore.subscribe((state, previousState) => {
+      if (
+        state.currentUser?.id !== previousState.currentUser?.id ||
+        state.status !== "authenticated"
+      )
+        clearPersonalBookkeepingQueries(queryClient);
       if (
         state.currentUser?.id !== previousState.currentUser?.id ||
         !state.currentUser?.isSuperAdmin

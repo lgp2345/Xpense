@@ -26,6 +26,7 @@ function setup(isSuperAdmin = false, roleKey = "owner") {
       role: { key: roleKey } as never,
       permissions: ["organization_settings:read", "organization_settings:update"],
     }),
+    personalBookkeepingApi: {} as WebSessionDependency["personalBookkeepingApi"],
     organizationsApi: { settings: vi.fn().mockResolvedValue(profile), updateSettings },
   } as unknown as WebSessionDependency;
   render(

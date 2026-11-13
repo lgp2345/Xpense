@@ -37,6 +37,7 @@ import {
 } from "../modules/iam/menu.repository.js";
 import { OrganizationOwnerRepository } from "../modules/iam/organization-owner.repository.js";
 import { OrganizationsRepository } from "../modules/organizations/organizations.repository.js";
+import { PersonalEntriesRepository } from "../modules/personal-bookkeeping/personal-entries.repository.js";
 import { BillAdjustmentsRepository } from "../modules/rental/bill-adjustments.repository.js";
 import { BillingStartsRepository } from "../modules/rental/billing-starts.repository.js";
 import { BillsRepository } from "../modules/rental/bills.repository.js";
@@ -54,6 +55,7 @@ import { SpacesRepository } from "../modules/rental/spaces.repository.js";
 import { TenantsRepository } from "../modules/rental/tenants.repository.js";
 import { UserRepository } from "../modules/user/user.repository.js";
 import { TEST_CAPTCHA, TEST_PHONES, type TestAuth, testIds } from "./auth-test-helpers.js";
+import { createPersonalBookkeepingFixture } from "./personal-bookkeeping-fixtures.js";
 import { createRentalFinanceRepositoryFakes } from "./rental-finance-fixtures.js";
 import {
   createRentalDatabaseFake,
@@ -245,6 +247,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(createMemberAccountsRepository(state))
     .overrideProvider(OrganizationsRepository)
     .useValue(createOrganizationsRepository(state))
+    .overrideProvider(PersonalEntriesRepository)
+    .useValue(createPersonalBookkeepingFixture().repository)
     .overrideProvider(UserRepository)
     .useValue(createUserRepository(state))
     .overrideProvider(OrganizationOwnerRepository)

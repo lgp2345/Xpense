@@ -75,6 +75,7 @@ function createHarness() {
   });
   const menuStore = createMenuStore();
   const session = {
+    personalBookkeepingApi: {} as WebSessionDependency["personalBookkeepingApi"],
     organizationsApi: {
       list: vi.fn().mockResolvedValue({
         items: organizations,
