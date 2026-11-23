@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/(core)/")({
     registeredPage: defineRegisteredPage({
       routeKey: "Dashboard",
       cacheParams: params,
-      render: () => <DashboardPageLazy />,
+      render: ({ session }) => <DashboardPageLazy session={session} />,
     }),
   }),
   component: RegisteredRouteLeaf,
