@@ -1,4 +1,4 @@
-import { FastifyAdapter, type NestFastifyApplication } from "@nestjs/platform-fastify";
+import { type NestNodeApplication, NodeAdapter } from "@nestjs/platform-node";
 import { Test } from "@nestjs/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -39,7 +39,7 @@ function restoreTouchedProcessEnv() {
 }
 
 describe("Foundation API", () => {
-  let app: NestFastifyApplication;
+  let app: NestNodeApplication;
 
   beforeEach(async () => {
     restoreTouchedProcessEnv();
@@ -53,10 +53,9 @@ describe("Foundation API", () => {
       .useValue({ execute })
       .compile();
 
-    app = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
+    app = moduleRef.createNestApplication<NestNodeApplication>(new NodeAdapter());
     app.setGlobalPrefix(app.get(ServerConfigService).apiPrefix);
     await app.init();
-    await app.getHttpAdapter().getInstance().ready();
   });
 
   afterEach(async () => {

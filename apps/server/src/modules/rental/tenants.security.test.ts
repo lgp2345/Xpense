@@ -95,7 +95,7 @@ function exposeThroughGlobalFilter(exception: unknown) {
   const host = {
     switchToHttp: () => ({
       getResponse: () => response,
-      getRequest: () => ({ method: "POST", routeOptions: { url: "/tenants/create" } }),
+      getRequest: () => ({ method: "POST", route: { path: "/tenants/create" } }),
     }),
   } as unknown as ArgumentsHost;
   filter.catch(exception, host);

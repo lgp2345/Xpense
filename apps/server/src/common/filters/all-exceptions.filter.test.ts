@@ -22,7 +22,7 @@ function createHarness() {
   const host = {
     switchToHttp: () => ({
       getResponse: () => response,
-      getRequest: () => ({ method: "GET", routeOptions: { url: "/test" } }),
+      getRequest: () => ({ method: "GET", route: { path: "/test" } }),
     }),
   } as unknown as ArgumentsHost;
 

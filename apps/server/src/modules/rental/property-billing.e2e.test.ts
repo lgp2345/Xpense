@@ -5,7 +5,7 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from "@nestjs/core";
-import { FastifyAdapter, type NestFastifyApplication } from "@nestjs/platform-fastify";
+import { type NestNodeApplication, NodeAdapter } from "@nestjs/platform-node";
 import { Test } from "@nestjs/testing";
 import { afterEach, expect, it, vi } from "vitest";
 import { AllExceptionsFilter } from "../../common/filters/all-exceptions.filter.js";
@@ -16,7 +16,7 @@ import { RbacGuard } from "../iam/guards/rbac.guard.js";
 import { PropertyBillingController } from "./property-billing.controller.js";
 import { PropertyBillingService } from "./property-billing.service.js";
 
-let app: NestFastifyApplication;
+let app: NestNodeApplication;
 afterEach(async () => {
   await app?.close();
 });
@@ -90,11 +90,10 @@ it("HTTP 验证、认证、权限、404及读取失败统一映射", async () =>
       },
     })
     .compile();
-  app = module.createNestApplication<NestFastifyApplication>(new FastifyAdapter(), {
+  app = module.createNestApplication<NestNodeApplication>(new NodeAdapter(), {
     logger: false,
   });
   await app.init();
-  await app.getHttpAdapter().getInstance().ready();
   const url = "/rental-period-bills/list?propertyId=00000000-0000-4000-8000-000000000001";
   expect((await app.inject({ method: "GET", url })).statusCode).toBe(401);
   expect(

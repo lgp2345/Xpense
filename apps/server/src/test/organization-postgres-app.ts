@@ -1,4 +1,4 @@
-import { FastifyAdapter, type NestFastifyApplication } from "@nestjs/platform-fastify";
+import { type NestNodeApplication, NodeAdapter } from "@nestjs/platform-node";
 import { Test } from "@nestjs/testing";
 import { AppModule } from "../app.module.js";
 import { ServerConfigService } from "../config/config.service.js";
@@ -10,7 +10,7 @@ import { DB } from "../db/db.tokens.js";
 /** 组织 API 的真实仓储演练入口；唯一数据库由隔离 harness 提供。 */
 export async function createOrganizationPostgresApp(
   db: AppDb,
-): Promise<{ app: NestFastifyApplication; env: ServerEnv }> {
+): Promise<{ app: NestNodeApplication; env: ServerEnv }> {
   const env = parseServerEnv({
     DATABASE_URL: "postgres://unused:unused@localhost:5432/unused",
     JWT_ACCESS_SECRET: "isolated-http-secret-with-32-characters",
@@ -24,10 +24,9 @@ export async function createOrganizationPostgresApp(
     .overrideProvider(ServerConfigService)
     .useValue({ env, apiPrefix: "api", apiBasePath: "/api", webRefreshCookiePath: "/api/auth" })
     .compile();
-  const app = module.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
+  const app = module.createNestApplication<NestNodeApplication>(new NodeAdapter());
   app.setGlobalPrefix("api");
-  await configureHttpApplication(app);
+  configureHttpApplication(app);
   await app.init();
-  await app.getHttpAdapter().getInstance().ready();
   return { app, env };
 }

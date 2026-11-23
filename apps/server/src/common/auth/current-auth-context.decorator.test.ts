@@ -6,7 +6,7 @@ import {
   Injectable,
   UseGuards,
 } from "@nestjs/common";
-import { FastifyAdapter, type NestFastifyApplication } from "@nestjs/platform-fastify";
+import { type NestNodeApplication, NodeAdapter } from "@nestjs/platform-node";
 import { Test } from "@nestjs/testing";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -46,7 +46,7 @@ class TestController {
 CurrentAuthContext()(TestController.prototype, "getAuthContext", 0);
 
 describe("CurrentAuthContext", () => {
-  let app: NestFastifyApplication;
+  let app: NestNodeApplication;
 
   beforeEach(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -54,9 +54,8 @@ describe("CurrentAuthContext", () => {
       providers: [AttachAuthContextGuard],
     }).compile();
 
-    app = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
+    app = moduleRef.createNestApplication<NestNodeApplication>(new NodeAdapter());
     await app.init();
-    await app.getHttpAdapter().getInstance().ready();
   });
 
   afterEach(async () => {

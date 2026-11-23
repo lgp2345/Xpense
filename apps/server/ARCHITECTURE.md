@@ -11,7 +11,7 @@
 ## 技术栈
 
 - NestJS 12
-- Fastify
+- NestJS NodeAdapter（Node.js 原生 HTTP）
 - Drizzle ORM
 - PostgreSQL
 - TypeScript
@@ -51,13 +51,12 @@
 - 事务边界应放在 service 层统一编排。
 - repository 不应自行隐藏复杂业务事务。
 
-## Fastify 集成
+## HTTP 适配器
 
-- NestJS 通过 `@nestjs/platform-fastify` 使用 Fastify adapter。
-- 启动逻辑显式使用 `NestFastifyApplication`。
-- E2E 测试使用 Fastify 的 `app.inject`。
-- Fastify plugin 集中注册，避免分散在业务模块中。
-- 不直接依赖 Express 专属 middleware 或 request/response API。
+- 生产入口和 E2E 测试显式使用 `@nestjs/platform-node` 的 `NodeAdapter`。
+- E2E 测试初始化应用后使用 `app.inject()` 发起请求。
+- 请求 ID、完成日志、CORS 和请求体解析集中在 `configureHttpApplication` 配置。
+- 认证模块通过 NestJS 的 `@Cookies()` 和 HTTP 适配器读写刷新令牌 Cookie。
 
 ## 数据库与一致性
 

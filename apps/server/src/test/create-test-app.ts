@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { FastifyAdapter, type NestFastifyApplication } from "@nestjs/platform-fastify";
+import { type NestNodeApplication, NodeAdapter } from "@nestjs/platform-node";
 import { Test } from "@nestjs/testing";
 import { type ClientType, type PermissionKey, permissionKeys } from "@xpense/shared";
 import { AppModule } from "../app.module.js";
@@ -181,7 +181,7 @@ export type TestState = {
 };
 
 export type TestAppHarness = {
-  app: NestFastifyApplication;
+  app: NestNodeApplication;
   auth: TestAuth;
   state: TestState;
 };
@@ -330,12 +330,11 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
 
   const moduleRef = await moduleBuilder.compile();
 
-  const app = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
+  const app = moduleRef.createNestApplication<NestNodeApplication>(new NodeAdapter());
   const config = app.get(ServerConfigService);
   app.setGlobalPrefix(config.apiPrefix);
-  await configureHttpApplication(app);
+  configureHttpApplication(app);
   await app.init();
-  await app.getHttpAdapter().getInstance().ready();
 
   const tokenService = app.get(TokenService);
 

@@ -98,12 +98,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
     }
 
     if (status >= HttpStatus.INTERNAL_SERVER_ERROR) {
-      const request = ctx.getRequest<{ method: string; routeOptions?: { url?: string } }>();
+      const request = ctx.getRequest<{ method: string; route?: { path: string } }>();
       code = codeForHttpStatus(status);
       this.logger.error({
         event: "request.failed",
         method: request.method,
-        route: request.routeOptions?.url ?? "[unmatched]",
+        route: request.route?.path ?? "[unmatched]",
         statusCode: status,
         error: safeError(exception),
       });

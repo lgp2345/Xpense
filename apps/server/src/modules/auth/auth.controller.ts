@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Cookies,
   Get,
   HttpCode,
   Param,
@@ -10,6 +11,7 @@ import {
   UnauthorizedException,
   UseGuards,
 } from "@nestjs/common";
+import { HttpAdapterHost } from "@nestjs/core";
 import type { AuthTokensResponse, CaptchaChallengeResponse, ClientType } from "@xpense/shared";
 import { CurrentSessionContext } from "../../common/auth/current-session-context.decorator.js";
 import type { SessionAuthContext } from "../../common/auth/session-auth-context.js";
@@ -27,19 +29,11 @@ import { type LoginDto, loginSchema } from "./dto/login.dto.js";
 import { type RefreshDto, refreshSchema } from "./dto/refresh.dto.js";
 import { OptionalAuthGuard } from "./optional-auth.guard.js";
 
-type AuthCookieRequest = {
-  sessionContext?: SessionAuthContext;
-  cookies: Record<string, string | undefined>;
-};
+type RequestCookies = Record<string, string | undefined>;
 
 type AuthLoginRequest = {
   ip?: string;
   headers: Record<string, string | string[] | undefined>;
-};
-
-type AuthCookieReply = {
-  clearCookie(name: string, options: { path: string }): unknown;
-  setCookie(name: string, value: string, options: RefreshCookieOptions): unknown;
 };
 
 type RefreshCookieOptions = {
@@ -57,6 +51,7 @@ export class AuthController {
     private readonly captchaService: CaptchaService,
     private readonly config: ServerConfigService,
     private readonly accountPassword: AccountPasswordService,
+    private readonly adapterHost: HttpAdapterHost,
   ) {}
 
   @Get("captcha")
@@ -70,7 +65,7 @@ export class AuthController {
   async login(
     @Body({ schema: loginSchema }) dto: LoginDto,
     @Req() request: AuthLoginRequest,
-    @Res({ passthrough: true }) reply: AuthCookieReply,
+    @Res({ passthrough: true }) reply: unknown,
   ): Promise<AuthTokensResponse> {
     const tokens = await this.authService.login({
       ...dto,
@@ -91,11 +86,11 @@ export class AuthController {
   @HttpCode(200)
   async refresh(
     @Body({ schema: refreshSchema }) dto: RefreshDto,
-    @Req() request: AuthCookieRequest,
-    @Res({ passthrough: true }) reply: AuthCookieReply,
+    @Cookies() cookies: RequestCookies,
+    @Res({ passthrough: true }) reply: unknown,
   ): Promise<AuthTokensResponse> {
     const bodyRefreshToken = dto.refreshToken;
-    const cookieRefreshToken = request.cookies[this.config.env.WEB_REFRESH_TOKEN_COOKIE];
+    const cookieRefreshToken = cookies[this.config.env.WEB_REFRESH_TOKEN_COOKIE];
     const refreshToken = bodyRefreshToken ?? cookieRefreshToken;
 
     if (!refreshToken) {
@@ -126,16 +121,17 @@ export class AuthController {
   @HttpCode(200)
   @UseGuards(OptionalAuthGuard)
   logout(
-    @Req() request: AuthCookieRequest,
-    @Res({ passthrough: true }) reply: AuthCookieReply,
+    @Req() request: { sessionContext?: SessionAuthContext },
+    @Cookies() cookies: RequestCookies,
+    @Res({ passthrough: true }) reply: unknown,
   ): Promise<void> {
-    reply.clearCookie(this.config.env.WEB_REFRESH_TOKEN_COOKIE, {
+    this.adapterHost.httpAdapter.clearCookie(reply, this.config.env.WEB_REFRESH_TOKEN_COOKIE, {
       path: this.config.webRefreshCookiePath,
     });
 
     return this.authService.logout({
       authContext: request.sessionContext,
-      refreshToken: request.cookies[this.config.env.WEB_REFRESH_TOKEN_COOKIE],
+      refreshToken: cookies[this.config.env.WEB_REFRESH_TOKEN_COOKIE],
     });
   }
 
@@ -145,7 +141,7 @@ export class AuthController {
   async changePassword(
     @CurrentSessionContext() ctx: SessionAuthContext,
     @Body({ schema: changePasswordSchema }) dto: ChangePasswordDto,
-    @Res({ passthrough: true }) reply: AuthCookieReply,
+    @Res({ passthrough: true }) reply: unknown,
   ): Promise<AuthTokensResponse> {
     const tokens = await this.accountPassword.changePassword(ctx, dto);
     if (!this.isWebClient(tokens.clientType))
@@ -203,8 +199,9 @@ export class AuthController {
     return tokens.refreshToken;
   }
 
-  private setRefreshCookie(reply: AuthCookieReply, refreshToken: string): void {
-    reply.setCookie(
+  private setRefreshCookie(reply: unknown, refreshToken: string): void {
+    this.adapterHost.httpAdapter.setCookie(
+      reply,
       this.config.env.WEB_REFRESH_TOKEN_COOKIE,
       refreshToken,
       this.getRefreshCookieOptions(),

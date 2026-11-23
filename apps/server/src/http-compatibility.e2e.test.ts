@@ -1,15 +1,15 @@
 import {
   Body,
   Controller,
+  Cookies,
   Get,
   Logger,
   Module,
   Post,
-  Req,
   ServiceUnavailableException,
 } from "@nestjs/common";
 import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from "@nestjs/core";
-import { FastifyAdapter, type NestFastifyApplication } from "@nestjs/platform-fastify";
+import { type NestNodeApplication, NodeAdapter } from "@nestjs/platform-node";
 import { Test } from "@nestjs/testing";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
@@ -42,8 +42,8 @@ class HttpCompatibilityController {
   }
 
   @Get("cookies")
-  cookies(@Req() request: { cookies: Record<string, string | undefined> }) {
-    return request.cookies;
+  cookies(@Cookies() cookies: Record<string, string | undefined>) {
+    return cookies;
   }
 }
 
@@ -59,17 +59,16 @@ class HttpCompatibilityController {
 class HttpCompatibilityModule {}
 
 describe("NestJS 12 HTTP compatibility", () => {
-  let app: NestFastifyApplication;
+  let app: NestNodeApplication;
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [HttpCompatibilityModule],
     }).compile();
-    app = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
+    app = moduleRef.createNestApplication<NestNodeApplication>(new NodeAdapter());
     app.setGlobalPrefix("api");
-    await configureHttpApplication(app);
+    configureHttpApplication(app);
     await app.init();
-    await app.getHttpAdapter().getInstance().ready();
   });
 
   afterEach(() => vi.restoreAllMocks());
@@ -156,6 +155,18 @@ describe("NestJS 12 HTTP compatibility", () => {
     );
   });
 
+  it("accepts JSON bodies up to the existing one MiB limit", async () => {
+    const url = "/api/compatibility/body";
+    const emptyBody = JSON.stringify({ name: "" });
+    const name = "a".repeat(1024 * 1024 - Buffer.byteLength(emptyBody));
+    const accepted = await app.inject({ method: "POST", url, payload: { name } });
+    expect(accepted.statusCode).toBe(201);
+    expect(accepted.json().data.name.length).toBe(name.length);
+
+    const oversized = await app.inject({ method: "POST", url, payload: { name: `${name}a` } });
+    expect(oversized.statusCode).toBe(413);
+  });
+
   it("keeps malformed JSON as a structured 400 response", async () => {
     const response = await app.inject({
       method: "POST",
@@ -194,6 +205,7 @@ describe("NestJS 12 HTTP compatibility", () => {
     });
 
     expect(response.statusCode).toBe(204);
+    expect(response.headers["access-control-allow-methods"]).toBe("GET,HEAD,POST");
     expect(response.headers["access-control-allow-origin"]).toBe("http://localhost:5173");
     expect(response.headers["access-control-allow-credentials"]).toBe("true");
   });

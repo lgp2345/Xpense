@@ -1,10 +1,10 @@
-import type { NestFastifyApplication } from "@nestjs/platform-fastify";
+import type { NestNodeApplication } from "@nestjs/platform-node";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { createTestApp } from "../test/create-test-app.js";
 
 describe("已移除的独立记账 API", () => {
-  let app: NestFastifyApplication;
+  let app: NestNodeApplication;
 
   beforeAll(async () => {
     ({ app } = await createTestApp({ rental: true }));

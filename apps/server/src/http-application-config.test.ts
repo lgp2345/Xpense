@@ -10,7 +10,7 @@ describe("HTTP application configuration boundary", () => {
 
     for (const source of [mainSource, testAppSource]) {
       expect(source).toContain("configureHttpApplication(app)");
-      expect(source).not.toContain('from "@fastify/cookie"');
+      expect(source).toContain("new NodeAdapter()");
     }
   });
 });
