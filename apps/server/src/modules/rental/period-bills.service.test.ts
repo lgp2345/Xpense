@@ -111,6 +111,17 @@ describe("账期生成事务", () => {
     await h.service.preview(rentalFinanceAuth as never, h.input);
     expect(h.writes).toEqual([]);
   });
+  it("聊天预览从同一账单快照返回币种且 HTTP 预览结构不变", async () => {
+    const h = harness();
+    h.snapshot.context.currencyCode = "EUR";
+
+    const chatPreview = await h.service.previewForChat(rentalFinanceAuth as never, h.input);
+    const httpPreview = await h.service.preview(rentalFinanceAuth as never, h.input);
+
+    expect(chatPreview.currencyCode).toBe("EUR");
+    expect(httpPreview).not.toHaveProperty("currencyCode");
+    expect(h.writes).toEqual([]);
+  });
   it("先头后读数后明细，重放只返回原账单当前状态", async () => {
     const h = harness();
     const preview = await h.service.preview(rentalFinanceAuth as never, h.input);

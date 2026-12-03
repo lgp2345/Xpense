@@ -60,6 +60,21 @@ export class PeriodBillsService {
     auth: AuthContext,
     dto: PreviewRentalPeriodBillRequest,
   ): Promise<RentalPeriodBillPreview> {
+    return this.previewResult(auth, dto).then(({ preview }) => preview);
+  }
+  previewForChat(
+    auth: AuthContext,
+    dto: PreviewRentalPeriodBillRequest,
+  ): Promise<RentalPeriodBillPreview & { currencyCode: string }> {
+    return this.previewResult(auth, dto).then(({ preview, currencyCode }) => ({
+      ...preview,
+      currencyCode,
+    }));
+  }
+  private previewResult(
+    auth: AuthContext,
+    dto: PreviewRentalPeriodBillRequest,
+  ): Promise<{ preview: RentalPeriodBillPreview; currencyCode: string }> {
     this.permissions(auth);
     return this.transactions.run(async (tx) => {
       await this.lock(auth, dto.contractId, tx);
@@ -69,16 +84,19 @@ export class PeriodBillsService {
       );
       const plan = this.plan(source, dto);
       return {
-        version: plan.version,
-        period: plan.period,
-        dueDate: plan.dueDate,
-        defaults: plan.defaults,
-        baselineReadings: plan.baselineReadings,
-        defaultReadings: plan.defaultReadings,
-        lines: plan.lines,
-        amountMinor: plan.amountMinor,
-        missingFields: plan.missingFields,
-        canConfirm: plan.missingFields.length === 0,
+        preview: {
+          version: plan.version,
+          period: plan.period,
+          dueDate: plan.dueDate,
+          defaults: plan.defaults,
+          baselineReadings: plan.baselineReadings,
+          defaultReadings: plan.defaultReadings,
+          lines: plan.lines,
+          amountMinor: plan.amountMinor,
+          missingFields: plan.missingFields,
+          canConfirm: plan.missingFields.length === 0,
+        },
+        currencyCode: source.context.currencyCode,
       };
     });
   }
