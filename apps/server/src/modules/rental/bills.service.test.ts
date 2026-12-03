@@ -203,7 +203,7 @@ async function harness(source = rentalBillingSource()) {
 }
 
 describe("全租期预览与幂等写入", () => {
-  it("押金输入元数据涵盖全计划，日期齐全后仍可辨别和修改新增项", async () => {
+  it("押金预览涵盖全计划但不写账单，日期齐全后仍可辨别新增项", async () => {
     const h = await harness(
       rentalBillingSource({ endDate: "2055-12-31", paymentIntervalMonths: 1 }),
     );
@@ -223,6 +223,11 @@ describe("全租期预览与幂等写入", () => {
       "depositInputs",
       expect.arrayContaining([expect.objectContaining({ label: "租赁押金" })]),
     );
+    expect(h.repository.insertBills).not.toHaveBeenCalled();
+    expect(h.state.bills).toHaveLength(0);
+    expect(h.state.generations).toHaveLength(0);
+    expect(h.state.audits).toHaveLength(0);
+    expect(h.state.financeRequests).toHaveLength(0);
     await h.module.close();
   });
 

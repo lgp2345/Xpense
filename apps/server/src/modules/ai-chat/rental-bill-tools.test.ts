@@ -393,8 +393,18 @@ describe("租赁账单聊天工具", () => {
   it("工具输入均可输出 JSON Schema，租赁模块只向聊天层导出所需服务", () => {
     const h = harness();
     for (const tool of h.tools.listAvailable(context(allPreviewPermissions))) {
-      expect(tool.inputSchema.toJSONSchema({ io: "input" })).toMatchObject({ type: "object" });
+      expect(tool.inputSchema.toJSONSchema({ io: "input" })).toMatchObject({
+        type: "object",
+        additionalProperties: false,
+      });
     }
+    expect(h.tools.listAvailable(context(allPreviewPermissions)).map(({ name }) => name)).toEqual([
+      "list_bills",
+      "get_bill",
+      "preview_deposits",
+      "get_period_bill_context",
+      "preview_period_bill",
+    ]);
     const exports = Reflect.getMetadata(MODULE_METADATA.EXPORTS, RentalModule);
     expect(exports).toEqual(
       expect.arrayContaining([BillsReadService, BillsService, PeriodBillsService]),
