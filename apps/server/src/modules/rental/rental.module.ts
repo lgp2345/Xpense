@@ -124,5 +124,6 @@ import { TenantsPolicyService } from "./tenants-policy.service.js";
     TenantsPolicyService,
     TenantsService,
   ],
+  exports: [ContractsService, ContractReferenceService, PropertiesService, SpacesService],
 })
 export class RentalModule {}
