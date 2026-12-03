@@ -1,0 +1,20 @@
+import { Module } from "@nestjs/common";
+import { AuthModule } from "../auth/auth.module.js";
+import { IamModule } from "../iam/iam.module.js";
+import { AiChatController } from "./ai-chat.controller.js";
+import { AiChatRepository } from "./ai-chat.repository.js";
+import { ChatGenerationRepository } from "./chat-generation.repository.js";
+import { ChatGenerationService } from "./chat-generation.service.js";
+import { CHAT_MODEL, OpenAiChatModel } from "./chat-model.js";
+import { ChatStreamController } from "./chat-stream.controller.js";
+@Module({
+  imports: [AuthModule, IamModule],
+  controllers: [AiChatController, ChatStreamController],
+  providers: [
+    AiChatRepository,
+    ChatGenerationRepository,
+    ChatGenerationService,
+    { provide: CHAT_MODEL, useClass: OpenAiChatModel },
+  ],
+})
+export class AiChatModule {}

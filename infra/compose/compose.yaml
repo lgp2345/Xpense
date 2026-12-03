@@ -6,6 +6,9 @@ x-server-runtime: &server-runtime
     context: ../..
     dockerfile: infra/compose/Dockerfile.server
   environment:
+    - OPEN_API_KEY
+    - OPEN_API_BASE_URL
+    - OPEN_API_MODEL
     - DATABASE_URL=${DATABASE_URL:?DATABASE_URL is required}
     - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET is required}
     - ACCESS_TOKEN_TTL_SECONDS=${ACCESS_TOKEN_TTL_SECONDS:-900}

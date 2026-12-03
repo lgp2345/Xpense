@@ -1,0 +1,78 @@
+import type {
+  ChatConversation,
+  ChatEvent,
+  ChatHistory,
+  ChatSend,
+  ChatSpace,
+  PageResult,
+} from "@xpense/shared";
+import { z } from "zod";
+import type { ApiClient } from "./api-client";
+
+const eventSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("start"),
+    conversationId: z.uuid(),
+    clientRequestId: z.uuid(),
+    messageId: z.uuid(),
+  }),
+  z.object({ type: z.literal("delta"), text: z.string() }),
+  z.object({ type: z.literal("end"), status: z.enum(["completed", "interrupted", "failed"]) }),
+]);
+export async function* readChatStream(
+  stream: ReadableStream<Uint8Array>,
+): AsyncGenerator<ChatEvent> {
+  const reader = stream.getReader(),
+    decoder = new TextDecoder("utf-8", { fatal: true });
+  let buffer = "";
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      buffer += decoder.decode(value, { stream: !done });
+      let split = buffer.indexOf("\n");
+      while (split !== -1) {
+        const line = buffer.slice(0, split);
+        buffer = buffer.slice(split + 1);
+        if (line.trim()) {
+          const event = eventSchema.parse(JSON.parse(line));
+          yield event;
+          if (event.type === "end") return;
+        }
+        split = buffer.indexOf("\n");
+      }
+      if (done) throw new Error("连接已中断，请查看历史记录");
+    }
+  } finally {
+    await reader.cancel().catch(() => undefined);
+    reader.releaseLock();
+  }
+}
+export function createAiChatApi(client: ApiClient) {
+  return {
+    list: (space: ChatSpace, page: number, signal?: AbortSignal) =>
+      client.get<PageResult<ChatConversation>>(
+        `/ai-chat/conversations/list?space=${space}&page=${page}`,
+        { signal },
+      ),
+    create: (space: ChatSpace, clientConversationId: string) =>
+      client.post<ChatConversation>("/ai-chat/conversations/create", {
+        space,
+        clientConversationId,
+      }),
+    history: (
+      space: ChatSpace,
+      conversationId: string,
+      beforeSequence?: number,
+      signal?: AbortSignal,
+    ) =>
+      client.get<ChatHistory>(
+        `/ai-chat/messages/list?space=${space}&conversationId=${encodeURIComponent(conversationId)}${beforeSequence ? `&beforeSequence=${beforeSequence}` : ""}`,
+        { signal },
+      ),
+    async send(input: ChatSend, signal: AbortSignal, emit: (event: ChatEvent) => void) {
+      const stream = await client.postStream("/ai-chat/messages/send", input, signal);
+      for await (const event of readChatStream(stream)) emit(event);
+    },
+  };
+}
+export type AiChatApi = ReturnType<typeof createAiChatApi>;

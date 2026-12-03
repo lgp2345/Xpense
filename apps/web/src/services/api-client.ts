@@ -51,6 +51,7 @@ export type ApiRequestOptions = {
   cancelKey?: string;
   /** 调用方的取消信号，同时用于网络请求和重试等待。 */
   signal?: AbortSignal;
+  stream?: boolean;
   /** 每次实际请求的超时时间，单位毫秒，默认 30 秒。 */
   timeout?: number;
 };
@@ -268,6 +269,7 @@ export function createApiClient(options: ApiClientOptions) {
       ...(body === undefined ? {} : { data: body }),
       headers,
       signal,
+      ...(requestOptions.stream ? { adapter: "fetch", responseType: "stream" as const } : {}),
       timeout: requestOptions.timeout ?? DEFAULT_TIMEOUT_MS,
     };
 
@@ -361,6 +363,14 @@ export function createApiClient(options: ApiClientOptions) {
   }
 
   return {
+    postStream: (path: string, body: unknown, signal: AbortSignal) =>
+      request<ReadableStream<Uint8Array>>("POST", path, body, {
+        signal,
+        stream: true,
+        timeout: 0,
+        retry: false,
+        errorFeedback: "ignore",
+      }),
     get: <T>(path: string, requestOptions?: ApiRequestOptions) =>
       request<T>("GET", path, undefined, requestOptions),
     post: <T>(path: string, body?: unknown, requestOptions?: ApiRequestOptions) =>

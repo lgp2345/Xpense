@@ -36,6 +36,12 @@ const rentalPiiKeySchema = z.string().transform((value, ctx) => {
 
 const serverEnvSchema = z
   .object({
+    OPEN_API_KEY: z.string().trim().optional(),
+    OPEN_API_BASE_URL: z
+      .url({ protocol: /^https?$/ })
+      .or(z.literal(""))
+      .optional(),
+    OPEN_API_MODEL: z.string().trim().optional(),
     DATABASE_URL: z.string().url().refine(hasPostgreSqlProtocol, {
       message: "DATABASE_URL must use a PostgreSQL protocol",
     }),

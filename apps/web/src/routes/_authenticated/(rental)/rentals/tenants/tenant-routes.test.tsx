@@ -69,6 +69,8 @@ function session(api: Partial<RentalApi> = {}): WebSessionDependency {
     error: null,
   });
   return {
+    aiChatApi: {} as WebSessionDependency["aiChatApi"],
+    chatStreams: {} as WebSessionDependency["chatStreams"],
     personalBookkeepingApi: {} as WebSessionDependency["personalBookkeepingApi"],
     organizationsApi: {} as WebSessionDependency["organizationsApi"],
     authApi: { listOrganizations: vi.fn().mockResolvedValue([]) } as never,

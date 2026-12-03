@@ -1,0 +1,101 @@
+import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import type { ChatMessageStatus, ChatSend } from "@xpense/shared";
+import { and, desc, eq } from "drizzle-orm";
+import type { AppDb, AppDbTransaction } from "../../db/db.module.js";
+import { DB } from "../../db/db.tokens.js";
+import { chatMessages as messages, chatConversations as threads } from "../../db/schema/ai-chat.js";
+import { owned } from "./ai-chat.repository.js";
+import { interruptExpired } from "./chat-expiry.js";
+import type { ChatOwner } from "./chat-space.js";
+
+@Injectable()
+export class ChatGenerationRepository {
+  constructor(@Inject(DB) private readonly db: AppDb) {}
+  async reserve(tx: AppDbTransaction, owner: ChatOwner, input: ChatSend) {
+    const { conversationId, clientRequestId } = input;
+    const [thread] = await tx
+      .select()
+      .from(threads)
+      .where(owned(owner, conversationId))
+      .for("update");
+    if (!thread) throw new NotFoundException("会话不存在");
+    await interruptExpired(tx, conversationId);
+    const [previous] = await tx
+      .select()
+      .from(messages)
+      .where(
+        and(
+          eq(messages.conversationId, conversationId),
+          eq(messages.clientRequestId, clientRequestId),
+          eq(messages.role, "assistant"),
+        ),
+      );
+    if (previous) {
+      if (previous.status === "generating") throw new ConflictException("这条回复正在生成");
+      return { kind: "replay" as const, message: previous, status: previous.status };
+    }
+    const rows = (
+      await tx
+        .select()
+        .from(messages)
+        .where(eq(messages.conversationId, conversationId))
+        .orderBy(desc(messages.sequence))
+        .limit(100)
+    ).reverse();
+    const last = rows.at(-1);
+    if (last?.status === "generating") throw new ConflictException("请等待当前回复完成");
+    let sequence = last?.sequence ?? 0;
+    let question: string;
+    if ("text" in input) {
+      question = input.text;
+      await tx.insert(messages).values({
+        conversationId,
+        clientRequestId,
+        sequence: ++sequence,
+        role: "user",
+        content: question,
+        status: "completed",
+      });
+    } else {
+      if (
+        !last ||
+        last.id !== input.retryMessageId ||
+        !(last.status === "failed" || last.status === "interrupted")
+      )
+        throw new ConflictException("仅可重试最近一条中断或失败的回复");
+      const [user] = await tx
+        .select()
+        .from(messages)
+        .where(and(eq(messages.conversationId, conversationId), eq(messages.role, "user")))
+        .orderBy(desc(messages.sequence))
+        .limit(1);
+      if (!user) throw new ConflictException("原问题不存在");
+      question = user.content;
+    }
+    const [reply] = await tx
+      .insert(messages)
+      .values({
+        conversationId,
+        clientRequestId,
+        sequence: ++sequence,
+        role: "assistant",
+        status: "generating",
+      })
+      .returning({ id: messages.id });
+    if (!reply) throw new Error("创建回复失败");
+    await tx
+      .update(threads)
+      .set({
+        updatedAt: new Date(),
+        ...(!last ? { title: Array.from(question).slice(0, 24).join("") } : {}),
+      })
+      .where(eq(threads.id, conversationId));
+    return { kind: "new" as const, message: reply, question, history: rows };
+  }
+  async save(id: string, content: string, status: ChatMessageStatus) {
+    await this.db
+      .update(messages)
+      .set({ content, status, updatedAt: new Date() })
+      .where(and(eq(messages.id, id), eq(messages.status, "generating")));
+  }
+}

@@ -1,5 +1,6 @@
 import type { AuthTokensResponse, ChangePasswordInput, CurrentUserResponse } from "@xpense/shared";
 import type { AxiosInstance } from "axios";
+import { type ChatStreams, createChatStreams } from "@/features/ai-chat/chat-streams";
 import {
   clearInitialPasswordNotice,
   showInitialPasswordNotice,
@@ -12,6 +13,7 @@ import {
   menuStore as defaultMenuStore,
   type MenuStoreApi,
 } from "../stores/menu-store";
+import { type AiChatApi, createAiChatApi } from "./ai-chat-api";
 import { ApiError, createApiClient } from "./api-client";
 import { type AuthApi, createAuthApi, type LoginRequest, type UserOrganization } from "./auth-api";
 import { createIamApi, type IamApi } from "./iam-api";
@@ -41,6 +43,8 @@ export type WebOrganizationAuthApi = {
 
 /** 同一 WEB 会话的领域 API、认证状态和菜单状态，供页面与路由统一使用。 */
 export type WebSessionDependency = {
+  aiChatApi: AiChatApi;
+  chatStreams: ChatStreams;
   authApi: AuthApi;
   authStore: AuthStoreApi;
   iamApi: IamApi;
@@ -613,6 +617,16 @@ export function createWebSession(options: CreateWebSessionOptions): WebSessionDe
       return accessToken;
     },
   });
+  const chatStreams = createChatStreams();
+  options.authStore.subscribe((next, prev) => {
+    if (
+      next.session?.id !== prev.session?.id ||
+      next.currentUser?.id !== prev.currentUser?.id ||
+      next.currentOrganization?.id !== prev.currentOrganization?.id ||
+      next.status !== prev.status
+    )
+      chatStreams.clear();
+  });
   const authApi = createAuthApi(apiClient);
   const iamApi = createIamApi(apiClient);
   const rentalApi = createRentalApi(apiClient);
@@ -624,6 +638,8 @@ export function createWebSession(options: CreateWebSessionOptions): WebSessionDe
   return {
     authApi,
     authStore: options.authStore,
+    aiChatApi: createAiChatApi(apiClient),
+    chatStreams,
     iamApi,
     organizationsApi: createOrganizationsApi(apiClient),
     personalBookkeepingApi: createPersonalBookkeepingApi(apiClient),

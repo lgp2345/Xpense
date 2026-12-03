@@ -41,6 +41,11 @@ function codeForHttpStatus(status: number): string {
 export function configureApiResponse(instance: AxiosInstance): void {
   instance.interceptors.response.use(
     (response) => {
+      if (
+        response.config.responseType === "stream" &&
+        String(response.headers["content-type"]).includes("application/x-ndjson")
+      )
+        return response;
       const payload = response.data;
       const requestId = responseRequestId(response);
       if (!isApiResponse(payload)) {
@@ -68,11 +73,15 @@ export function configureApiResponse(instance: AxiosInstance): void {
         ),
       );
     },
-    (error: unknown) => {
+    async (error: unknown) => {
       if (axios.isCancel(error)) return Promise.reject(error);
       const axiosError = error as AxiosError;
       const status = axiosError.response?.status ?? 0;
-      const payload = axiosError.response?.data;
+      const data = axiosError.response?.data;
+      const payload =
+        axiosError.config?.responseType === "stream" && data instanceof ReadableStream
+          ? await new Response(data).json().catch(() => null)
+          : data;
       const code = isApiResponse(payload) ? payload.code : codeForHttpStatus(status);
       const message = isApiResponse(payload) ? payload.message : "请求失败，请稍后重试";
       return Promise.reject(

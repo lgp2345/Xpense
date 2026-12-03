@@ -10,6 +10,8 @@ import { createMenuStore } from "../stores/menu-store";
 
 function createSession(): WebSessionDependency {
   return {
+    aiChatApi: {} as WebSessionDependency["aiChatApi"],
+    chatStreams: {} as WebSessionDependency["chatStreams"],
     personalBookkeepingApi: {} as WebSessionDependency["personalBookkeepingApi"],
     organizationsApi: {} as WebSessionDependency["organizationsApi"],
     authApi: {} as WebSessionDependency["authApi"],

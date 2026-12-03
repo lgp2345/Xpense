@@ -1,3 +1,4 @@
+export * from "./schema/ai-chat.js";
 export * from "./schema/identity.js";
 export * from "./schema/personal-bookkeeping.js";
 export * from "./schema/rental.js";

@@ -1,0 +1,29 @@
+import { chatSpaces } from "@xpense/shared";
+import { z } from "zod";
+
+/** 会话列表和历史记录使用服务端认证身份确定具体空间。 */
+const space = z.enum(chatSpaces);
+const pageSize = z.coerce.number().int().min(1).max(100).default(30);
+export const listSchema = z.strictObject({
+  space,
+  pageSize,
+  page: z.coerce.number().int().min(1).max(1000000).default(1),
+});
+export const createSchema = z.strictObject({ space, clientConversationId: z.uuid() });
+export const historySchema = z.strictObject({
+  space,
+  conversationId: z.uuid(),
+  pageSize,
+  beforeSequence: z.coerce.number().int().positive().optional(),
+});
+export type ListDto = z.output<typeof listSchema>;
+export type CreateDto = z.output<typeof createSchema>;
+export type HistoryDto = z.output<typeof historySchema>;
+
+/** 普通提问和重试互斥，客户端请求标识用于同一轮的幂等重放。 */
+const sendBase = { space, conversationId: z.uuid(), clientRequestId: z.uuid() };
+export const sendSchema = z.union([
+  z.strictObject({ ...sendBase, text: z.string().trim().min(1).max(8000) }),
+  z.strictObject({ ...sendBase, retryMessageId: z.uuid() }),
+]);
+export type SendDto = z.output<typeof sendSchema>;

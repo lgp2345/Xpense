@@ -5,6 +5,7 @@ import { useStore } from "zustand";
 import { CommandMenu } from "@/components/command-menu";
 import { Button } from "@/components/ui/button";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { ChatLauncher, pageChatSpace } from "@/features/ai-chat/chat-launcher";
 import { OrganizationCurrencyProvider } from "@/features/organizations/organization-currency";
 import type { AppRouterContext } from "@/routes/__root";
 import type { WebSessionDependency } from "@/services/web-session";
@@ -47,6 +48,7 @@ export function AuthenticatedLayout({
   const accessScope = useStore(session.authStore, (state) => state.accessScope);
   const authStatus = useStore(session.authStore, (state) => state.status);
   const userId = useStore(session.authStore, (state) => state.currentUser?.id ?? null);
+  const sessionId = useStore(session.authStore, (state) => state.session?.id);
   const currencyCode = useStore(
     session.authStore,
     (state) => state.currentOrganization?.baseCurrency ?? null,
@@ -161,6 +163,14 @@ export function AuthenticatedLayout({
             )}
           </main>
         </SidebarInset>
+        {userId && sessionId && (
+          <ChatLauncher
+            key={JSON.stringify([userId, sessionId, organizationId])}
+            identity={JSON.stringify([userId, sessionId, organizationId])}
+            session={session}
+            space={pageChatSpace(href.split(/[?#]/)[0] ?? "/", accessScope)}
+          />
+        )}
         {accessScope !== "platform" ? <CommandMenu session={session} /> : null}
       </SidebarProvider>
     </OrganizationCurrencyProvider>
