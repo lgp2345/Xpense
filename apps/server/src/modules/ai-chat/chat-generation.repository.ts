@@ -1,11 +1,12 @@
 import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
-import type { ChatMessageStatus, ChatSend } from "@xpense/shared";
-import { and, desc, eq } from "drizzle-orm";
+import type { ChatMessageStatus, ChatSend, PermissionKey } from "@xpense/shared";
+import { and, desc, eq, sql } from "drizzle-orm";
 import type { AppDb, AppDbTransaction } from "../../db/db.module.js";
 import { DB } from "../../db/db.tokens.js";
 import { chatMessages as messages, chatConversations as threads } from "../../db/schema/ai-chat.js";
 import { owned } from "./ai-chat.repository.js";
 import { interruptExpired } from "./chat-expiry.js";
+import type { ChatReplyAccess } from "./chat-reply-access.js";
 import type { ChatOwner } from "./chat-space.js";
 
 @Injectable()
@@ -97,5 +98,24 @@ export class ChatGenerationRepository {
       .update(messages)
       .set({ content, status, updatedAt: new Date() })
       .where(and(eq(messages.id, id), eq(messages.status, "generating")));
+  }
+
+  async recordReplyAccess(id: string, access: ChatReplyAccess): Promise<void> {
+    const updated = await this.db
+      .update(messages)
+      .set({
+        requiredPermissions: sql<PermissionKey[]>`ARRAY(
+          SELECT DISTINCT item.permission
+          FROM unnest(${messages.requiredPermissions} || ${sql.param(access.requiredPermissions, messages.requiredPermissions)}::text[]) AS item(permission)
+          ORDER BY item.permission
+        )::text[]`,
+        containsContact: sql<boolean>`${messages.containsContact} OR ${access.containsContact}`,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(eq(messages.id, id), eq(messages.role, "assistant"), eq(messages.status, "generating")),
+      )
+      .returning({ id: messages.id });
+    if (updated.length === 0) throw new ConflictException("只能为生成中的助手回复记录权限依赖");
   }
 }

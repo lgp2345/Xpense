@@ -5,6 +5,7 @@ import type { AppDb, AppDbExecutor } from "../../db/db.module.js";
 import { DB } from "../../db/db.tokens.js";
 import { chatMessages as messages, chatConversations as threads } from "../../db/schema/ai-chat.js";
 import { interruptExpired } from "./chat-expiry.js";
+import { type ChatReplyAuthContext, visibleReplyContent } from "./chat-reply-access.js";
 import type { ChatOwner } from "./chat-space.js";
 import type { HistoryDto, ListDto } from "./dto/ai-chat.dto.js";
 export function owned(owner: ChatOwner, id?: string) {
@@ -49,7 +50,11 @@ export class AiChatRepository {
       .onConflictDoNothing();
     return summary(await this.find(this.db, owner, id));
   }
-  async history(owner: ChatOwner, input: HistoryDto): Promise<ChatHistory> {
+  async history(
+    owner: ChatOwner,
+    input: HistoryDto,
+    authContext: ChatReplyAuthContext,
+  ): Promise<ChatHistory> {
     await this.find(this.db, owner, input.conversationId);
     await interruptExpired(this.db, input.conversationId);
     const rows = await this.db
@@ -60,6 +65,7 @@ export class AiChatRepository {
         role: messages.role,
         status: messages.status,
         content: messages.content,
+        requiredPermissions: messages.requiredPermissions,
       })
       .from(messages)
       .where(
@@ -73,6 +79,10 @@ export class AiChatRepository {
     const more = rows.length > input.pageSize;
     if (more) rows.pop();
     rows.reverse();
-    return { items: rows, beforeSequence: more ? (rows[0]?.sequence ?? null) : null };
+    const items = rows.map(({ requiredPermissions, ...message }) => ({
+      ...message,
+      content: visibleReplyContent(authContext, requiredPermissions, message.content),
+    }));
+    return { items, beforeSequence: more ? (items[0]?.sequence ?? null) : null };
   }
 }

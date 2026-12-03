@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { expect, it, vi } from "vitest";
 import { login, TEST_PHONES } from "../../test/auth-test-helpers.js";
 import { createTestApp } from "../../test/create-test-app.js";
@@ -56,6 +57,41 @@ it("keeps database diagnostics out of chat responses", async () => {
     });
     expect(res.statusCode).toBe(500);
     expect(res.body).not.toContain("private-message-from-driver");
+  } finally {
+    await app.close();
+  }
+});
+
+it("passes the current organization identity to history access checks", async () => {
+  const { app } = await createTestApp();
+  try {
+    const { accessToken } = await login(app, TEST_PHONES.viewer);
+    const history = vi.spyOn(app.get(AiChatRepository), "history").mockResolvedValue({
+      items: [
+        {
+          id: randomUUID(),
+          sequence: 2,
+          clientRequestId: randomUUID(),
+          role: "assistant",
+          status: "completed",
+          content: "受限金额：100",
+        },
+      ],
+      beforeSequence: null,
+    });
+    const response = await app.inject({
+      method: "GET",
+      url: `/api/ai-chat/messages/list?space=organization&conversationId=${randomUUID()}`,
+      headers: { authorization: `Bearer ${accessToken}` },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(history.mock.calls[0]?.[2]).toMatchObject({
+      userId: expect.any(String),
+      organizationId: expect.any(String),
+      permissions: expect.any(Array),
+      isSuperAdmin: false,
+    });
   } finally {
     await app.close();
   }

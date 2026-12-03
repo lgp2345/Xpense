@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "cbe77a74-7604-4f67-85d2-0b77543867c7",
+  "prevIds": [
+    "4a0309ba-dfb3-40d3-8d4f-80a32e1380c0"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_messages",
+        "required_permissions"
+      ],
+      "writes": [
+        "s|col|public.chat_messages.required_permissions",
+        "n|col|public.chat_messages.required_permissions",
+        "e|col|public.chat_messages.required_permissions"
+      ],
+      "reads": [
+        "n|tbl|public.chat_messages",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_messages",
+        "contains_contact"
+      ],
+      "writes": [
+        "s|col|public.chat_messages.contains_contact",
+        "n|col|public.chat_messages.contains_contact",
+        "e|col|public.chat_messages.contains_contact"
+      ],
+      "reads": [
+        "n|tbl|public.chat_messages",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_messages",
+        "name": "required_permissions",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_messages",
+        "name": "contains_contact",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

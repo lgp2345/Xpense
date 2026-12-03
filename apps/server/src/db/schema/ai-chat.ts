@@ -1,6 +1,7 @@
-import type { ChatMessage, ChatMessageStatus, ChatSpace } from "@xpense/shared";
+import type { ChatMessage, ChatMessageStatus, ChatSpace, PermissionKey } from "@xpense/shared";
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   index,
   integer,
@@ -45,6 +46,8 @@ export const chatMessages = snakeCase.table(
     role: text().$type<ChatMessage["role"]>().notNull(),
     status: text().$type<ChatMessageStatus>().notNull(),
     content: text().notNull().default(""),
+    requiredPermissions: text().array().$type<PermissionKey>().notNull().default(sql`'{}'::text[]`),
+    containsContact: boolean().notNull().default(false),
     createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
   },

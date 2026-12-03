@@ -43,6 +43,6 @@ export class AiChatController {
     @CurrentSessionContext() ctx: SessionAuthContext,
     @Query({ schema: historySchema }) input: HistoryDto,
   ) {
-    return this.repository.history(chatOwner(ctx, input.space), input);
+    return this.repository.history(chatOwner(ctx, input.space), input, ctx);
   }
 }

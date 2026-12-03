@@ -1,0 +1,2 @@
+ALTER TABLE "chat_messages" ADD COLUMN "required_permissions" text[] DEFAULT '{}'::text[] NOT NULL;--> statement-breakpoint
+ALTER TABLE "chat_messages" ADD COLUMN "contains_contact" boolean DEFAULT false NOT NULL;

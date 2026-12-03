@@ -79,7 +79,7 @@ it.skipIf(!url)(
         const repo = new AiChatRepository(pg.db);
         const owner = { userId, space: "personal" as const, organizationId: null };
         const query = { space: owner.space, conversationId, pageSize: 30 };
-        const { items } = await repo.history(owner, query);
+        const { items } = await repo.history(owner, query, ctx);
         expect(items.map((m) => [m.status, m.content])).toEqual([
           ["completed", "问题"],
           ["interrupted", "保留这段"],
@@ -88,7 +88,7 @@ it.skipIf(!url)(
           { ...owner, userId: randomUUID() },
           { ...owner, space: "platform" as const },
         ])
-          await expect(repo.history(other, query)).rejects.toMatchObject({ status: 404 });
+          await expect(repo.history(other, query, ctx)).rejects.toMatchObject({ status: 404 });
       } finally {
         server.closeAllConnections();
         await new Promise<void>((resolve) => server.close(() => resolve()));
