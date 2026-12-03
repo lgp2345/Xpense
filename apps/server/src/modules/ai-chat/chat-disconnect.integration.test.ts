@@ -45,6 +45,7 @@ it.skipIf(!url)(
                 signal.addEventListener("abort", () => resolve(), { once: true }),
               );
           },
+          async *streamWithTools() {},
         },
       );
       const controller = new ChatStreamController(generation);

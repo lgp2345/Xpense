@@ -1,11 +1,30 @@
 import { ChatOpenAI } from "@langchain/openai";
 import { Injectable, ServiceUnavailableException } from "@nestjs/common";
+import type { z } from "zod";
 import { ServerConfigService } from "../../config/config.service.js";
+import { streamChatModelWithTools } from "./chat-model-tools.js";
+
 export const CHAT_MODEL = Symbol("CHAT_MODEL");
 export type ModelMessage = { role: "user" | "assistant"; content: string };
+export type ChatModelTool = {
+  name: string;
+  description: string;
+  inputSchema: z.ZodType;
+};
+export type ChatModelToolOptions = {
+  systemGuidance: string;
+  /** 每次模型调用前重新校验权限，并返回该轮最新可用工具。 */
+  authorizeModelCall(round: number, signal: AbortSignal): Promise<readonly ChatModelTool[]>;
+  executeTool(name: string, input: unknown, callId: string, signal: AbortSignal): Promise<unknown>;
+};
 export interface ChatModel {
   ready(): void;
   stream(messages: ModelMessage[], signal: AbortSignal): AsyncIterable<string>;
+  streamWithTools(
+    messages: ModelMessage[],
+    options: ChatModelToolOptions,
+    signal: AbortSignal,
+  ): AsyncIterable<string>;
 }
 @Injectable()
 export class OpenAiChatModel implements ChatModel {
@@ -17,15 +36,27 @@ export class OpenAiChatModel implements ChatModel {
     }
   }
   async *stream(messages: ModelMessage[], signal: AbortSignal) {
-    const model = new ChatOpenAI({
+    const model = this.createModel();
+    for await (const chunk of await model.stream(messages, { signal })) {
+      if (chunk.text) yield chunk.text;
+    }
+  }
+
+  streamWithTools(
+    messages: ModelMessage[],
+    options: ChatModelToolOptions,
+    signal: AbortSignal,
+  ): AsyncIterable<string> {
+    return streamChatModelWithTools(this.createModel(), messages, options, signal);
+  }
+
+  private createModel() {
+    return new ChatOpenAI({
       apiKey: this.config.env.OPEN_API_KEY,
       model: this.config.env.OPEN_API_MODEL,
       maxRetries: 0,
       maxTokens: 3000,
       configuration: { baseURL: this.config.env.OPEN_API_BASE_URL },
     });
-    for await (const chunk of await model.stream(messages, { signal })) {
-      if (chunk.text) yield chunk.text;
-    }
   }
 }
