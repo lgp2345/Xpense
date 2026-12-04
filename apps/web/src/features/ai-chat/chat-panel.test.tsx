@@ -326,3 +326,159 @@ it("keeps the reader's position during streaming and resumes following on reques
   finish.resolve();
   await waitFor(() => expect(screen.queryByRole("button", { name: "停止生成" })).toBeNull());
 });
+
+function organizationPanel() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const streams = createChatStreams();
+  const items = ["甲会话", "乙会话"].map((title) => ({ id: crypto.randomUUID(), title }));
+  const page = (content: string, beforeSequence: number | null = null) => ({
+    items: [
+      {
+        id: crypto.randomUUID(),
+        clientRequestId: crypto.randomUUID(),
+        role: "assistant",
+        sequence: 2,
+        status: "completed",
+        content,
+      },
+    ],
+    beforeSequence,
+  });
+  const api = {
+    list: vi.fn().mockResolvedValue({ items, total: 2, page: 1, pageSize: 30 }),
+    create: vi.fn(),
+    history: vi.fn().mockResolvedValue(page("当前无权查看")),
+    send: vi.fn(),
+  };
+  const panel = (visible: boolean) => (
+    <QueryClientProvider client={client}>
+      <ChatPanel
+        visible={visible}
+        identity="用户"
+        space="organization"
+        api={api}
+        streams={streams}
+        onClose={() => {}}
+      />
+    </QueryClientProvider>
+  );
+  return { api, panel, page };
+}
+
+it("组织会话重开立即隐藏所有旧分页，刷新失败可重试并保留草稿", async () => {
+  const { api, panel, page } = organizationPanel();
+  const pending = Promise.withResolvers<unknown>();
+  api.history
+    .mockResolvedValueOnce(page("旧金额", 2))
+    .mockResolvedValueOnce(page("更早金额"))
+    .mockReturnValueOnce(pending.promise);
+  const view = render(panel(true));
+  await screen.findByText("旧金额");
+  fireEvent.click(screen.getByText("加载更早消息"));
+  await screen.findByText("更早金额");
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "草稿" } });
+  view.rerender(panel(false));
+  view.rerender(panel(true));
+  expect(screen.queryByText(/旧金额|更早金额/)).toBeNull();
+  expect(screen.getByLabelText("正在加载消息")).toBeTruthy();
+  pending.reject(new Error("offline"));
+  fireEvent.click(await screen.findByText("重试"));
+  await screen.findByText("当前无权查看");
+  expect(screen.getByDisplayValue("草稿")).toBeTruthy();
+  expect(screen.queryByText(/旧金额|更早金额/)).toBeNull();
+});
+
+it("重开时仍能停止后台生成，旧流迟到和结束都不能覆盖服务端裁剪", async () => {
+  const { api, panel } = organizationPanel();
+  let late = () => {};
+  api.send.mockImplementation(async (_input, signal: AbortSignal, emit) => {
+    emit({ type: "delta", text: "旧流金额" });
+    late = () => emit({ type: "delta", text: "迟到内容" });
+    await new Promise<void>((resolve) => signal.addEventListener("abort", () => resolve()));
+  });
+  const view = render(panel(true));
+  await screen.findByText("当前无权查看");
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "查询" } });
+  fireEvent.click(screen.getByRole("button", { name: "发送" }));
+  await screen.findByText("旧流金额");
+  view.rerender(panel(false));
+  view.rerender(panel(true));
+  expect(screen.queryByText("旧流金额")).toBeNull();
+  await screen.findByText("当前无权查看");
+  act(late);
+  expect(screen.queryByText(/旧流金额|迟到内容/)).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "停止生成" }));
+  await waitFor(() => expect(api.send.mock.calls[0]?.[1].aborted).toBe(true));
+  expect(screen.queryByText(/旧流金额|迟到内容/)).toBeNull();
+});
+
+it("切回组织会话等待新历史，忽略旧请求的迟到结果", async () => {
+  const { api, panel, page } = organizationPanel();
+  const old = Promise.withResolvers<unknown>();
+  api.history.mockReturnValueOnce(old.promise).mockResolvedValueOnce(page("乙内容"));
+  render(panel(true));
+  await waitFor(() => expect(api.history).toHaveBeenCalledOnce());
+  for (const title of ["乙会话", "甲会话"]) {
+    fireEvent.click(screen.getByRole("button", { name: "历史会话" }));
+    fireEvent.click(screen.getByRole("button", { name: title }));
+    if (title === "乙会话") await screen.findByText("乙内容");
+  }
+  await act(async () => old.resolve(page("过期金额")));
+  await screen.findByText("当前无权查看");
+  expect(screen.queryByText("过期金额")).toBeNull();
+});
+
+it("键盘收起再打开时已结束的回复不能覆盖重新鉴权结果", async () => {
+  const { ChatLauncher } = await import("./chat-launcher");
+  const { api, page } = organizationPanel();
+  const user = userEvent.setup();
+  api.history.mockResolvedValueOnce(page("原记录")).mockResolvedValueOnce(page("旧回复金额"));
+  api.send.mockImplementation(async (input, _signal, emit) => {
+    emit({
+      type: "start",
+      messageId: crypto.randomUUID(),
+      conversationId: input.conversationId,
+      clientRequestId: input.clientRequestId,
+    });
+    emit({ type: "delta", text: "旧回复金额" });
+    emit({ type: "end", status: "completed" });
+  });
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <ChatLauncher
+        identity="用户"
+        space="organization"
+        session={{ aiChatApi: api, chatStreams: createChatStreams() }}
+      />
+    </QueryClientProvider>,
+  );
+  await user.click(screen.getByRole("button", { name: "打开聊天助手" }));
+  await screen.findByText("原记录");
+  await user.type(screen.getByRole("textbox"), "查账单{Enter}");
+  await screen.findByText("旧回复金额");
+  await user.keyboard("{Escape}");
+  expect(screen.getByRole("button", { name: "打开聊天助手" })).toHaveFocus();
+  await user.keyboard("{Enter}");
+  await screen.findByText("当前无权查看");
+  expect(screen.queryByText("旧回复金额")).toBeNull();
+});
+
+it("后台流恰在重开首个请求期间结束时，重新获取终态历史", async () => {
+  const { api, panel, page } = organizationPanel();
+  const pending = Promise.withResolvers<unknown>(),
+    done = Promise.withResolvers<void>();
+  api.history.mockResolvedValueOnce(page("原记录")).mockReturnValueOnce(pending.promise);
+  api.send.mockImplementation(() => done.promise);
+  const view = render(panel(true));
+  await screen.findByText("原记录");
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "查询" } });
+  fireEvent.click(screen.getByRole("button", { name: "发送" }));
+  await screen.findByRole("button", { name: "停止生成" });
+  view.rerender(panel(false));
+  view.rerender(panel(true));
+  await waitFor(() => expect(api.history).toHaveBeenCalledTimes(2));
+  await act(async () => done.resolve());
+  await act(async () => pending.resolve(page("请求开始时的旧记录")));
+  await screen.findByText("当前无权查看");
+  expect(screen.queryByText("请求开始时的旧记录")).toBeNull();
+});

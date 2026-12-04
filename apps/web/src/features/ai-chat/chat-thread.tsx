@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import type { ChatMessage, ChatSpace } from "@xpense/shared";
 import { MessageCircleDashed, RotateCcw } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useId, useState } from "react";
 import { useStore } from "zustand";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,7 @@ import { ChatComposer } from "./chat-composer";
 import type { ChatStreams } from "./chat-streams";
 
 type Props = {
+  visible: boolean;
   identity: string;
   space: ChatSpace;
   conversationId: string;
@@ -42,38 +43,54 @@ export function ChatThread(props: Props) {
   );
 }
 
-function ChatThreadContent({ identity, space, conversationId, api, streams }: Props) {
+function ChatThreadContent({ visible, identity, space, conversationId, api, streams }: Props) {
   const { scrollToEnd } = useMessageScroller();
   const client = useQueryClient(),
     prefix = ["ai-chat", identity, space],
     key = JSON.stringify([...prefix, conversationId]);
   const run = useStore(streams.store, (s) => s[key]);
+  const organization = space === "organization";
+  const mount = useId();
+  // 在渲染历史前切换查询键，避免重开首帧读取旧缓存。输入框保持挂载以保留草稿。
+  const [view, setView] = useState({ visible, cycle: 0, requestId: "" });
+  if (organization && view.visible !== visible)
+    setView({ visible, cycle: view.cycle + 1, requestId: "" });
+  const local = !organization || run?.requestId === view.requestId;
   const history = useInfiniteQuery({
-    queryKey: [...prefix, "messages", conversationId],
+    queryKey: [...prefix, "messages", conversationId, ...(organization ? [mount, view.cycle] : [])],
+    enabled: !organization || visible,
+    gcTime: organization ? 0 : undefined,
     initialPageParam: undefined as number | undefined,
     queryFn: ({ pageParam, signal }) => api.history(space, conversationId, pageParam, signal),
     getNextPageParam: (last) => last.beforeSequence ?? undefined,
     refetchInterval: (q) =>
-      !run?.running && q.state.data?.pages[0]?.items.at(-1)?.status === "generating" ? 1000 : false,
+      !(local && run?.running) &&
+      (q.state.data?.pages[0]?.items.at(-1)?.status === "generating" || run?.running)
+        ? 1000
+        : false,
   });
   const saved =
-    history.data?.pages
-      .slice()
-      .reverse()
-      .flatMap((p) => p.items) ?? [];
+    organization && !history.isSuccess
+      ? []
+      : (history.data?.pages
+          .slice()
+          .reverse()
+          .flatMap((p) => p.items) ?? []);
   const last = saved.at(-1);
+  const persisted =
+    run && saved.find((m) => m.role === "assistant" && m.clientRequestId === run.requestId);
+  const canResend = run && !run.messageId && !run.running && !run.content;
   const showRun =
     run &&
-    (run.running ||
-      !saved.some(
-        (m) =>
-          m.role === "assistant" &&
-          m.clientRequestId === run.requestId &&
-          m.status !== "generating",
-      ));
+    (!persisted || persisted.status === "generating") &&
+    (!organization ||
+      (visible &&
+        history.isSuccess &&
+        persisted?.content !== "当前无权查看" &&
+        (canResend || (local && run.running))));
   useEffect(() => {
-    if (run && !showRun) streams.forget(key);
-  }, [run, showRun, streams, key]);
+    if (run && !run.running && !showRun && history.isSuccess) streams.forget(key);
+  }, [run, showRun, streams, key, history.isSuccess]);
   const rows: ChatMessage[] = showRun ? saved.filter((m) => m.id !== run.messageId) : [...saved];
   if (showRun) {
     if (
@@ -104,6 +121,7 @@ function ChatThreadContent({ identity, space, conversationId, api, streams }: Pr
     requestId: string = crypto.randomUUID(),
   ) {
     if (!canSend) return;
+    if (organization) setView({ ...view, requestId });
     scrollToEnd({ behavior: "instant" });
 
     void streams.start(
@@ -111,7 +129,12 @@ function ChatThreadContent({ identity, space, conversationId, api, streams }: Pr
       "text" in value ? value.text : "",
       (signal, emit) =>
         api.send({ ...value, clientRequestId: requestId, conversationId, space }, signal, emit),
-      () => client.invalidateQueries({ queryKey: prefix }),
+      async () => {
+        // 首次历史请求尚未完成时，直接失效会复用生成结束前的请求。
+        if (organization)
+          await client.cancelQueries({ queryKey: [...prefix, "messages", conversationId] });
+        await client.invalidateQueries({ queryKey: prefix });
+      },
       requestId,
     );
   }

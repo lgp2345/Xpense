@@ -161,7 +161,8 @@ export function ChatPanel({
         </ScrollArea>
       ) : active ? (
         <ChatThread
-          key={active}
+          key={JSON.stringify([identity, space, active])}
+          visible={visible}
           api={api}
           streams={streams}
           identity={identity}
