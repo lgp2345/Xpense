@@ -1,7 +1,10 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { createTestApp } from "../../test/create-test-app.js";
+import { AccessService } from "../iam/access.service.js";
+import { ContractReferenceService } from "../rental/contract-reference.service.js";
 import { CHAT_MODEL } from "./chat-model.js";
+import { RentalChatToolsService } from "./rental-chat-tools.service.js";
 
 type ToolPresentation = {
   name: string;
@@ -656,3 +659,53 @@ async function collect(stream: AsyncIterable<string>) {
 async function collectInto(stream: AsyncIterable<string>, output: string[]) {
   for await (const chunk of stream) output.push(chunk);
 }
+
+it("真实租赁工具声明可序列化为模型输入且不包含认证字段", async () => {
+  configureModel();
+  const requests: Request[] = [];
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+    requests.push(new Request(input, init));
+    return createSseResponse(textChunk("请提供合同号"));
+  });
+  const { app } = await createTestApp();
+  try {
+    const auth = {
+      accessScope: "organization" as const,
+      organizationId: "org",
+      userId: "u",
+      sessionId: "s",
+      isSuperAdmin: true,
+      permissions: [],
+    };
+    vi.spyOn(app.get(AccessService), "resolveSessionContext").mockResolvedValue(auth);
+    vi.spyOn(app.get(ContractReferenceService), "organizationToday").mockResolvedValue(
+      "2026-12-03",
+    );
+    const content = "请告诉我承租人电话";
+    const options = await app
+      .get(RentalChatToolsService)
+      .createOptions(
+        auth,
+        content,
+        "reply",
+        { requiredPermissions: [], containsContact: false },
+        null,
+      );
+    const output = await collect(
+      app
+        .get<ModelWithTools>(CHAT_MODEL)
+        .streamWithTools([{ role: "user", content }], options, new AbortController().signal),
+    );
+    expect(output).toEqual(["请提供合同号"]);
+    const body = await requests[0]?.json();
+    expect(body.tools).toHaveLength(12);
+    for (const item of body.tools) {
+      expect(item.function.parameters.type).toBe("object");
+      expect(JSON.stringify(item.function.parameters)).not.toMatch(
+        /organizationId|userId|sessionId|isSuperAdmin|permissions/,
+      );
+    }
+  } finally {
+    await app.close();
+  }
+});

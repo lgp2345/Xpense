@@ -8,6 +8,7 @@ import {
   defineRentalTool,
   explicitContactFields,
   isAuthorizedContactTarget,
+  isExplicitContactFollowUp,
   type RentalToolContext,
   resolvePendingContactCandidate,
 } from "./rental-tool-access.js";
@@ -87,6 +88,41 @@ describe("rental tool access", () => {
     }
   });
 
+  it("allows a newly explicit phone follow-up for the unique prior contract candidate", () => {
+    const target = { contractNumber: "R-2026-18", tenantName: "王小明" };
+    const request = context("他的电话呢");
+    request.pendingContactAuthorization = { fields: [], candidates: [target] };
+
+    expect(isExplicitContactFollowUp(request.userMessage)).toBe(true);
+    expect(contactFieldsForRequest(request)).toEqual(["phone"]);
+    expect(isAuthorizedContactTarget(request, target)).toBe(true);
+    expect(isExplicitContactFollowUp("不要电话，只问到期日")).toBe(false);
+  });
+
+  it("does not let model arguments change the candidate selected by the user", () => {
+    const request = context("第一个的电话呢");
+    request.pendingContactAuthorization = {
+      fields: [],
+      candidates: [
+        { contractNumber: "R-2026-18", tenantName: "王小明" },
+        { contractNumber: "R-2026-19", tenantName: "赵小雨" },
+      ],
+    };
+
+    expect(
+      isAuthorizedContactTarget(request, {
+        contractNumber: "R-2026-19",
+        tenantName: "赵小雨",
+      }),
+    ).toBe(false);
+    expect(
+      isAuthorizedContactTarget(request, {
+        contractNumber: "R-2026-18",
+        tenantName: "王小明",
+      }),
+    ).toBe(true);
+  });
+
   it("does not match longer contract numbers or partial tenant names", () => {
     const target = { contractNumber: "R-2026-18", tenantName: "王小明" };
     expect(
@@ -101,7 +137,10 @@ describe("rental tool access", () => {
   });
 
   it("hides contact tools without an explicit request and ignores model-supplied intent", async () => {
-    const execute = vi.fn(async () => ({ phone: "13800000000" }));
+    const execute = vi.fn(async () => ({
+      status: "found",
+      contacts: [{ type: "phone", value: "13800000000" }],
+    }));
     const contactTool = defineRentalTool({
       name: "get_contract_contacts",
       description: "读取已指定承租人的联系方式。",
@@ -121,6 +160,43 @@ describe("rental tool access", () => {
       }),
     ).rejects.toThrow();
     expect(execute).not.toHaveBeenCalled();
+  });
+
+  it("marks a reply sensitive only when it actually returns a phone or email", async () => {
+    const tool = defineRentalTool({
+      name: "get_contract_contacts",
+      description: "读取已指定承租人的联系方式。",
+      inputSchema: z.strictObject({ contractNumber: z.string(), tenantName: z.string() }),
+      requiredPermissions: ["rental_contracts:read"],
+      requiresExplicitContactRequest: true,
+      execute: async (_context, _input) => ({
+        status: "found",
+        contacts: [{ type: "phone", value: "13800000000" }],
+      }),
+    });
+    const noContactTool = defineRentalTool({
+      name: "get_contract_contacts_empty",
+      description: "读取已指定承租人的联系方式。",
+      inputSchema: z.strictObject({ contractNumber: z.string(), tenantName: z.string() }),
+      requiredPermissions: ["rental_contracts:read"],
+      requiresExplicitContactRequest: true,
+      execute: async (_context, _input) => ({ status: "not_available" }),
+    });
+    const registry = createRentalToolRegistry([tool, noContactTool]);
+    const contactRequest = context("怎么联系这位承租人");
+
+    await expect(
+      registry.execute(contactRequest, "get_contract_contacts", {
+        contractNumber: "R-2026-18",
+        tenantName: "王小明",
+      }),
+    ).resolves.toMatchObject({ access: { containsContact: true } });
+    await expect(
+      registry.execute(contactRequest, "get_contract_contacts_empty", {
+        contractNumber: "R-2026-18",
+        tenantName: "王小明",
+      }),
+    ).resolves.toMatchObject({ access: { containsContact: false } });
   });
 
   it("strictly parses arguments and records the required reply access", async () => {

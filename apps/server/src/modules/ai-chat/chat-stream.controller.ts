@@ -6,7 +6,6 @@ import type { SessionAuthContext } from "../../common/auth/session-auth-context.
 import { SessionAuthGuard } from "../iam/guards/session-auth.guard.js";
 import { ChatErrorInterceptor } from "./chat-error.interceptor.js";
 import { ChatGenerationService } from "./chat-generation.service.js";
-import { chatOwner } from "./chat-space.js";
 import { type SendDto, sendSchema } from "./dto/ai-chat.dto.js";
 @Controller("ai-chat/messages")
 @UseGuards(SessionAuthGuard)
@@ -33,7 +32,7 @@ export class ChatStreamController {
       response.write(`${JSON.stringify(event)}\n`);
     };
     try {
-      await this.generation.run(chatOwner(ctx, input.space), input, controller.signal, emit);
+      await this.generation.run(ctx, input, controller.signal, emit);
       if (!response.destroyed) response.end();
     } catch (error) {
       if (!response.headersSent) throw error;

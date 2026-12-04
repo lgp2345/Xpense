@@ -219,6 +219,60 @@ describe("rental property tools", () => {
     ]);
   });
 
+  it("merges room candidates from multiple properties searched in one turn", async () => {
+    const secondPropertyId = "00000000-0000-4000-8000-000000000003";
+    const secondSpaceId = "00000000-0000-4000-8000-000000000004";
+    const properties = {} as Pick<PropertiesService, "list" | "detail">;
+    const spaces = {
+      search: vi.fn(async (_auth, input) => {
+        const isFirst = input.propertyId === propertyId;
+        const foundSpaceId = isFirst ? spaceId : secondSpaceId;
+        const foundPropertyId = isFirst ? propertyId : secondPropertyId;
+        return {
+          items: [
+            {
+              id: foundSpaceId,
+              propertyId: foundPropertyId,
+              parentId: null,
+              name: "302",
+              code: "302",
+              type: "room" as const,
+              customTypeName: null,
+              isRentable: true,
+              isActive: true,
+              isEffectivelyActive: true,
+              sortOrder: 1,
+              hasChildren: false,
+              leaseStatus: "vacant" as const,
+              leaseBlockedReason: null,
+              hasUpcomingContract: false,
+              path: [
+                { id: foundPropertyId, name: isFirst ? "晴川公寓" : "西湖公寓" },
+                { id: foundSpaceId, name: "302" },
+              ],
+            },
+          ],
+          total: 1,
+          page: 1,
+          pageSize: 10,
+        };
+      }),
+    } as unknown as Pick<SpacesService, "search">;
+    const registry = createRentalToolRegistry(createRentalPropertyTools({ properties, spaces }));
+    const sameTurnContext: RentalToolContext = { ...context, userMessage: "查两个公寓的 302" };
+
+    await registry.execute(sameTurnContext, "search_spaces", { propertyId, keyword: "302" });
+    await registry.execute(sameTurnContext, "search_spaces", {
+      propertyId: secondPropertyId,
+      keyword: "302",
+    });
+
+    expect(sameTurnContext.pendingSpaceCandidates).toEqual([
+      { propertyId, spaceId, path: ["晴川公寓", "302"] },
+      { propertyId: secondPropertyId, spaceId: secondSpaceId, path: ["西湖公寓", "302"] },
+    ]);
+  });
+
   it("strictly rejects unrelated model fields before calling a service", async () => {
     const properties = { list: vi.fn(), detail: vi.fn() } as unknown as Pick<
       PropertiesService,

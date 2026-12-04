@@ -9,10 +9,31 @@ import { interruptExpired } from "./chat-expiry.js";
 import type { ChatReplyAccess } from "./chat-reply-access.js";
 import type { ChatOwner } from "./chat-space.js";
 
+type ChatMessageRow = typeof messages.$inferSelect;
+
+export type NewChatRun = {
+  kind: "new";
+  message: Pick<ChatMessageRow, "id">;
+  question: string;
+  history: ChatMessageRow[];
+};
+
+type ChatGenerationReservation =
+  | NewChatRun
+  | {
+      kind: "replay";
+      message: ChatMessageRow;
+      status: Exclude<ChatMessageStatus, "generating">;
+    };
+
 @Injectable()
 export class ChatGenerationRepository {
   constructor(@Inject(DB) private readonly db: AppDb) {}
-  async reserve(tx: AppDbTransaction, owner: ChatOwner, input: ChatSend) {
+  async reserve(
+    tx: AppDbTransaction,
+    owner: ChatOwner,
+    input: ChatSend,
+  ): Promise<ChatGenerationReservation> {
     const { conversationId, clientRequestId } = input;
     const [thread] = await tx
       .select()
@@ -45,6 +66,7 @@ export class ChatGenerationRepository {
     ).reverse();
     const last = rows.at(-1);
     if (last?.status === "generating") throw new ConflictException("请等待当前回复完成");
+    let history = rows;
     let sequence = last?.sequence ?? 0;
     let question: string;
     if ("text" in input) {
@@ -72,6 +94,7 @@ export class ChatGenerationRepository {
         .limit(1);
       if (!user) throw new ConflictException("原问题不存在");
       question = user.content;
+      history = rows.filter((row) => row.sequence < user.sequence);
     }
     const [reply] = await tx
       .insert(messages)
@@ -91,7 +114,7 @@ export class ChatGenerationRepository {
         ...(!last ? { title: Array.from(question).slice(0, 24).join("") } : {}),
       })
       .where(eq(threads.id, conversationId));
-    return { kind: "new" as const, message: reply, question, history: rows };
+    return { kind: "new", message: reply, question, history };
   }
   async save(id: string, content: string, status: ChatMessageStatus) {
     await this.db
@@ -100,7 +123,11 @@ export class ChatGenerationRepository {
       .where(and(eq(messages.id, id), eq(messages.status, "generating")));
   }
 
-  async recordReplyAccess(id: string, access: ChatReplyAccess): Promise<void> {
+  async recordReplyAccess(
+    id: string,
+    access: ChatReplyAccess,
+    selection?: object | null,
+  ): Promise<void> {
     const updated = await this.db
       .update(messages)
       .set({
@@ -110,6 +137,7 @@ export class ChatGenerationRepository {
           ORDER BY item.permission
         )::text[]`,
         containsContact: sql<boolean>`${messages.containsContact} OR ${access.containsContact}`,
+        ...(selection === undefined ? {} : { selection }),
         updatedAt: new Date(),
       })
       .where(

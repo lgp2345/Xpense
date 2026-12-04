@@ -15,13 +15,20 @@ export function mergeChatReplyAccess(...accesses: readonly ChatReplyAccess[]): C
   };
 }
 
+export function canReadReply(
+  context: ChatReplyAuthContext,
+  requiredPermissions: readonly PermissionKey[],
+): boolean {
+  return (
+    context.isSuperAdmin ||
+    requiredPermissions.every((permission) => context.permissions.includes(permission))
+  );
+}
+
 export function visibleReplyContent(
   context: ChatReplyAuthContext,
   requiredPermissions: readonly PermissionKey[],
   content: string,
 ): string {
-  return context.isSuperAdmin ||
-    requiredPermissions.every((permission) => context.permissions.includes(permission))
-    ? content
-    : "当前无权查看";
+  return canReadReply(context, requiredPermissions) ? content : "当前无权查看";
 }

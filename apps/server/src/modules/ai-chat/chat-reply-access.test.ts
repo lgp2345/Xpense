@@ -58,3 +58,34 @@ it.each([
   expect(query.sql).not.toContain("VALUES");
   expect(query.params).toEqual([requiredPermissions]);
 });
+
+it("writes selection atomically, preserves it when omitted, and clears it with null", async () => {
+  const updates: Record<string, unknown>[] = [];
+  const db = {
+    update: () => ({
+      set: (values: Record<string, unknown>) => {
+        updates.push(values);
+        return { where: () => ({ returning: async () => [{ id: "reply-1" }] }) };
+      },
+    }),
+  };
+  const repository = new ChatGenerationRepository(db as never);
+  const access = {
+    requiredPermissions: ["rental_contracts:read" as const],
+    containsContact: false,
+  };
+  const selection = { kind: "space", candidates: [{ id: "space-1", label: "A 栋 302" }] };
+
+  await repository.recordReplyAccess("reply-1", access, selection);
+  await repository.recordReplyAccess("reply-1", access);
+  await repository.recordReplyAccess("reply-1", access, null);
+
+  expect(updates).toHaveLength(3);
+  expect(updates[0]).toMatchObject({
+    requiredPermissions: expect.anything(),
+    containsContact: expect.anything(),
+    selection,
+  });
+  expect(updates[1]).not.toHaveProperty("selection");
+  expect(updates[2]).toHaveProperty("selection", null);
+});

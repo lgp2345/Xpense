@@ -39,8 +39,13 @@ describe.skipIf(!url)("chat constraints", () => {
         id: chatMessages.id,
         requiredPermissions: chatMessages.requiredPermissions,
         containsContact: chatMessages.containsContact,
+        selection: chatMessages.selection,
       });
-      expect(legacyMessage).toMatchObject({ requiredPermissions: [], containsContact: false });
+      expect(legacyMessage).toMatchObject({
+        requiredPermissions: [],
+        containsContact: false,
+        selection: null,
+      });
       await expect(
         pg.db.insert(chatMessages).values({ ...row, sequence: 2, clientRequestId: randomUUID() }),
       ).rejects.toThrow();
@@ -81,6 +86,7 @@ describe.skipIf(!url)("chat reply access dependencies", () => {
         status: ChatMessageStatus;
         content: string;
         requiredPermissions?: PermissionKey[];
+        selection?: object | null;
       }> = [
         { sequence: 1, status: "completed" as const, content: "旧消息" },
         {
@@ -131,10 +137,18 @@ describe.skipIf(!url)("chat reply access dependencies", () => {
       if (!generating) throw Error("缺少生成中的助手回复");
 
       const generationRepository = new ChatGenerationRepository(pg.db);
-      await generationRepository.recordReplyAccess(generating.id, {
-        requiredPermissions: ["rental_contracts:read", "rental_bills:read"],
-        containsContact: false,
-      });
+      const selection = {
+        kind: "space",
+        candidates: [{ propertyId: randomUUID(), spaceId: randomUUID(), path: ["A 栋", "302"] }],
+      };
+      await generationRepository.recordReplyAccess(
+        generating.id,
+        {
+          requiredPermissions: ["rental_contracts:read", "rental_bills:read"],
+          containsContact: false,
+        },
+        selection,
+      );
       await generationRepository.recordReplyAccess(generating.id, {
         requiredPermissions: ["rental_contracts:read"],
         containsContact: true,
@@ -147,12 +161,14 @@ describe.skipIf(!url)("chat reply access dependencies", () => {
         .select({
           requiredPermissions: chatMessages.requiredPermissions,
           containsContact: chatMessages.containsContact,
+          selection: chatMessages.selection,
         })
         .from(chatMessages)
         .where(eq(chatMessages.id, generating.id));
       expect(stored).toEqual({
         requiredPermissions: ["rental_bills:read", "rental_contracts:read"],
         containsContact: true,
+        selection,
       });
 
       const repository = new AiChatRepository(pg.db);
@@ -178,6 +194,17 @@ describe.skipIf(!url)("chat reply access dependencies", () => {
       expect(Object.keys(history.items[2] ?? {}).sort()).toEqual(
         ["clientRequestId", "content", "id", "role", "sequence", "status"].sort(),
       );
+
+      await generationRepository.recordReplyAccess(
+        generating.id,
+        { requiredPermissions: [], containsContact: false },
+        null,
+      );
+      const [cleared] = await pg.db
+        .select({ selection: chatMessages.selection })
+        .from(chatMessages)
+        .where(eq(chatMessages.id, generating.id));
+      expect(cleared?.selection).toBeNull();
 
       const superAdmin: SessionAuthContext = {
         ...viewer,

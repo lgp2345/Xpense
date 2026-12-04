@@ -1,34 +1,16 @@
 import { Inject, Injectable } from "@nestjs/common";
-import type { ChatEvent, ChatMessage, ChatMessageStatus, ChatSend } from "@xpense/shared";
+import type { ChatEvent, ChatMessageStatus, ChatSend } from "@xpense/shared";
+import type { SessionAuthContext } from "../../common/auth/session-auth-context.js";
 import { createRequestLogger } from "../../common/logging/request-logger.js";
 import { DatabaseTransactionService } from "../../db/database-transaction.service.js";
-import { ChatGenerationRepository } from "./chat-generation.repository.js";
-import { CHAT_MODEL, type ChatModel, type ModelMessage } from "./chat-model.js";
-import type { ChatOwner } from "./chat-space.js";
+import { selectChatContext } from "./chat-context.js";
+import { ChatGenerationRepository, type NewChatRun } from "./chat-generation.repository.js";
+import { CHAT_MODEL, type ChatModel } from "./chat-model.js";
+import { visibleReplyContent } from "./chat-reply-access.js";
+import { chatOwner } from "./chat-space.js";
+import { RentalChatToolsService } from "./rental-chat-tools.service.js";
 
 type Terminal = Exclude<ChatMessageStatus, "generating">;
-type ContextRow = Pick<ChatMessage, "role" | "content" | "status">;
-/** 按完整问答向前选取历史；32 KiB UTF-8 保守限制输入规模。 */
-export function selectChatContext(rows: readonly ContextRow[], question: string): ModelMessage[] {
-  const pairs: ModelMessage[][] = [];
-  let user: ModelMessage | undefined;
-  for (const row of rows) {
-    if (row.role === "user") {
-      user = { role: "user", content: row.content };
-    } else if (user && row.status === "completed") {
-      pairs.push([user, { role: "assistant", content: row.content }]);
-      user = undefined;
-    }
-  }
-  let remaining = 32768 - Buffer.byteLength(question);
-  const selected: ModelMessage[][] = [];
-  for (const pair of pairs.reverse()) {
-    remaining -= pair.reduce((n, m) => n + Buffer.byteLength(m.content) + 16, 0);
-    if (remaining < 0) break;
-    selected.unshift(pair);
-  }
-  return [...selected.flat(), { role: "user", content: question }];
-}
 export async function generateReply(
   chunks: AsyncIterable<string>,
   signal: AbortSignal,
@@ -62,13 +44,16 @@ export class ChatGenerationService {
     private readonly transactions: DatabaseTransactionService,
     private readonly repository: ChatGenerationRepository,
     @Inject(CHAT_MODEL) private readonly model: ChatModel,
+    @Inject(RentalChatToolsService)
+    private readonly tools: Pick<RentalChatToolsService, "createOptions">,
   ) {}
   async run(
-    owner: ChatOwner,
+    auth: SessionAuthContext,
     input: ChatSend,
     disconnected: AbortSignal,
     emit: (event: ChatEvent) => void,
   ) {
+    const owner = chatOwner(auth, input.space);
     this.model.ready();
     const run = await this.transactions.run((tx) => this.repository.reserve(tx, owner, input));
     const signal = AbortSignal.any([disconnected, AbortSignal.timeout(120000)]);
@@ -79,13 +64,16 @@ export class ChatGenerationService {
       messageId: run.message.id,
     });
     if (run.kind === "replay") {
-      emit({ type: "delta", text: run.message.content });
+      emit({
+        type: "delta",
+        text: visibleReplyContent(auth, run.message.requiredPermissions, run.message.content),
+      });
       emit({ type: "end", status: run.status });
       return;
     }
-    const context = selectChatContext(run.history, run.question);
+
     const status = await generateReply(
-      this.model.stream(context, signal),
+      this.streamReply(auth, input, run, signal),
       signal,
       (text) => emit({ type: "delta", text }),
       (content, state) => this.repository.save(run.message.id, content, state),
@@ -97,5 +85,30 @@ export class ChatGenerationService {
         messageId: run.message.id,
       });
     emit({ type: "end", status });
+  }
+
+  /** 让准备工具或保存权限失败也走生成失败收尾，避免会话卡在生成中。 */
+  private async *streamReply(
+    auth: SessionAuthContext,
+    input: ChatSend,
+    run: NewChatRun,
+    signal: AbortSignal,
+  ) {
+    const context = selectChatContext(run.history, run.question, auth);
+    if (input.space !== "organization") {
+      yield* this.model.stream(context.messages, signal);
+      return;
+    }
+    if (context.access.requiredPermissions.length) {
+      await this.repository.recordReplyAccess(run.message.id, context.access);
+    }
+    const options = await this.tools.createOptions(
+      auth,
+      run.question,
+      run.message.id,
+      context.access,
+      context.selection,
+    );
+    yield* this.model.streamWithTools(context.messages, options, signal);
   }
 }

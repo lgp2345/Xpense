@@ -58,45 +58,56 @@ export function explicitContactFields(userMessage: string): ContactField[] {
 
 /** 汇总本轮直接请求，或与服务端候选匹配的后续代词请求。 */
 export function contactFieldsForRequest(context: RentalToolContext): ContactField[] {
+  if (context.requestedFields) return [...context.requestedFields];
   const direct = explicitContactFields(context.userMessage);
   const pending = context.pendingContactAuthorization;
-  if (!pending) return direct;
+  if (direct.length > 0) return direct;
+  if (!pending) return [];
 
   const followUp = followUpContactFields(context.userMessage);
   const selected = resolvePendingContactCandidate(context);
-  if (hasContactDenial(context.userMessage)) {
-    context.pendingContactAuthorization = undefined;
-    return [];
-  }
-  if (!selected) {
-    if (
-      direct.length === 0 &&
-      followUp.length === 0 &&
-      !hasCandidateSelection(context.userMessage)
-    ) {
-      context.pendingContactAuthorization = undefined;
-    }
-    return direct;
-  }
-  if (followUp.length === 0 && !isPureCandidateSelection(context.userMessage)) {
-    context.pendingContactAuthorization = undefined;
-    return direct;
-  }
-  if (followUp.length === 0) return [...pending.fields];
-  if (direct.length === 0) return intersectContactFields(followUp, pending.fields);
-  return intersectContactFields(direct, pending.fields);
+  if (followUp.length > 0) return selected ? followUp : [];
+  if (isPureCandidateSelection(context.userMessage) && selected) return [...pending.fields];
+  context.pendingContactAuthorization = undefined;
+  return [];
+}
+
+/** 用于判断是否可以从最近的敏感答复恢复服务端联系人候选。 */
+export function isExplicitContactFollowUp(userMessage: string): boolean {
+  return (
+    explicitContactFields(userMessage).length > 0 || followUpContactFields(userMessage).length > 0
+  );
+}
+
+/** 只有原话同时精确指出合同号和承租人时才直接匹配该目标。 */
+export function isExplicitContactTarget(
+  userMessage: string,
+  target: PendingContactCandidate,
+): boolean {
+  return (
+    textMentionsContractNumber(userMessage, target.contractNumber) &&
+    textMentionsTenantName(userMessage, target.tenantName)
+  );
+}
+
+/** 仅供服务端候选授权判断，不接受包含其它业务请求的混合句。 */
+export function isPureContactCandidateSelection(userMessage: string): boolean {
+  return isPureCandidateSelection(userMessage);
 }
 
 /** 仅在用户的当前文字选择了唯一服务端候选时返回合同和承租人。 */
 export function resolvePendingContactCandidate(
-  context: RentalToolContext,
+  context: Pick<RentalToolContext, "userMessage" | "pendingContactAuthorization"> &
+    Partial<Pick<RentalToolContext, "currentTurnContactTargets">>,
 ): PendingContactCandidate | undefined {
+  if (context.currentTurnContactTargets?.length === 1) {
+    return context.currentTurnContactTargets[0];
+  }
   const candidates = context.pendingContactAuthorization?.candidates ?? [];
-  if (candidates.length === 1) return candidates[0];
   const selection = /第\s*([一二三四五六七八九十0-9]+)\s*(?:个|位)|^\s*([1-9][0-9]*)\s*$/.exec(
     context.userMessage,
   );
-  if (!selection) return undefined;
+  if (!selection) return candidates.length === 1 ? candidates[0] : undefined;
   const ordinal = selection[1] ?? selection[2];
   if (!ordinal) return undefined;
   return candidates[chineseOrdinalToNumber(ordinal) - 1];
@@ -108,62 +119,48 @@ export function isAuthorizedContactTarget(
   target: PendingContactCandidate,
 ): boolean {
   if (contactFieldsForRequest(context).length === 0) return false;
-  if (
-    textMentionsContractNumber(context.userMessage, target.contractNumber) &&
-    textMentionsTenantName(context.userMessage, target.tenantName)
-  ) {
+  if (isExplicitContactTarget(context.userMessage, target)) {
     return true;
   }
-  const selected = resolvePendingContactCandidate(context);
+  const selected = context.requestedFields
+    ? context.currentTurnContactTargets?.[0]
+    : resolvePendingContactCandidate(context);
   return (
     selected?.contractNumber === target.contractNumber && selected.tenantName === target.tenantName
   );
 }
 
-function followUpContactFields(userMessage: string): ContactField[] {
+export function followUpContactFields(userMessage: string): ContactField[] {
   const message = userMessage.toLocaleLowerCase();
   const hasReference =
     /(?:他|她|它|这位|这名|该承租人|该租客|上面|刚才|第\s*[一二三四五六七八九十0-9]+\s*(?:个|位))/.test(
       message,
     );
-  if (!hasReference || hasContactDenial(message)) return [];
+  if (!hasReference) return [];
 
   const fields = new Set<ContactField>();
   const broad = new RegExp(`(?:${broadContactTerms.join("|")})`, "i");
-  if (broad.test(message)) {
+  if (broad.test(message) && !termIsNegated(message, broad)) {
     fields.add("phone");
     fields.add("email");
   }
-  if (new RegExp(`(?:${phoneTerms.join("|")})`, "i").test(message)) fields.add("phone");
-  if (new RegExp(`(?:${emailTerms.join("|")})`, "i").test(message)) fields.add("email");
+  const phone = new RegExp(`(?:${phoneTerms.join("|")})`, "i");
+  const email = new RegExp(`(?:${emailTerms.join("|")})`, "i");
+  if (phone.test(message)) {
+    if (termIsNegated(message, phone)) fields.delete("phone");
+    else fields.add("phone");
+  }
+  if (email.test(message)) {
+    if (termIsNegated(message, email)) fields.delete("email");
+    else fields.add("email");
+  }
   return ["phone", "email"].filter((field) => fields.has(field as ContactField)) as ContactField[];
-}
-
-function hasContactDenial(message: string): boolean {
-  return /(?:不要|不需要|无需|不用|别|不|勿)(?:提供|查看|查询|给|发)?[^，。！？;；]{0,20}(?:电话|手机|邮箱|电子邮箱|联系方式|联系信息|联络方式)/.test(
-    message,
-  );
 }
 
 function isPureCandidateSelection(userMessage: string): boolean {
   return /^\s*(?:(?:选择|选|就选)\s*)?(?:第\s*[一二三四五六七八九十0-9]+\s*(?:个|位|项)?|[1-9][0-9]*)(?:\s*(?:吧|就它|就这个))?\s*[。！!，,]?\s*$/.test(
     userMessage,
   );
-}
-
-function hasCandidateSelection(userMessage: string): boolean {
-  return /(?:第\s*[一二三四五六七八九十0-9]+\s*(?:个|位|项)?|前一个|后一个|选这个|就这个)/.test(
-    userMessage,
-  );
-}
-
-function intersectContactFields(
-  requested: readonly ContactField[],
-  allowed: readonly ContactField[],
-): ContactField[] {
-  return (["phone", "email"] as const).filter(
-    (field) => requested.includes(field) && allowed.includes(field as ContactField),
-  ) as ContactField[];
 }
 
 function textMentionsContractNumber(message: string, contractNumber: string): boolean {
@@ -206,6 +203,13 @@ function chineseOrdinalToNumber(value: string): number {
 function termIsNegated(message: string, term: RegExp): boolean {
   const match = term.exec(message);
   if (!match || match.index === undefined) return false;
+  const following = message.slice(match.index + match[0].length);
+  if (
+    /^\s*(?:(?:和|及|、|与)(?:电话|手机|邮箱|电子邮箱))*\s*(?:先|暂时|都|也|就|还是|现在|请|暂且|暂|先暂时|先都)*\s*(?:不用|不要|不需要|无需|不查|不看|别|勿|算了)/.test(
+      following,
+    )
+  )
+    return true;
   const preceding = message.slice(Math.max(0, match.index - 48), match.index);
   const negations = [...preceding.matchAll(/(?:不要|不需要|无需|不用|别|不|勿)/g)];
   const lastNegation = negations.at(-1);

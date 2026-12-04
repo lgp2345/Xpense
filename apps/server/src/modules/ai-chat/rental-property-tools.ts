@@ -7,7 +7,11 @@ import { z } from "zod";
 
 import type { PropertiesService } from "../rental/properties.service.js";
 import type { SpacesService } from "../rental/spaces.service.js";
-import { defineRentalTool, requireOrganizationAuthContext } from "./rental-tool-access.js";
+import {
+  defineRentalTool,
+  type PendingSpaceCandidate,
+  requireOrganizationAuthContext,
+} from "./rental-tool-access.js";
 
 const pageSchema = z.number().int().min(1).default(1);
 const pageSizeSchema = z.number().int().min(1).max(20).default(10);
@@ -58,18 +62,40 @@ export function createRentalPropertyTools({ properties, spaces }: RentalProperty
       requiredPermissions: ["rental_spaces:read"],
       execute: async (context, input) => {
         const page = await spaces.search(requireOrganizationAuthContext(context), input);
-        context.pendingSpaceCandidates =
-          page.total === page.items.length
-            ? page.items.map((space) => ({
+        const pageIsComplete = page.total === page.items.length;
+        const currentCandidates = context.currentSpaceSearchCandidates ?? [];
+        context.currentSpaceSearchComplete =
+          (context.currentSpaceSearchComplete ?? true) && pageIsComplete;
+        context.currentSpaceSearchCandidates = pageIsComplete
+          ? mergeSpaceCandidates(
+              currentCandidates,
+              page.items.map((space) => ({
                 propertyId: space.propertyId,
                 spaceId: space.id,
                 path: space.path.map(({ name }) => name),
-              }))
-            : [];
+              })),
+            )
+          : currentCandidates;
+        context.pendingSpaceCandidates = context.currentSpaceSearchComplete
+          ? context.currentSpaceSearchCandidates
+          : [];
         return projectSpacePage(page);
       },
     }),
   ];
+}
+
+function mergeSpaceCandidates(
+  existing: readonly PendingSpaceCandidate[],
+  added: readonly PendingSpaceCandidate[],
+) {
+  const candidates = new Map(
+    existing.map((candidate) => [`${candidate.propertyId}:${candidate.spaceId}`, candidate]),
+  );
+  for (const candidate of added) {
+    candidates.set(`${candidate.propertyId}:${candidate.spaceId}`, candidate);
+  }
+  return [...candidates.values()];
 }
 
 function projectPropertyPage(page: RentalPropertyPage) {

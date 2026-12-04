@@ -12,6 +12,9 @@ export {
   contactFieldsForRequest,
   explicitContactFields,
   isAuthorizedContactTarget,
+  isExplicitContactFollowUp,
+  isExplicitContactTarget,
+  isPureContactCandidateSelection,
   resolvePendingContactCandidate,
 } from "./rental-contact-access.js";
 
@@ -38,6 +41,16 @@ export type RentalToolContext = {
   pendingContactAuthorization?: PendingContactAuthorization;
   /** 仅由服务端从先前租赁候选构造，用于用户跨轮选择房间。 */
   pendingSpaceCandidates?: readonly PendingSpaceCandidate[];
+  requestedFields?: readonly ContactField[];
+  nextContact?: PendingContactAuthorization;
+  /** 本轮用户从服务端房间候选中选出的唯一目标。 */
+  currentTurnSpaceTargets?: readonly PendingSpaceCandidate[];
+  /** 本轮用户从服务端合同候选中选出的唯一目标。 */
+  currentTurnContactTargets?: readonly PendingContactCandidate[];
+  /** 只在当前生成生命周期内累计多房产搜索结果，不跨轮恢复。 */
+  currentSpaceSearchCandidates?: PendingSpaceCandidate[];
+  /** 当前轮所有房产搜索页均完整时才允许使用累计候选。 */
+  currentSpaceSearchComplete?: boolean;
 };
 
 export type RentalToolPresentation = {
@@ -93,8 +106,10 @@ export function defineRentalTool<Schema extends z.ZodType>(
 
 /** 从服务端候选中解析用户的空间选择，不接受未列出的模型标识。 */
 export function resolvePendingSpaceCandidate(
-  context: RentalToolContext,
+  context: Pick<RentalToolContext, "userMessage" | "pendingSpaceCandidates"> &
+    Partial<Pick<RentalToolContext, "currentTurnSpaceTargets">>,
 ): PendingSpaceCandidate | undefined {
+  if (context.currentTurnSpaceTargets?.length === 1) return context.currentTurnSpaceTargets[0];
   const candidates = context.pendingSpaceCandidates ?? [];
   if (candidates.length === 0) return undefined;
   const selection = /第\s*([一二三四五六七八九十0-9]+)\s*(?:个|位)|^\s*([1-9][0-9]*)\s*$/.exec(
@@ -106,10 +121,19 @@ export function resolvePendingSpaceCandidate(
     return candidates[chineseOrdinalToNumber(ordinal) - 1];
   }
   const message = normalizeText(context.userMessage);
-  const pathMatches = candidates.filter((candidate) =>
-    candidate.path.every((part) => message.includes(normalizeText(part))),
-  );
-  if (pathMatches.length === 1) return pathMatches[0];
+  const paths = candidates.map((candidate) => candidate.path.map(normalizeText));
+  const mentioned = [...new Set(paths.flat())].filter((part) => {
+    const escaped = part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(
+      (/^\d/.test(part) ? "(?<!\\d)" : "") + escaped + (/\d$/.test(part) ? "(?!\\d)" : ""),
+    ).test(message);
+  });
+  if (mentioned.length) {
+    const matches = candidates.filter((_, i) =>
+      mentioned.every((part) => paths[i]?.includes(part)),
+    );
+    return matches.length === 1 ? matches[0] : undefined;
+  }
   if (
     candidates.length === 1 &&
     /(?:这间|这个房间|这处|这套|那个房间|那间|刚才|上面|前一个|后一个)/.test(context.userMessage)
@@ -117,6 +141,22 @@ export function resolvePendingSpaceCandidate(
     return candidates[0];
   }
   return undefined;
+}
+
+/** 判断联系方式工具结果是否真的包含了对外返回的电话或邮箱。 */
+export function hasReturnedContactData(content: unknown): boolean {
+  if (!content || typeof content !== "object" || Array.isArray(content)) return false;
+  const result = content as { status?: unknown; contacts?: unknown };
+  if (result.status !== "found" || !Array.isArray(result.contacts)) return false;
+  return result.contacts.some((contact: unknown) => {
+    if (!contact || typeof contact !== "object" || Array.isArray(contact)) return false;
+    const entry = contact as { type?: unknown; value?: unknown };
+    return (
+      (entry.type === "phone" || entry.type === "email") &&
+      typeof entry.value === "string" &&
+      entry.value.trim().length > 0
+    );
+  });
 }
 
 function normalizeText(value: string): string {
@@ -194,7 +234,7 @@ export function createRentalToolRegistry(definitions: readonly RentalToolDefinit
           content,
           access: {
             requiredPermissions: [...definition.requiredPermissions],
-            containsContact: definition.requiresExplicitContactRequest,
+            containsContact: hasReturnedContactData(content),
           },
         };
       } catch (error) {

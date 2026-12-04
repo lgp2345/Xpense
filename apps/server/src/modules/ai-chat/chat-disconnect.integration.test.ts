@@ -47,6 +47,11 @@ it.skipIf(!url)(
           },
           async *streamWithTools() {},
         },
+        {
+          async createOptions() {
+            throw new Error("个人会话不能调用租赁工具");
+          },
+        },
       );
       const controller = new ChatStreamController(generation);
       const saved = Promise.withResolvers<void>();
