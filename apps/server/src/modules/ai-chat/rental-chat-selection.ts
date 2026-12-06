@@ -46,7 +46,12 @@ const selectedSpaceLookup = z.object({
 
 /** 将持久候选解析为本轮用户明确选中的唯一目标，并生成内部 ID 提示。 */
 export function initializeRentalChatSelection(value: unknown, userMessage: string) {
-  const restored = selectionSchema.safeParse(value).data ?? {};
+  // 用户明确退出选房或改查整个组织时，不再沿用之前的候选和联系方式意图。
+  const changedScope =
+    /(?:不用|不再|不要|先不)(?:查|选|看)(?:这个|该)?房间|(?:全组织|整个组织|所有房产|全部房产)/.test(
+      userMessage,
+    );
+  const restored = changedScope ? {} : (selectionSchema.safeParse(value).data ?? {});
   const selectionContext = { ...restored, userMessage };
   const room = resolvePendingSpaceCandidate(selectionContext);
   const direct = explicitContactFields(userMessage);

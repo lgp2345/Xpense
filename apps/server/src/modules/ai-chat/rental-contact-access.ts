@@ -14,17 +14,53 @@ const phoneTerms = [
   "phone",
   "mobile",
 ];
-const emailTerms = ["电子邮箱", "邮箱", "email", "e-mail"];
+const emailTerms = ["电子邮箱地址", "邮箱地址", "电子邮箱", "邮箱", "email", "e-mail"];
 const broadContactTerms = ["联系方式", "联系信息", "联络方式", "怎么联系", "如何联系"];
 const tenantTerms = "承租人|租客|租户|房客|联系人|tenant";
-const requestTerms =
-  "告诉我|提供|给我|发我|查(?:一下|下|询)?|查看|看看|获取|想要|需要|要|是多少|多少|是什么|怎么联系|如何联系";
+// 只将询问动作关联到紧邻的字段组，例如“电话打不通请给我邮箱”只请求邮箱。
+const fieldTerm = `(?:${[...phoneTerms, ...emailTerms, ...broadContactTerms].join("|")})`;
+const fieldGroups = new RegExp(`${fieldTerm}(?:\\s*(?:和|及|与|、)\\s*${fieldTerm})*`, "gi");
+const phonePattern = new RegExp(phoneTerms.join("|"), "i");
+const emailPattern = new RegExp(emailTerms.join("|"), "i");
+const broadPattern = new RegExp(broadContactTerms.join("|"), "i");
+
+function requestedContactFields(message: string): ContactField[] {
+  const requested = new Set<ContactField>();
+  for (const clause of message.match(/[^，,。！？!?；;\n]+[？?]?/g) ?? []) {
+    let start = 0;
+    for (const match of clause.matchAll(fieldGroups)) {
+      const group = match[0];
+      const before = clause.slice(start, match.index);
+      start = match.index + group.length;
+      const after = clause.slice(start).trim();
+      const denied =
+        /(?:不要|不需要|无需|不用|别|不查|不看|勿|不提供|不想|没有)(?!.*(?:改为|而是|只要|只需要|请给我))/.test(
+          before,
+        ) ||
+        /^(?:先|暂时|都|也|就|还是|现在|请|暂且|暂)*\s*(?:不用|不要|不需要|无需|不查|不看|别|勿|算了)/.test(
+          after,
+        );
+      const asks =
+        /(?:怎么|如何)联系/.test(group) ||
+        /^(?:呢|是多少|多少|是什么|请告诉我|发我|给我)[？?]?$|^[？?]$/.test(after) ||
+        (/(?:告诉我|提供|给我|发我|查|看看|获取|想要|需要|只要)/.test(before) &&
+          /^(?:吧|一下)?$/.test(after));
+      const broad = broadPattern.test(group);
+      for (const field of ["phone", "email"] as const) {
+        if (!broad && !(field === "phone" ? phonePattern : emailPattern).test(group)) continue;
+        if (denied) requested.delete(field);
+        else if (asks) requested.add(field);
+      }
+    }
+  }
+  return [...requested];
+}
 
 /** 仅识别带承租方目标和明确询问动作的原话，属性名、备注和模型参数均不参与授权。 */
 export function explicitContactFields(userMessage: string): ContactField[] {
   const message = userMessage.toLocaleLowerCase();
   const tenantContact = new RegExp(
-    `(?:${tenantTerms})(?:[\\u4e00-\\u9fff]{2,8})?\\s*(?:的)?\\s*(?:${[
+    `(?:${tenantTerms})(?:[\\u4e00-\\u9fff]{1,8})?\\s*(?:的)?\\s*(?:${[
       ...broadContactTerms,
       ...phoneTerms,
       ...emailTerms,
@@ -33,27 +69,7 @@ export function explicitContactFields(userMessage: string): ContactField[] {
     )})|(?:${broadContactTerms.join("|")})(?:这位|该|这名)?(?:${tenantTerms})|(?:怎么|如何)联系(?:这位|这名|该)?(?:${tenantTerms})|租给了谁.{0,20}(?:怎么|如何)联系`,
     "i",
   );
-  if (!tenantContact.test(message) || !new RegExp(requestTerms, "i").test(message)) return [];
-
-  const requested = new Set<ContactField>();
-  const broadContact = new RegExp(`(?:${broadContactTerms.join("|")})`, "i");
-  if (broadContact.test(message) && !termIsNegated(message, broadContact)) {
-    requested.add("phone");
-    requested.add("email");
-  }
-  const phone = new RegExp(`(?:${phoneTerms.join("|")})`, "i");
-  const email = new RegExp(`(?:${emailTerms.join("|")})`, "i");
-  if (phone.test(message)) {
-    if (termIsNegated(message, phone)) requested.delete("phone");
-    else requested.add("phone");
-  }
-  if (email.test(message)) {
-    if (termIsNegated(message, email)) requested.delete("email");
-    else requested.add("email");
-  }
-  return ["phone", "email"].filter((field) =>
-    requested.has(field as ContactField),
-  ) as ContactField[];
+  return tenantContact.test(message) ? requestedContactFields(message) : [];
 }
 
 /** 汇总本轮直接请求，或与服务端候选匹配的后续代词请求。 */
@@ -136,25 +152,7 @@ export function followUpContactFields(userMessage: string): ContactField[] {
     /(?:他|她|它|这位|这名|该承租人|该租客|上面|刚才|第\s*[一二三四五六七八九十0-9]+\s*(?:个|位))/.test(
       message,
     );
-  if (!hasReference) return [];
-
-  const fields = new Set<ContactField>();
-  const broad = new RegExp(`(?:${broadContactTerms.join("|")})`, "i");
-  if (broad.test(message) && !termIsNegated(message, broad)) {
-    fields.add("phone");
-    fields.add("email");
-  }
-  const phone = new RegExp(`(?:${phoneTerms.join("|")})`, "i");
-  const email = new RegExp(`(?:${emailTerms.join("|")})`, "i");
-  if (phone.test(message)) {
-    if (termIsNegated(message, phone)) fields.delete("phone");
-    else fields.add("phone");
-  }
-  if (email.test(message)) {
-    if (termIsNegated(message, email)) fields.delete("email");
-    else fields.add("email");
-  }
-  return ["phone", "email"].filter((field) => fields.has(field as ContactField)) as ContactField[];
+  return hasReference ? requestedContactFields(message) : [];
 }
 
 function isPureCandidateSelection(userMessage: string): boolean {
@@ -198,22 +196,4 @@ function chineseOrdinalToNumber(value: string): number {
     十: 10,
   };
   return numerals[value] ?? Number(value);
-}
-
-function termIsNegated(message: string, term: RegExp): boolean {
-  const match = term.exec(message);
-  if (!match || match.index === undefined) return false;
-  const following = message.slice(match.index + match[0].length);
-  if (
-    /^\s*(?:(?:和|及|、|与)(?:电话|手机|邮箱|电子邮箱))*\s*(?:先|暂时|都|也|就|还是|现在|请|暂且|暂|先暂时|先都)*\s*(?:不用|不要|不需要|无需|不查|不看|别|勿|算了)/.test(
-      following,
-    )
-  )
-    return true;
-  const preceding = message.slice(Math.max(0, match.index - 48), match.index);
-  const negations = [...preceding.matchAll(/(?:不要|不需要|无需|不用|别|不|勿)/g)];
-  const lastNegation = negations.at(-1);
-  if (!lastNegation || lastNegation.index === undefined) return false;
-  const afterNegation = preceding.slice(lastNegation.index + lastNegation[0].length);
-  return !/(?:但|但是|不过|改为|而是|只要|只需要|请改成)/.test(afterNegation);
 }
