@@ -7,7 +7,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("streams from the configured API base path with the configured model", async () => {
+it("streams from the configured API base path with thinking disabled", async () => {
   vi.stubEnv("OPEN_API_KEY", "test-only");
   vi.stubEnv("OPEN_API_BASE_URL", "https://chat.example.test/custom/v1");
   vi.stubEnv("OPEN_API_MODEL", "custom-chat");
@@ -34,7 +34,11 @@ it("streams from the configured API base path with the configured model", async 
     expect(chunks.join("")).toBe("你好");
     expect(requests).toHaveLength(1);
     expect(requests[0]?.url).toBe("https://chat.example.test/custom/v1/chat/completions");
-    expect(await requests[0]?.json()).toMatchObject({ model: "custom-chat", stream: true });
+    expect(await requests[0]?.json()).toMatchObject({
+      model: "custom-chat",
+      stream: true,
+      thinking: { type: "disabled" },
+    });
   } finally {
     await app.close();
   }

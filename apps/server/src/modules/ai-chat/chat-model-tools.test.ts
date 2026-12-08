@@ -131,6 +131,7 @@ it("按顺序执行分片工具调用并只把最终模型文字作为流返回"
       messages: Array<Record<string, unknown>>;
       tools: Array<Record<string, unknown>>;
     };
+    expect(firstRequest).toMatchObject({ thinking: { type: "disabled" } });
     expect(firstRequest.messages[0]).toEqual({
       role: "system",
       content: "组织本地日期：2026-12-03",
@@ -144,6 +145,7 @@ it("按顺序执行分片工具调用并只把最终模型文字作为流返回"
       messages: Array<Record<string, unknown>>;
       tools?: unknown[];
     };
+    expect(secondRequest).toMatchObject({ thinking: { type: "disabled" } });
     const assistantToolCalls = secondRequest.messages.find(
       (message) => message.role === "assistant",
     );

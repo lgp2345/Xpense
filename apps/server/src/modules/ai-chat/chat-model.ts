@@ -56,6 +56,7 @@ export class OpenAiChatModel implements ChatModel {
       model: this.config.env.OPEN_API_MODEL,
       maxRetries: 0,
       maxTokens: 3000,
+      modelKwargs: { thinking: { type: "disabled" } },
       configuration: { baseURL: this.config.env.OPEN_API_BASE_URL },
     });
   }
