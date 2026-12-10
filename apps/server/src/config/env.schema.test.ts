@@ -231,3 +231,47 @@ describe("parseServerEnv", () => {
     ).toThrow(/BOOTSTRAP_SUPER_ADMIN_PHONE/);
   });
 });
+
+describe("日志配置", () => {
+  const parse = (values: NodeJS.ProcessEnv) =>
+    parseServerEnv({ ...validRequiredEnv, ...values }).logging;
+  it("未知环境和生产默认关闭正文，开发允许显式关闭", () => {
+    for (const NODE_ENV of [undefined, "production", "test"]) {
+      expect(parse({ NODE_ENV })).toMatchObject({
+        LOG_CONSOLE_MODE: "json",
+        LOG_PAYLOAD_MODE: "summary",
+        LOG_AI_CONTENT_ENABLED: false,
+        LOG_REQUEST_BODY_ENABLED: false,
+        LOG_RESPONSE_BODY_ENABLED: false,
+      });
+    }
+    expect(parse({ NODE_ENV: "development", LOG_AI_CONTENT_ENABLED: "false" })).toMatchObject({
+      LOG_CONSOLE_MODE: "mixed",
+      LOG_PAYLOAD_MODE: "detail",
+      LOG_AI_CONTENT_ENABLED: false,
+      LOG_REQUEST_BODY_ENABLED: true,
+    });
+  });
+  it("摘要覆盖正文开关，排除路径跟随前缀", () => {
+    expect(
+      parse({ NODE_ENV: "development", LOG_PAYLOAD_MODE: "summary", VITE_API_PREFIX: "v2" }),
+    ).toMatchObject({
+      LOG_AI_CONTENT_ENABLED: false,
+      LOG_REQUEST_BODY_ENABLED: false,
+      LOG_RESPONSE_BODY_ENABLED: false,
+      LOG_EXCLUDE_PATHS: ["/health", "/v2/platform/logs/**"],
+    });
+  });
+  it.each([
+    ["LOG_BATCH_SIZE", "0"],
+    ["LOG_QUEUE_MAX_SIZE", "99"],
+    ["LOG_LEVEL", "sentinel"],
+    ["LOG_PAYLOAD_MODE", "sentinel"],
+    ["LOG_SQL_ENABLED", "1"],
+    ["LOG_WRITE_RETRY_COUNT", "-1"],
+    ["LOG_SQL_MAX_KB", "1.5"],
+  ])("拒绝非法 %s 且不回显配置内容", (key, value) => {
+    expect(() => parse({ [key]: value })).toThrow(/LOG_/);
+    expect(() => parse({ [key]: value })).not.toThrow(/sentinel/);
+  });
+});

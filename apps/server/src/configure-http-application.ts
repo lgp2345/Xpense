@@ -1,32 +1,23 @@
 import type { NestNodeApplication, NodeRequest, NodeResponse } from "@nestjs/platform-node";
 
-import { createRequestLogger } from "./common/logging/request-logger.js";
+import { observeHttp } from "./common/logging/http-log.js";
 import { requestIdMiddleware } from "./common/middleware/request-id.middleware.js";
 import { ServerConfigService } from "./config/config.service.js";
+import { parseLoggingConfig } from "./config/logging-config.js";
 
 export function configureHttpApplication(app: NestNodeApplication): void {
   const config = app.get(ServerConfigService);
-  const logger = createRequestLogger("HttpRequest");
+  const policy = config.env.logging ?? parseLoggingConfig({}, "api");
 
   app.use(requestIdMiddleware);
   app.use((request: NodeRequest, reply: NodeResponse, next: () => void) => {
-    const start = performance.now();
-    reply.once("finish", () => {
-      logger.log({
-        event: "request.completed",
-        requestId: reply.getHeader("x-request-id"),
-        method: request.method,
-        route: request.route?.path ?? "[unmatched]",
-        statusCode: reply.statusCode,
-        durationMs: Math.round((performance.now() - start) * 100) / 100,
-      });
-    });
+    observeHttp(request, reply, policy);
     next();
   });
   app.enableCors({
     credentials: true,
     methods: "GET,HEAD,POST",
-    exposedHeaders: ["X-Request-Id"],
+    exposedHeaders: ["X-Request-Id", "X-Trace-Id"],
     origin: config.env.WEB_ORIGIN,
   });
   app.useBodyParser("json", { limit: "1mb" });

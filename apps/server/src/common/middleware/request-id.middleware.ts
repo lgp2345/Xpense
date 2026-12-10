@@ -30,5 +30,8 @@ export function requestIdMiddleware(
 ): void {
   const requestId = resolveRequestId(request.headers[REQUEST_ID_HEADER]);
   reply.setHeader("X-Request-Id", requestId);
-  requestContext.run(requestId, next);
+  requestContext.run(requestId, (span) => {
+    reply.setHeader("X-Trace-Id", span.traceId);
+    next();
+  });
 }

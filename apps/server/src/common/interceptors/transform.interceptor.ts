@@ -6,9 +6,9 @@ import {
 } from "@nestjs/common";
 import type { ApiResponse } from "@xpense/shared";
 import { Observable } from "rxjs";
-import { map } from "rxjs/operators";
-
+import { map, tap } from "rxjs/operators";
 import { apiErrorCodes } from "../errors/api-error.js";
+import { recordHttpResponse } from "../logging/http-log.js";
 
 @Injectable()
 export class TransformInterceptor<T> implements NestInterceptor<T, ApiResponse<T>> {
@@ -19,6 +19,10 @@ export class TransformInterceptor<T> implements NestInterceptor<T, ApiResponse<T
         message: "ok",
         data: data ?? null,
       })),
+      tap((value) => {
+        if (_context.getType() === "http")
+          recordHttpResponse(_context.switchToHttp().getRequest(), value);
+      }),
     );
   }
 }

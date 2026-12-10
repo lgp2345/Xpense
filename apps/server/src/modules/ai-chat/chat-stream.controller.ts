@@ -3,6 +3,7 @@ import { Body, Controller, Post, Res, UseGuards, UseInterceptors } from "@nestjs
 import type { ChatEvent } from "@xpense/shared";
 import { CurrentSessionContext } from "../../common/auth/current-session-context.decorator.js";
 import type { SessionAuthContext } from "../../common/auth/session-auth-context.js";
+import { recordStreamOutcome } from "../../common/logging/http-log.js";
 import { SessionAuthGuard } from "../iam/guards/session-auth.guard.js";
 import { ChatErrorInterceptor } from "./chat-error.interceptor.js";
 import { ChatGenerationService } from "./chat-generation.service.js";
@@ -23,6 +24,7 @@ export class ChatStreamController {
     if (response.destroyed) close();
     const emit = (event: ChatEvent) => {
       if (controller.signal.aborted || response.destroyed) return;
+      if (event.type === "end") recordStreamOutcome(response, event.status);
       if (!response.headersSent)
         response.writeHead(200, {
           "Content-Type": "application/x-ndjson; charset=utf-8",
@@ -36,6 +38,7 @@ export class ChatStreamController {
       if (!response.destroyed) response.end();
     } catch (error) {
       if (!response.headersSent) throw error;
+      recordStreamOutcome(response, "failed");
       response.destroy();
     } finally {
       response.off("close", close);

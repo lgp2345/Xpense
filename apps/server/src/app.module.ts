@@ -13,12 +13,14 @@ import { IamModule } from "./modules/iam/iam.module.js";
 import { OrganizationsModule } from "./modules/organizations/organizations.module.js";
 import { PersonalBookkeepingModule } from "./modules/personal-bookkeeping/personal-bookkeeping.module.js";
 import { RentalModule } from "./modules/rental/rental.module.js";
+import { SystemLogsModule } from "./modules/system-logs/system-logs.module.js";
 import { UserModule } from "./modules/user/user.module.js";
 
 @Module({
   imports: [
     ServerConfigModule,
     DbModule,
+    SystemLogsModule,
     FoundationModule,
     AiChatModule,
     AuthModule,

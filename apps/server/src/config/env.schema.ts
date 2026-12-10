@@ -1,5 +1,6 @@
 import { chinaPhoneRegex } from "@xpense/shared";
 import { z } from "zod";
+import { parseLoggingConfig } from "./logging-config.js";
 
 const defaultSystemRoles = ["owner", "admin", "member", "viewer"] as const;
 const defaultSystemRolesValue = defaultSystemRoles.join(",");
@@ -154,8 +155,9 @@ const serverEnvSchema = z
     }
   });
 
-export type ServerEnv = z.infer<typeof serverEnvSchema>;
+export type ServerEnv = ReturnType<typeof parseServerEnv>;
 
-export function parseServerEnv(env: NodeJS.ProcessEnv): ServerEnv {
-  return serverEnvSchema.parse(env);
+export function parseServerEnv(env: NodeJS.ProcessEnv) {
+  const parsed = serverEnvSchema.parse(env);
+  return { ...parsed, logging: parseLoggingConfig(env, parsed.VITE_API_PREFIX) };
 }

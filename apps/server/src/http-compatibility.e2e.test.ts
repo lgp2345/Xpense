@@ -77,7 +77,7 @@ describe("NestJS 12 HTTP compatibility", () => {
     await app.close();
   });
 
-  it("correlates original exception diagnostics and completion logs with the response id", async () => {
+  it("settles once with sanitized diagnostics and the response trace", async () => {
     const errors = vi.spyOn(Logger.prototype, "error").mockImplementation(() => {});
     const logs = vi.spyOn(Logger.prototype, "log").mockImplementation(() => {});
     const response = await app.inject({
@@ -92,39 +92,39 @@ describe("NestJS 12 HTTP compatibility", () => {
     expect(response.statusCode).toBe(500);
     expect(response.headers["x-request-id"]).toBe("req-failure");
     expect(response.headers["access-control-expose-headers"]).toContain("X-Request-Id");
+    expect(response.headers["access-control-expose-headers"]).toContain("X-Trace-Id");
+    expect(response.headers["x-trace-id"]).toMatch(/^[a-f0-9-]{36}$/);
     expect(errors).toHaveBeenCalledTimes(1);
     expect(errors.mock.calls[0]?.[0]).toMatchObject({
-      event: "request.failed",
+      kind: "request",
+      outcome: "failed",
+      traceId: response.headers["x-trace-id"],
+      durationMs: expect.any(Number),
       requestId: "req-failure",
       method: "GET",
       route: "/api/compatibility/failure/:id",
       statusCode: 500,
-      error: {
-        type: "Error",
-        message: "private bill details",
-        stack: expect.stringContaining("http-compatibility.e2e.test.ts"),
-        cause: { code: "ECONNREFUSED", message: "private SQL parameter" },
+      diagnostic: {
+        value: {
+          type: "Error",
+          message: "[Redacted]",
+          stack: expect.stringContaining("http-compatibility.e2e.test.ts"),
+          cause: { code: "ECONNREFUSED", message: "[Redacted]" },
+        },
       },
     });
-    expect(logs.mock.calls.map(([entry]) => entry)).toContainEqual(
-      expect.objectContaining({
-        event: "request.completed",
-        requestId: "req-failure",
-        statusCode: 500,
-        route: "/api/compatibility/failure/:id",
-        durationMs: expect.any(Number),
-      }),
-    );
+    expect(logs).not.toHaveBeenCalled();
     const output = JSON.stringify([errors.mock.calls, logs.mock.calls, response.json()]);
-    expect(output).not.toContain("private-");
+    expect(output).not.toContain("private");
     expect(response.json()).toEqual({
       code: "INTERNAL_ERROR",
-      message: "private bill details",
+      message: "服务器内部错误",
+      traceId: response.headers["x-trace-id"],
       data: null,
     });
   });
 
-  it("preserves explicit 503 messages and keeps concurrent ids separate", async () => {
+  it("hides untrusted 503 messages and keeps concurrent ids separate", async () => {
     const errors = vi.spyOn(Logger.prototype, "error").mockImplementation(() => {});
     const logs = vi.spyOn(Logger.prototype, "log").mockImplementation(() => {});
     const [failure, success] = await Promise.all([
@@ -141,17 +141,15 @@ describe("NestJS 12 HTTP compatibility", () => {
     ]);
     expect(failure.json()).toEqual({
       code: "SERVICE_UNAVAILABLE",
-      message: "private connection details",
+      message: "服务器内部错误",
+      traceId: failure.headers["x-trace-id"],
       data: null,
     });
     expect(success.statusCode).toBe(200);
     expect(errors).toHaveBeenCalledTimes(1);
     expect(errors.mock.calls[0]?.[0]).toMatchObject({ requestId: "req-503", statusCode: 503 });
     expect(logs.mock.calls.map(([entry]) => entry)).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ requestId: "req-503", statusCode: 503 }),
-        expect.objectContaining({ requestId: "req-ok", statusCode: 200 }),
-      ]),
+      expect.arrayContaining([expect.objectContaining({ requestId: "req-ok", statusCode: 200 })]),
     );
   });
 
@@ -190,6 +188,7 @@ describe("NestJS 12 HTTP compatibility", () => {
     expect(response.json()).toEqual({
       code: "NOT_FOUND",
       message: "Cannot GET /api/missing",
+      traceId: response.headers["x-trace-id"],
       data: null,
     });
   });

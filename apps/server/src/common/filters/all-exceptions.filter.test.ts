@@ -111,14 +111,14 @@ describe("AllExceptionsFilter", () => {
     });
   });
 
-  it("preserves the original internal error message", () => {
+  it("hides the original internal error message", () => {
     const { filter, host, reply, response } = createHarness();
 
     filter.catch(new Error("boom"), host);
 
     expect(reply).toHaveBeenCalledWith(
       response,
-      { code: "INTERNAL_ERROR", message: "boom", data: null },
+      { code: "INTERNAL_ERROR", message: "服务器内部错误", data: null },
       500,
     );
   });

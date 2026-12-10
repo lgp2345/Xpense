@@ -6,7 +6,10 @@ import { TransformInterceptor } from "./transform.interceptor.js";
 
 describe("TransformInterceptor", () => {
   const interceptor = new TransformInterceptor();
-  const context = {} as ExecutionContext;
+  const context = {
+    getType: () => "http",
+    switchToHttp: () => ({ getRequest: () => ({}) }),
+  } as unknown as ExecutionContext;
 
   it("wraps handler results in the API envelope", async () => {
     const next = { handle: () => of({ id: "role-1" }) } as CallHandler;

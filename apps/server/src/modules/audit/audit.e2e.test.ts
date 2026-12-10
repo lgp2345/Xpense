@@ -105,6 +105,7 @@ describe("Audit e2e", () => {
       code: "VALIDATION_FAILED",
       message: "参数校验失败",
       data: null,
+      traceId: expect.stringMatching(/^[a-f0-9-]{36}$/),
     });
   });
 });

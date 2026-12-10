@@ -107,7 +107,8 @@ function expectApiError(response: InjectResponse, statusCode: number, code: stri
   expect(response.statusCode).toBe(statusCode);
   const body = parseJson<{ code: string; message: string; data: unknown }>(response);
 
-  expect(Object.keys(body).toSorted()).toEqual(["code", "data", "message"]);
+  expect(Object.keys(body).toSorted()).toEqual(["code", "data", "message", "traceId"]);
+  expect(body).toMatchObject({ traceId: expect.stringMatching(/^[a-f0-9-]{36}$/) });
   expect(body.code).toBe(code);
   expect(body.message).toEqual(expect.any(String));
   expect(body.data).toBeNull();

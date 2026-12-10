@@ -7,15 +7,26 @@ import axios, {
 } from "axios";
 import { ApiError, apiErrorMessage } from "./api-error";
 
-function responseRequestId(response: AxiosResponse | undefined): string | undefined {
-  const headers = response?.headers;
-  const value =
-    headers instanceof AxiosHeaders
-      ? headers.get("x-request-id")
-      : Object.entries(headers ?? {}).find(([name]) => name.toLowerCase() === "x-request-id")?.[1];
+function validId(value: unknown): string | undefined {
   return typeof value === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(value) ? value : undefined;
 }
-
+export function responseRequestId(
+  response: AxiosResponse | undefined,
+  payload: unknown = response?.data,
+): string | undefined {
+  const headers = response?.headers;
+  const header = (key: string) =>
+    validId(
+      headers instanceof AxiosHeaders
+        ? headers.get(key)
+        : Object.entries(headers ?? {}).find(([name]) => name.toLowerCase() === key)?.[1],
+    );
+  const body =
+    payload && typeof payload === "object" && "traceId" in payload
+      ? validId(payload.traceId)
+      : undefined;
+  return header("x-trace-id") ?? body ?? header("x-request-id");
+}
 function codeForHttpStatus(status: number): string {
   switch (status) {
     case 400:
@@ -37,7 +48,7 @@ function codeForHttpStatus(status: number): string {
   }
 }
 
-/** 统一解包响应和错误，响应头是错误编号的唯一来源。 */
+/** 统一解包响应和错误，优先复制本次调用的追踪编号，兼容旧服务端请求编号。 */
 export function configureApiResponse(instance: AxiosInstance): void {
   instance.interceptors.response.use(
     (response) => {
@@ -90,7 +101,7 @@ export function configureApiResponse(instance: AxiosInstance): void {
           code,
           apiErrorMessage(status, code, message),
           isApiResponse(payload) ? payload.data : undefined,
-          responseRequestId(axiosError.response),
+          responseRequestId(axiosError.response, payload),
         ),
       );
     },

@@ -1,6 +1,7 @@
 import { ChatOpenAI } from "@langchain/openai";
 import { Injectable, ServiceUnavailableException } from "@nestjs/common";
 import type { z } from "zod";
+import { observeModel, observeOutbound } from "../../common/logging/outbound-call.js";
 import { ServerConfigService } from "../../config/config.service.js";
 import { streamChatModelWithTools } from "./chat-model-tools.js";
 
@@ -37,7 +38,13 @@ export class OpenAiChatModel implements ChatModel {
   }
   async *stream(messages: ModelMessage[], signal: AbortSignal) {
     const model = this.createModel();
-    for await (const chunk of await model.stream(messages, { signal })) {
+    for await (const chunk of observeModel(
+      this.config.env.logging,
+      this.config.env.OPEN_API_MODEL,
+      signal,
+      () => model.stream(messages, { signal }),
+      messages.map((message) => message.content),
+    )) {
       if (chunk.text) yield chunk.text;
     }
   }
@@ -47,7 +54,14 @@ export class OpenAiChatModel implements ChatModel {
     options: ChatModelToolOptions,
     signal: AbortSignal,
   ): AsyncIterable<string> {
-    return streamChatModelWithTools(this.createModel(), messages, options, signal);
+    return streamChatModelWithTools(
+      this.createModel(),
+      messages,
+      options,
+      signal,
+      this.config.env.logging,
+      this.config.env.OPEN_API_MODEL,
+    );
   }
 
   private createModel() {
@@ -57,7 +71,13 @@ export class OpenAiChatModel implements ChatModel {
       maxRetries: 0,
       maxTokens: 3000,
       modelKwargs: { thinking: { type: "disabled" } },
-      configuration: { baseURL: this.config.env.OPEN_API_BASE_URL },
+      configuration: {
+        baseURL: this.config.env.OPEN_API_BASE_URL,
+        fetch: (input, init) =>
+          observeOutbound(this.config.env.logging, init?.signal ?? undefined, () =>
+            fetch(input, init),
+          ),
+      },
     });
   }
 }

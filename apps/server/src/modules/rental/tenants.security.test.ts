@@ -157,7 +157,7 @@ describe("tenant persistence error security", () => {
     }
     expect(reply.mock.calls[0]?.[1]).toEqual({
       code: "INTERNAL_ERROR",
-      message: "Rental tenant persistence failed",
+      message: "服务器内部错误",
       data: null,
     });
     expect(logger).toHaveBeenCalledOnce();

@@ -13,7 +13,7 @@ function harness() {
     instance,
     onError,
   });
-  return { client, mock, onError };
+  return { client, mock, onError, instance };
 }
 const failure = { code: "INTERNAL_ERROR", message: "private server detail", data: null };
 
@@ -92,4 +92,41 @@ describe("API failure correlation", () => {
       requestId: undefined,
     });
   });
+});
+
+it.each([
+  ["header", "body", "header"],
+  ["bad id", "body", "body"],
+  ["bad id", "bad id", "legacy"],
+])("优先使用有效追踪编号 %s / %s", async (header, body, expected) => {
+  const { client, mock } = harness();
+  mock
+    .onPost("/api/test")
+    .reply(500, { ...failure, traceId: body }, { "X-Trace-Id": header, "X-Request-Id": "legacy" });
+  await expect(client.post("/test")).rejects.toMatchObject({ requestId: expected });
+});
+
+it("流已返回 200 后失败时只通知一次，并使用响应追踪编号", async () => {
+  const { client, onError, instance } = harness();
+  const { createAiChatApi } = await import("./ai-chat-api");
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode('{"type":"end","status":"failed"}\n'));
+      controller.close();
+    },
+  });
+  instance.interceptors.request.use((config) => ({
+    ...config,
+    adapter: async () => ({
+      config,
+      status: 200,
+      statusText: "OK",
+      data: stream,
+      headers: { "content-type": "application/x-ndjson", "x-trace-id": "stream-trace" },
+    }),
+  }));
+  await createAiChatApi(client).send({} as never, new AbortController().signal, vi.fn());
+  expect(onError).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ requestId: "stream-trace", status: 200 }),
+  );
 });

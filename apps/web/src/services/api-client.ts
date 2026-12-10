@@ -1,7 +1,7 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig, CanceledError } from "axios";
 
 import { ApiError } from "./api-error";
-import { configureApiResponse } from "./api-response";
+import { configureApiResponse, responseRequestId } from "./api-response";
 
 export { ApiError } from "./api-error";
 
@@ -51,7 +51,7 @@ export type ApiRequestOptions = {
   cancelKey?: string;
   /** 调用方的取消信号，同时用于网络请求和重试等待。 */
   signal?: AbortSignal;
-  stream?: boolean;
+  stream?: (id: string | undefined) => void;
   /** 每次实际请求的超时时间，单位毫秒，默认 30 秒。 */
   timeout?: number;
 };
@@ -278,6 +278,7 @@ export function createApiClient(options: ApiClientOptions) {
         try {
           const response = await instance.request<T>(config);
 
+          requestOptions.stream?.(responseRequestId(response));
           return response.data;
         } catch (error) {
           if (axios.isCancel(error)) {
@@ -363,14 +364,28 @@ export function createApiClient(options: ApiClientOptions) {
   }
 
   return {
-    postStream: (path: string, body: unknown, signal: AbortSignal) =>
-      request<ReadableStream<Uint8Array>>("POST", path, body, {
+    postStream: async (path: string, body: unknown, signal: AbortSignal) => {
+      let id: string | undefined;
+      const stream = await request<ReadableStream<Uint8Array>>("POST", path, body, {
         signal,
-        stream: true,
+        stream: (value) => {
+          id = value;
+        },
         timeout: 0,
         retry: false,
-        errorFeedback: "ignore",
-      }),
+      });
+      let reported = false;
+      return {
+        stream,
+        reportFailure: () => {
+          if (reported || signal.aborted) return;
+          reported = true;
+          options.onError?.(
+            new ApiError(200, "INTERNAL_ERROR", "聊天回复中断，请稍后重试", undefined, id),
+          );
+        },
+      };
+    },
     get: <T>(path: string, requestOptions?: ApiRequestOptions) =>
       request<T>("GET", path, undefined, requestOptions),
     post: <T>(path: string, body?: unknown, requestOptions?: ApiRequestOptions) =>

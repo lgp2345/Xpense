@@ -20,7 +20,9 @@ export type AppDbExecutor = AppDb | AppDbTransaction;
       useFactory: (config: ServerConfigService) => {
         const client = postgres(config.env.DATABASE_URL);
 
-        return drizzle({ client });
+        return Object.assign(drizzle({ client }), {
+          onApplicationShutdown: () => client.end({ timeout: 3 }),
+        });
       },
     },
     DatabaseReadinessService,

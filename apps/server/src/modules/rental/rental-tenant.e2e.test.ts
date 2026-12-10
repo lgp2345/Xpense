@@ -112,7 +112,12 @@ function expectOk<T>(response: InjectResponse, statusCode = 200): T {
 /** 断言统一失败响应，避免只校验 HTTP 状态而遗漏 API 契约。 */
 function expectApiError(response: InjectResponse, statusCode: number, code: string): void {
   expect(response.statusCode).toBe(statusCode);
-  expect(parseJson(response)).toEqual({ code, message: expect.any(String), data: null });
+  expect(parseJson(response)).toEqual({
+    code,
+    message: expect.any(String),
+    data: null,
+    traceId: expect.stringMatching(/^[a-f0-9-]{36}$/),
+  });
 }
 
 function expectSafeConflict(response: InjectResponse): void {

@@ -8,8 +8,8 @@ import {
 import { HttpAdapterHost } from "@nestjs/core";
 
 import { apiErrorCodes } from "../errors/api-error.js";
-import { createRequestLogger } from "../logging/request-logger.js";
-import { safeError } from "../logging/safe-error.js";
+import { recordHttpFailure } from "../logging/http-log.js";
+import { requestContext } from "../request-context/request-context.js";
 
 function codeForHttpStatus(status: number): string {
   switch (status) {
@@ -53,8 +53,6 @@ function firstValidationMessage(value: unknown): string | null {
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
-  private readonly logger = createRequestLogger(AllExceptionsFilter.name);
-
   constructor(private readonly httpAdapterHost: HttpAdapterHost) {}
 
   catch(exception: unknown, host: ArgumentsHost): void {
@@ -63,8 +61,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let code: string = apiErrorCodes.internalError;
-    let message =
-      exception instanceof Error && exception.message ? exception.message : "服务器内部错误";
+    let message = "服务器内部错误";
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
@@ -98,17 +95,15 @@ export class AllExceptionsFilter implements ExceptionFilter {
     }
 
     if (status >= HttpStatus.INTERNAL_SERVER_ERROR) {
-      const request = ctx.getRequest<{ method: string; route?: { path: string } }>();
       code = codeForHttpStatus(status);
-      this.logger.error({
-        event: "request.failed",
-        method: request.method,
-        route: request.route?.path ?? "[unmatched]",
-        statusCode: status,
-        error: safeError(exception),
-      });
+      if (status !== 503 || message !== "服务未就绪") message = "服务器内部错误";
+      recordHttpFailure(ctx.getRequest(), exception);
     }
-
-    httpAdapter.reply(ctx.getResponse(), { code, message, data: null }, status);
+    const traceId = requestContext.currentSpan()?.traceId;
+    httpAdapter.reply(
+      ctx.getResponse(),
+      { code, message, data: null, ...(traceId ? { traceId } : {}) },
+      status,
+    );
   }
 }

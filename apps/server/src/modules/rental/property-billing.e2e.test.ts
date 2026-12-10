@@ -120,6 +120,6 @@ it("HTTP 验证、认证、权限、404及读取失败统一映射", async () =>
   expect(failed.statusCode).toBe(500);
   expect(failed.json()).toMatchObject({
     code: "INTERNAL_ERROR",
-    message: "private database detail",
+    message: "服务器内部错误",
   });
 });

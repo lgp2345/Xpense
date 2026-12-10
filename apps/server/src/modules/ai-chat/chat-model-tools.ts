@@ -8,6 +8,8 @@ import {
 import { tool } from "@langchain/core/tools";
 import type { ChatOpenAI } from "@langchain/openai";
 import { BadGatewayException } from "@nestjs/common";
+import { observeModel, observeTool } from "../../common/logging/outbound-call.js";
+import type { LoggingConfig } from "../../config/logging-config.js";
 import type { ChatModelTool, ChatModelToolOptions, ModelMessage } from "./chat-model.js";
 
 const MAX_TOOL_EXECUTIONS = 12;
@@ -29,6 +31,8 @@ export async function* streamChatModelWithTools(
   messages: ModelMessage[],
   options: ChatModelToolOptions,
   signal: AbortSignal,
+  policy: LoggingConfig,
+  modelName: string | undefined,
 ): AsyncGenerator<string> {
   const conversation: BaseMessage[] = [
     new SystemMessage(options.systemGuidance),
@@ -51,7 +55,13 @@ export async function* streamChatModelWithTools(
     const textParts: string[] = [];
     const fragments = new Map<number, PendingToolCall>();
 
-    for await (const chunk of await roundModel.stream(conversation, { signal })) {
+    for await (const chunk of observeModel(
+      policy,
+      modelName,
+      signal,
+      () => roundModel.stream(conversation, { signal }),
+      messages.map((message) => message.content),
+    )) {
       if (chunk.text) {
         textParts.push(chunk.text);
         yield chunk.text;
@@ -92,7 +102,9 @@ export async function* streamChatModelWithTools(
         continue;
       }
 
-      const result = await options.executeTool(call.name, call.input, call.id, signal);
+      const result = await observeTool(call.name, policy, signal, () =>
+        options.executeTool(call.name, call.input, call.id, signal),
+      );
       executedToolCount += 1;
       conversation.push(
         new ToolMessage({

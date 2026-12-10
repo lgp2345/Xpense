@@ -37,6 +37,7 @@ describe("requestIdMiddleware", () => {
     });
 
     expect(reply.setHeader).toHaveBeenCalledWith("X-Request-Id", "req-abc");
+    expect(reply.setHeader).toHaveBeenCalledWith("X-Trace-Id", expect.stringMatching(uuidPattern));
     expect(seenRequestId).toBe("req-abc");
   });
 

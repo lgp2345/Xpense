@@ -29,6 +29,7 @@
     "drizzle-orm": "1.0.0-rc.5",
     "jose": "^6.2.14",
     "nanoid": "^6.0.2",
+    "pino": "10.3.1",
     "postgres": "^4.0.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
