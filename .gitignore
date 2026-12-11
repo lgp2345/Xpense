@@ -44,3 +44,6 @@ drizzle/meta
 .code-review-graph/
 
 apps/web/.tanstack/*
+
+docs/*
+.codex/*
