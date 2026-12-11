@@ -74,6 +74,7 @@ function createSession(overrides: Partial<WebSessionDependency> = {}): WebSessio
     error: null,
   });
   return {
+    systemLogsApi: {} as WebSessionDependency["systemLogsApi"],
     aiChatApi: {} as WebSessionDependency["aiChatApi"],
     chatStreams: {} as WebSessionDependency["chatStreams"],
     personalBookkeepingApi: {} as WebSessionDependency["personalBookkeepingApi"],

@@ -53,6 +53,7 @@ import { RentalCashProjectionRepository } from "../modules/rental/rental-cash-pr
 import { RentalSettlementsRepository } from "../modules/rental/rental-settlements.repository.js";
 import { SpacesRepository } from "../modules/rental/spaces.repository.js";
 import { TenantsRepository } from "../modules/rental/tenants.repository.js";
+import { OperationWriter } from "../modules/system-logs/operation-writer.js";
 import { UserRepository } from "../modules/user/user.repository.js";
 import { TEST_CAPTCHA, TEST_PHONES, type TestAuth, testIds } from "./auth-test-helpers.js";
 import { createPersonalBookkeepingFixture } from "./personal-bookkeeping-fixtures.js";
@@ -204,26 +205,30 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   })
     .overrideProvider(DB)
     .useValue(options.rental ? createRentalDatabaseFake(state.rental, rentalQuery) : {})
+    .overrideProvider(OperationWriter)
+    .useValue({ appendRequired: async () => {}, enqueueOutcome: () => {} })
     .overrideProvider(DatabaseTransactionService)
-    .useValue({
-      run: <T>(operation: (tx: AppDbTransaction) => Promise<T>) =>
-        transactionService.run(async (tx) => {
-          const usersBefore = structuredClone(state.users);
-          const membersBefore = structuredClone(state.members);
-          const sessionsBefore = structuredClone(state.sessions);
-          try {
-            return await operation(tx);
-          } catch (error) {
-            state.users.clear();
-            for (const [id, user] of usersBefore) state.users.set(id, user);
-            state.members.clear();
-            for (const [id, member] of membersBefore) state.members.set(id, member);
-            state.sessions.clear();
-            for (const [id, session] of sessionsBefore) state.sessions.set(id, session);
-            throw error;
-          }
-        }),
-    })
+    .useValue(
+      new DatabaseTransactionService({
+        transaction: <T>(operation: (tx: AppDbTransaction) => Promise<T>) =>
+          transactionService.run(async (tx) => {
+            const usersBefore = structuredClone(state.users);
+            const membersBefore = structuredClone(state.members);
+            const sessionsBefore = structuredClone(state.sessions);
+            try {
+              return await operation(tx);
+            } catch (error) {
+              state.users.clear();
+              for (const [id, user] of usersBefore) state.users.set(id, user);
+              state.members.clear();
+              for (const [id, member] of membersBefore) state.members.set(id, member);
+              state.sessions.clear();
+              for (const [id, session] of sessionsBefore) state.sessions.set(id, session);
+              throw error;
+            }
+          }),
+      } as never),
+    )
     .overrideProvider(PasswordService)
     .useValue(createPasswordService())
     .overrideProvider(CaptchaService)

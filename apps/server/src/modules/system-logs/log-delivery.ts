@@ -1,6 +1,7 @@
 import { Injectable, type OnModuleDestroy } from "@nestjs/common";
 import { ErrorFile } from "../../common/logging/error-file.js";
 import type { SafeEvent } from "../../common/logging/log-event.js";
+import { withoutSqlLogging } from "../../common/request-context/request-context.js";
 import { ServerConfigService } from "../../config/config.service.js";
 import { LogQueue } from "./log-queue.js";
 import { LogWriterRepository } from "./log-writer.repository.js";
@@ -29,7 +30,11 @@ export class LogDelivery implements OnModuleDestroy {
   start() {
     const policy = this.config.env.logging;
     if (policy.LOG_DATABASE_ENABLED)
-      this.database = new LogQueue(policy, (batch) => this.writer.writeBatch(batch), this.warn);
+      this.database = new LogQueue(
+        policy,
+        (batch) => withoutSqlLogging(() => this.writer.writeBatch(batch)),
+        this.warn,
+      );
     if (policy.LOG_FILE_ENABLED) {
       const file = new ErrorFile(
         policy.LOG_FILE_DIR,
@@ -51,8 +56,7 @@ export class LogDelivery implements OnModuleDestroy {
       this.files?.push({ exceptional: true });
       if (!this.database || this.cleaning) return;
       this.cleaning = true;
-      void this.writer
-        .removeExpired()
+      void withoutSqlLogging(() => this.writer.removeExpired())
         .catch(() => this.warn(0))
         .finally(() => {
           this.cleaning = false;

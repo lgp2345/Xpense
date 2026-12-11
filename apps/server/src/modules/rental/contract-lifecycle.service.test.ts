@@ -236,6 +236,7 @@ describe("ContractLifecycleService", () => {
     expect(audit.appendRequired).toHaveBeenCalledWith(
       expect.objectContaining({ action: "rental_contract.confirmed" }),
       transaction,
+      { before: { status: "draft" }, after: { status: "confirmed" } },
     );
     expect(persisted()).toEqual({ lifecycleWrites: 1, snapshotWrites: 1, audits: 1 });
   });
@@ -316,6 +317,7 @@ describe("ContractLifecycleService", () => {
     expect(audit.appendRequired).toHaveBeenCalledWith(
       expect.objectContaining({ action: "rental_contract.cancelled", metadata: {} }),
       transaction,
+      { before: { status: "confirmed" }, after: { status: "cancelled" } },
     );
     expect(persisted()).toEqual({ lifecycleWrites: 1, snapshotWrites: 0, audits: 1 });
   });

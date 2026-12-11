@@ -102,6 +102,7 @@ function createSession(mode: "pending" | "error" = "pending"): WebSessionDepende
       : Promise.reject(new ApiError(404, "NOT_FOUND", "missing"));
   const emptyPage = { items: [], total: 0, page: 1, pageSize: 20 };
   return {
+    systemLogsApi: {} as WebSessionDependency["systemLogsApi"],
     aiChatApi: {} as WebSessionDependency["aiChatApi"],
     chatStreams: {} as WebSessionDependency["chatStreams"],
     personalBookkeepingApi: {} as WebSessionDependency["personalBookkeepingApi"],

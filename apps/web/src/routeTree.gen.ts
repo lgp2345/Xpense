@@ -35,6 +35,12 @@ import { Route as AuthenticatedrentalRentalsPropertiesPropertyIdRouteImport } fr
 import { Route as AuthenticatedrentalRentalsSettlementsContractIdRouteImport } from './routes/_authenticated/(rental)/rentals/settlements/$contractId'
 import { Route as AuthenticatedrentalRentalsTenantsIndexRouteImport } from './routes/_authenticated/(rental)/rentals/tenants/index'
 import { Route as AuthenticatedrentalRentalsTenantsTenantIdRouteImport } from './routes/_authenticated/(rental)/rentals/tenants/$tenantId'
+import { Route as SessionShellPlatformLogsAiRouteImport } from './routes/_session/_shell/platform/logs/ai'
+import { Route as SessionShellPlatformLogsErrorRouteImport } from './routes/_session/_shell/platform/logs/error'
+import { Route as SessionShellPlatformLogsHttpRouteImport } from './routes/_session/_shell/platform/logs/http'
+import { Route as SessionShellPlatformLogsOperationsRouteImport } from './routes/_session/_shell/platform/logs/operations'
+import { Route as SessionShellPlatformLogsRequestRouteImport } from './routes/_session/_shell/platform/logs/request'
+import { Route as SessionShellPlatformLogsSqlRouteImport } from './routes/_session/_shell/platform/logs/sql'
 import { Route as SessionShellPlatformOrganizationsIndexRouteImport } from './routes/_session/_shell/platform/organizations/index'
 import { Route as SessionShellPlatformOrganizationsOrganizationIdRouteImport } from './routes/_session/_shell/platform/organizations/$organizationId'
 import { Route as SessionShellPlatformOrganizationsNewRouteImport } from './routes/_session/_shell/platform/organizations/new'
@@ -182,6 +188,42 @@ const AuthenticatedrentalRentalsTenantsTenantIdRoute =
     path: '/rentals/tenants/$tenantId',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const SessionShellPlatformLogsAiRoute =
+  SessionShellPlatformLogsAiRouteImport.update({
+    id: '/platform/logs/ai',
+    path: '/platform/logs/ai',
+    getParentRoute: () => SessionShellRoute,
+  } as any)
+const SessionShellPlatformLogsErrorRoute =
+  SessionShellPlatformLogsErrorRouteImport.update({
+    id: '/platform/logs/error',
+    path: '/platform/logs/error',
+    getParentRoute: () => SessionShellRoute,
+  } as any)
+const SessionShellPlatformLogsHttpRoute =
+  SessionShellPlatformLogsHttpRouteImport.update({
+    id: '/platform/logs/http',
+    path: '/platform/logs/http',
+    getParentRoute: () => SessionShellRoute,
+  } as any)
+const SessionShellPlatformLogsOperationsRoute =
+  SessionShellPlatformLogsOperationsRouteImport.update({
+    id: '/platform/logs/operations',
+    path: '/platform/logs/operations',
+    getParentRoute: () => SessionShellRoute,
+  } as any)
+const SessionShellPlatformLogsRequestRoute =
+  SessionShellPlatformLogsRequestRouteImport.update({
+    id: '/platform/logs/request',
+    path: '/platform/logs/request',
+    getParentRoute: () => SessionShellRoute,
+  } as any)
+const SessionShellPlatformLogsSqlRoute =
+  SessionShellPlatformLogsSqlRouteImport.update({
+    id: '/platform/logs/sql',
+    path: '/platform/logs/sql',
+    getParentRoute: () => SessionShellRoute,
+  } as any)
 const SessionShellPlatformOrganizationsIndexRoute =
   SessionShellPlatformOrganizationsIndexRouteImport.update({
     id: '/platform/organizations/',
@@ -221,6 +263,12 @@ export interface FileRoutesByFullPath {
   '/rentals/properties/$propertyId': typeof AuthenticatedrentalRentalsPropertiesPropertyIdRoute
   '/rentals/settlements/$contractId': typeof AuthenticatedrentalRentalsSettlementsContractIdRoute
   '/rentals/tenants/$tenantId': typeof AuthenticatedrentalRentalsTenantsTenantIdRoute
+  '/platform/logs/ai': typeof SessionShellPlatformLogsAiRoute
+  '/platform/logs/error': typeof SessionShellPlatformLogsErrorRoute
+  '/platform/logs/http': typeof SessionShellPlatformLogsHttpRoute
+  '/platform/logs/operations': typeof SessionShellPlatformLogsOperationsRoute
+  '/platform/logs/request': typeof SessionShellPlatformLogsRequestRoute
+  '/platform/logs/sql': typeof SessionShellPlatformLogsSqlRoute
   '/platform/organizations/$organizationId': typeof SessionShellPlatformOrganizationsOrganizationIdRoute
   '/platform/organizations/new': typeof SessionShellPlatformOrganizationsNewRoute
   '/rentals/bills/': typeof AuthenticatedrentalRentalsBillsIndexRoute
@@ -249,6 +297,12 @@ export interface FileRoutesByTo {
   '/rentals/properties/$propertyId': typeof AuthenticatedrentalRentalsPropertiesPropertyIdRoute
   '/rentals/settlements/$contractId': typeof AuthenticatedrentalRentalsSettlementsContractIdRoute
   '/rentals/tenants/$tenantId': typeof AuthenticatedrentalRentalsTenantsTenantIdRoute
+  '/platform/logs/ai': typeof SessionShellPlatformLogsAiRoute
+  '/platform/logs/error': typeof SessionShellPlatformLogsErrorRoute
+  '/platform/logs/http': typeof SessionShellPlatformLogsHttpRoute
+  '/platform/logs/operations': typeof SessionShellPlatformLogsOperationsRoute
+  '/platform/logs/request': typeof SessionShellPlatformLogsRequestRoute
+  '/platform/logs/sql': typeof SessionShellPlatformLogsSqlRoute
   '/platform/organizations/$organizationId': typeof SessionShellPlatformOrganizationsOrganizationIdRoute
   '/platform/organizations/new': typeof SessionShellPlatformOrganizationsNewRoute
   '/rentals/bills': typeof AuthenticatedrentalRentalsBillsIndexRoute
@@ -281,6 +335,12 @@ export interface FileRoutesById {
   '/_authenticated/(rental)/rentals/properties/$propertyId': typeof AuthenticatedrentalRentalsPropertiesPropertyIdRoute
   '/_authenticated/(rental)/rentals/settlements/$contractId': typeof AuthenticatedrentalRentalsSettlementsContractIdRoute
   '/_authenticated/(rental)/rentals/tenants/$tenantId': typeof AuthenticatedrentalRentalsTenantsTenantIdRoute
+  '/_session/_shell/platform/logs/ai': typeof SessionShellPlatformLogsAiRoute
+  '/_session/_shell/platform/logs/error': typeof SessionShellPlatformLogsErrorRoute
+  '/_session/_shell/platform/logs/http': typeof SessionShellPlatformLogsHttpRoute
+  '/_session/_shell/platform/logs/operations': typeof SessionShellPlatformLogsOperationsRoute
+  '/_session/_shell/platform/logs/request': typeof SessionShellPlatformLogsRequestRoute
+  '/_session/_shell/platform/logs/sql': typeof SessionShellPlatformLogsSqlRoute
   '/_session/_shell/platform/organizations/$organizationId': typeof SessionShellPlatformOrganizationsOrganizationIdRoute
   '/_session/_shell/platform/organizations/new': typeof SessionShellPlatformOrganizationsNewRoute
   '/_authenticated/(rental)/rentals/bills/': typeof AuthenticatedrentalRentalsBillsIndexRoute
@@ -311,6 +371,12 @@ export interface FileRouteTypes {
     | '/rentals/properties/$propertyId'
     | '/rentals/settlements/$contractId'
     | '/rentals/tenants/$tenantId'
+    | '/platform/logs/ai'
+    | '/platform/logs/error'
+    | '/platform/logs/http'
+    | '/platform/logs/operations'
+    | '/platform/logs/request'
+    | '/platform/logs/sql'
     | '/platform/organizations/$organizationId'
     | '/platform/organizations/new'
     | '/rentals/bills/'
@@ -339,6 +405,12 @@ export interface FileRouteTypes {
     | '/rentals/properties/$propertyId'
     | '/rentals/settlements/$contractId'
     | '/rentals/tenants/$tenantId'
+    | '/platform/logs/ai'
+    | '/platform/logs/error'
+    | '/platform/logs/http'
+    | '/platform/logs/operations'
+    | '/platform/logs/request'
+    | '/platform/logs/sql'
     | '/platform/organizations/$organizationId'
     | '/platform/organizations/new'
     | '/rentals/bills'
@@ -370,6 +442,12 @@ export interface FileRouteTypes {
     | '/_authenticated/(rental)/rentals/properties/$propertyId'
     | '/_authenticated/(rental)/rentals/settlements/$contractId'
     | '/_authenticated/(rental)/rentals/tenants/$tenantId'
+    | '/_session/_shell/platform/logs/ai'
+    | '/_session/_shell/platform/logs/error'
+    | '/_session/_shell/platform/logs/http'
+    | '/_session/_shell/platform/logs/operations'
+    | '/_session/_shell/platform/logs/request'
+    | '/_session/_shell/platform/logs/sql'
     | '/_session/_shell/platform/organizations/$organizationId'
     | '/_session/_shell/platform/organizations/new'
     | '/_authenticated/(rental)/rentals/bills/'
@@ -570,6 +648,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedrentalRentalsTenantsTenantIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_session/_shell/platform/logs/ai': {
+      id: '/_session/_shell/platform/logs/ai'
+      path: '/platform/logs/ai'
+      fullPath: '/platform/logs/ai'
+      preLoaderRoute: typeof SessionShellPlatformLogsAiRouteImport
+      parentRoute: typeof SessionShellRoute
+    }
+    '/_session/_shell/platform/logs/error': {
+      id: '/_session/_shell/platform/logs/error'
+      path: '/platform/logs/error'
+      fullPath: '/platform/logs/error'
+      preLoaderRoute: typeof SessionShellPlatformLogsErrorRouteImport
+      parentRoute: typeof SessionShellRoute
+    }
+    '/_session/_shell/platform/logs/http': {
+      id: '/_session/_shell/platform/logs/http'
+      path: '/platform/logs/http'
+      fullPath: '/platform/logs/http'
+      preLoaderRoute: typeof SessionShellPlatformLogsHttpRouteImport
+      parentRoute: typeof SessionShellRoute
+    }
+    '/_session/_shell/platform/logs/operations': {
+      id: '/_session/_shell/platform/logs/operations'
+      path: '/platform/logs/operations'
+      fullPath: '/platform/logs/operations'
+      preLoaderRoute: typeof SessionShellPlatformLogsOperationsRouteImport
+      parentRoute: typeof SessionShellRoute
+    }
+    '/_session/_shell/platform/logs/request': {
+      id: '/_session/_shell/platform/logs/request'
+      path: '/platform/logs/request'
+      fullPath: '/platform/logs/request'
+      preLoaderRoute: typeof SessionShellPlatformLogsRequestRouteImport
+      parentRoute: typeof SessionShellRoute
+    }
+    '/_session/_shell/platform/logs/sql': {
+      id: '/_session/_shell/platform/logs/sql'
+      path: '/platform/logs/sql'
+      fullPath: '/platform/logs/sql'
+      preLoaderRoute: typeof SessionShellPlatformLogsSqlRouteImport
+      parentRoute: typeof SessionShellRoute
+    }
     '/_session/_shell/platform/organizations/': {
       id: '/_session/_shell/platform/organizations/'
       path: '/platform/organizations'
@@ -653,6 +773,12 @@ interface SessionShellRouteChildren {
   SessionShellAccountPasswordRoute: typeof SessionShellAccountPasswordRoute
   SessionShellPersonalBookkeepingRoute: typeof SessionShellPersonalBookkeepingRoute
   SessionShellSystemMenuResetRoute: typeof SessionShellSystemMenuResetRoute
+  SessionShellPlatformLogsAiRoute: typeof SessionShellPlatformLogsAiRoute
+  SessionShellPlatformLogsErrorRoute: typeof SessionShellPlatformLogsErrorRoute
+  SessionShellPlatformLogsHttpRoute: typeof SessionShellPlatformLogsHttpRoute
+  SessionShellPlatformLogsOperationsRoute: typeof SessionShellPlatformLogsOperationsRoute
+  SessionShellPlatformLogsRequestRoute: typeof SessionShellPlatformLogsRequestRoute
+  SessionShellPlatformLogsSqlRoute: typeof SessionShellPlatformLogsSqlRoute
   SessionShellPlatformOrganizationsOrganizationIdRoute: typeof SessionShellPlatformOrganizationsOrganizationIdRoute
   SessionShellPlatformOrganizationsNewRoute: typeof SessionShellPlatformOrganizationsNewRoute
   SessionShellPlatformOrganizationsIndexRoute: typeof SessionShellPlatformOrganizationsIndexRoute
@@ -662,6 +788,13 @@ const SessionShellRouteChildren: SessionShellRouteChildren = {
   SessionShellAccountPasswordRoute: SessionShellAccountPasswordRoute,
   SessionShellPersonalBookkeepingRoute: SessionShellPersonalBookkeepingRoute,
   SessionShellSystemMenuResetRoute: SessionShellSystemMenuResetRoute,
+  SessionShellPlatformLogsAiRoute: SessionShellPlatformLogsAiRoute,
+  SessionShellPlatformLogsErrorRoute: SessionShellPlatformLogsErrorRoute,
+  SessionShellPlatformLogsHttpRoute: SessionShellPlatformLogsHttpRoute,
+  SessionShellPlatformLogsOperationsRoute:
+    SessionShellPlatformLogsOperationsRoute,
+  SessionShellPlatformLogsRequestRoute: SessionShellPlatformLogsRequestRoute,
+  SessionShellPlatformLogsSqlRoute: SessionShellPlatformLogsSqlRoute,
   SessionShellPlatformOrganizationsOrganizationIdRoute:
     SessionShellPlatformOrganizationsOrganizationIdRoute,
   SessionShellPlatformOrganizationsNewRoute:

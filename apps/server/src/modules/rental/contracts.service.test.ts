@@ -442,6 +442,7 @@ describe("ContractsService", () => {
     expect(audit.appendRequired).toHaveBeenCalledWith(
       expect.objectContaining({ action: "rental_contract.draft_created", targetId: "contract-1" }),
       transaction,
+      { after: { status: "draft", amountMinor: null } },
     );
     expect(persisted()).toEqual({ headers: 1, relations: 0, softDeletes: 0, audits: 1 });
   });
@@ -646,6 +647,7 @@ describe("ContractsService", () => {
     expect(audit.appendRequired).toHaveBeenCalledWith(
       expect.objectContaining({ action: "rental_contract.draft_deleted" }),
       transaction,
+      { before: { status: "draft", amountMinor: null } },
     );
 
     const confirmed = contractRecord({ status: "confirmed" });
@@ -704,7 +706,9 @@ describe("ContractsService", () => {
         depositTerms: [{ type: "rental", calculationMode: "fixed_amount", fixedAmountMinor: 1 }],
       } as never),
     ).rejects.toBe(auditFailure);
-    expect(audit.appendRequired).toHaveBeenCalledWith(expect.any(Object), transaction);
+    expect(audit.appendRequired).toHaveBeenCalledWith(expect.any(Object), transaction, {
+      after: { status: "draft", amountMinor: null },
+    });
     expect(persisted()).toEqual({ headers: 0, relations: 0, softDeletes: 0, audits: 0 });
   });
 

@@ -269,6 +269,17 @@ export class RentalCashService {
           },
         },
         tx,
+        {
+          after: {
+            contractId: scope.contractId,
+            amountMinor: record.amountMinor,
+            currency:
+              resolvedTarget.kind === "bill"
+                ? resolvedTarget.bill.currencyCode
+                : source.context.currencyCode,
+            status: "active",
+          },
+        },
       );
       return toRentalCashEntry(record);
     });
@@ -338,6 +349,7 @@ export class RentalCashService {
           },
         },
         tx,
+        { before: { status: "active" }, after: { status: "revoked" } },
       );
       return toRentalCashEntry(record);
     });

@@ -9,6 +9,7 @@ import { RentalCashService } from "../modules/rental/rental-cash.service.js";
 import { rentalCashSourceVersion } from "../modules/rental/rental-cash.version.rules.js";
 import { RentalCashProjectionRepository } from "../modules/rental/rental-cash-projection.repository.js";
 import { RentalSettlementsService } from "../modules/rental/rental-settlements.service.js";
+import { OperationWriter } from "../modules/system-logs/operation-writer.js";
 import {
   assertRentalCleanupObjects,
   readRentalCleanupObjects,
@@ -229,6 +230,14 @@ describe("真实 PostgreSQL 租赁财务事务与竞争（需专用库和明确 
           await cashA.recordReceipt(fixture.auth, inputs[winner.winner === "a" ? 0 : 1]),
         ).toEqual(winner.value);
         expect(await counts(pg.db)).toEqual(after);
+        const operations = await pg.db.select().from(tables.operationLogs);
+        expect(
+          operations.filter((row) => row.action === "rental_cash.receipt_created"),
+        ).toHaveLength(2);
+        expect(
+          operations.find((row) => row.targetId === winner.value.id)?.changes.after,
+        ).toMatchObject({ amountMinor: 1000, currency: "CNY" });
+
         expect(await cashVersion(a, pg.db, fixture, target)).not.toBe(expectedVersion);
       }),
     120000,
@@ -463,18 +472,21 @@ describe("真实 PostgreSQL 租赁财务事务与竞争（需专用库和明确 
               idempotencyKey: randomUUID(),
             }),
         ]) {
-          const spy = vi
-            .spyOn(a.get(AuditService), "appendRequired")
-            .mockRejectedValueOnce(new Error("测试必需审计失败"));
-          try {
-            await expect(execute()).rejects.toThrow("测试必需审计失败");
-          } finally {
-            spy.mockRestore();
+          for (const service of [a.get(AuditService), a.get(OperationWriter)]) {
+            const spy = vi
+              .spyOn(service, "appendRequired")
+              .mockRejectedValueOnce(new Error("测试必需审计失败"));
+            try {
+              await expect(execute()).rejects.toThrow("测试必需审计失败");
+            } finally {
+              spy.mockRestore();
+            }
+            expect(await counts(pg.db)).toEqual(before);
+            expect(await pg.db.select().from(tables.rentalBills)).toEqual(bills);
+            expect(await pg.db.select().from(tables.rentalMeterReadings)).toEqual(readings);
+            expect(await pg.db.select().from(tables.rentalBillMeterIntervals)).toEqual(intervals);
+            expect(await pg.db.select().from(tables.operationLogs)).toHaveLength(0);
           }
-          expect(await counts(pg.db)).toEqual(before);
-          expect(await pg.db.select().from(tables.rentalBills)).toEqual(bills);
-          expect(await pg.db.select().from(tables.rentalMeterReadings)).toEqual(readings);
-          expect(await pg.db.select().from(tables.rentalBillMeterIntervals)).toEqual(intervals);
         }
       }),
     120000,

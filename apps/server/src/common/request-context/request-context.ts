@@ -38,3 +38,11 @@ export const requestContext = {
     return runSpan(kind, parent?.requestId ?? null, parent, work);
   },
 };
+
+const suppressedSql = new AsyncLocalStorage<boolean>();
+export function withoutSqlLogging<T>(work: () => T): T {
+  return suppressedSql.run(true, work);
+}
+export function sqlLoggingSuppressed() {
+  return suppressedSql.getStore() === true;
+}

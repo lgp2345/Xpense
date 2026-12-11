@@ -134,6 +134,7 @@ export class ContractLifecycleService {
       await this.auditService.appendRequired(
         contractAudit(authContext, contract.id, "confirmed", {}),
         transaction,
+        { before: { status: "draft" }, after: { status: "confirmed" } },
       );
       return toContractDetail(
         await this.readRecord(authContext.organizationId, contract.id, now, transaction),
@@ -187,6 +188,7 @@ export class ContractLifecycleService {
       await this.auditService.appendRequired(
         contractAudit(authContext, contract.id, "cancelled", {}),
         transaction,
+        { before: { status: contract.status }, after: { status: "cancelled" } },
       );
       return toContractDetail(
         await this.readRecord(authContext.organizationId, contract.id, now, transaction),
@@ -270,6 +272,7 @@ export class ContractLifecycleService {
           terminationDate: dto.terminationDate,
         }),
         transaction,
+        { before: { status: contract.status }, after: { status: "terminated" } },
       );
       return toContractDetail(
         await this.readRecord(authContext.organizationId, contract.id, now, transaction),
@@ -377,6 +380,7 @@ export class ContractLifecycleService {
           terminationDate: contract.terminationDate,
         }),
         transaction,
+        { before: { status: contract.status }, after: { status: "confirmed" } },
       );
       return toContractDetail(
         await this.readRecord(authContext.organizationId, contract.id, now, transaction),
@@ -532,6 +536,7 @@ export class ContractLifecycleService {
       await this.auditService.appendRequired(
         contractAudit(authContext, draft.id, "renewed", { renewedFromContractId: contract.id }),
         transaction,
+        { after: { status: "draft", amountMinor: draft.rentAmountMinor } },
       );
       return toContractDetail(
         await this.readRecord(authContext.organizationId, draft.id, now, transaction),

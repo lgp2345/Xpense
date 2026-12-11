@@ -72,6 +72,7 @@ function session(api: Partial<RentalApi> = {}): WebSessionDependency {
     error: null,
   });
   return {
+    systemLogsApi: {} as WebSessionDependency["systemLogsApi"],
     aiChatApi: {} as WebSessionDependency["aiChatApi"],
     chatStreams: {} as WebSessionDependency["chatStreams"],
     personalBookkeepingApi: {} as WebSessionDependency["personalBookkeepingApi"],

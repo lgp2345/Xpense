@@ -2,6 +2,8 @@ import { ForbiddenException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import type { PermissionKey } from "@xpense/shared";
 import type { AuthContext } from "../common/auth/auth-context.js";
+import { ServerConfigService } from "../config/config.service.js";
+import { parseLoggingConfig } from "../config/logging-config.js";
 import { DatabaseTransactionService } from "../db/database-transaction.service.js";
 import type { AppDb } from "../db/db.module.js";
 import { DB } from "../db/db.tokens.js";
@@ -30,6 +32,7 @@ import { SettlementProjectionService } from "../modules/rental/settlement-projec
 import { SettlementWriteService } from "../modules/rental/settlement-write.service.js";
 import { SpacesRepository } from "../modules/rental/spaces.repository.js";
 import { TenantsRepository } from "../modules/rental/tenants.repository.js";
+import { OperationWriter } from "../modules/system-logs/operation-writer.js";
 
 /** 独立真实服务图：仅鉴权上下文为夹具，来源、事务、锁、幂等和审计均为实际 provider。 */
 export function createRentalPostgresServices(db: AppDb) {
@@ -68,6 +71,11 @@ export function createRentalPostgresServices(db: AppDb) {
       RentalCashRepository,
       RentalCashProjectionRepository,
       RentalSettlementsRepository,
+      {
+        provide: ServerConfigService,
+        useValue: { env: { logging: parseLoggingConfig({}, "api") } },
+      },
+      OperationWriter,
       AuditService,
       AuditRepository,
     ],

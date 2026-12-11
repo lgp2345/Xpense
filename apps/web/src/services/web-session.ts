@@ -25,6 +25,7 @@ import {
 import { createRentalApi, type RentalApi } from "./rental-api";
 import { createRentalBillsApi, type RentalBillsApi } from "./rental-bills-api";
 import { createRentalFinanceApi, type RentalFinanceApi } from "./rental-finance-api";
+import { createSystemLogsApi, type SystemLogsApi } from "./system-logs-api";
 
 /** 登录与恢复流程需要的接口边界，允许测试注入不依赖真实网络的实现。 */
 export type SessionAuthApi = {
@@ -48,6 +49,7 @@ export type WebSessionDependency = {
   authApi: AuthApi;
   authStore: AuthStoreApi;
   iamApi: IamApi;
+  systemLogsApi: SystemLogsApi;
   organizationsApi: OrganizationsApi;
   personalBookkeepingApi: PersonalBookkeepingApi;
   menuStore: MenuStoreApi;
@@ -641,6 +643,7 @@ export function createWebSession(options: CreateWebSessionOptions): WebSessionDe
     aiChatApi: createAiChatApi(apiClient),
     chatStreams,
     iamApi,
+    systemLogsApi: createSystemLogsApi(apiClient),
     organizationsApi: createOrganizationsApi(apiClient),
     personalBookkeepingApi: createPersonalBookkeepingApi(apiClient),
     menuStore: sessionMenuStore,

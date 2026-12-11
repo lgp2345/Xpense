@@ -4,6 +4,7 @@ import { DatabaseTransactionService } from "../../db/database-transaction.servic
 import { testIds } from "../../test/auth-test-helpers.js";
 import { createRentalFinanceHttpHarness } from "../../test/rental-finance-http-harness.js";
 import { cloneRentalTestState } from "../../test/rental-test-state.js";
+import { OperationWriter } from "../system-logs/operation-writer.js";
 import { FinanceRequestsRepository } from "./finance-requests.repository.js";
 import { RentalCashProjectionRepository } from "./rental-cash-projection.repository.js";
 import { RentalSettlementsRepository } from "./rental-settlements.repository.js";
@@ -31,6 +32,44 @@ describe("租赁收退款 HTTP", () => {
     if (harness) await harness.app.close();
   });
 
+  it("平台审计失败时回滚收款并记录失败，重试成功后重放不重复写审计", async () => {
+    const bill = await createPeriodBill();
+    const initial = await getBill(bill.id);
+    const payload = {
+      target: { kind: "bill", billId: bill.id },
+      amountMinor: 1,
+      occurredOn: "2026-08-31",
+      expectedVersion: initial.financial.version,
+      idempotencyKey: randomUUID(),
+    };
+    const writer = harness.app.get(OperationWriter);
+    const audit = vi
+      .spyOn(writer, "appendRequired")
+      .mockRejectedValueOnce(Error("模拟平台审计失败"));
+    const outcomes = vi.spyOn(writer, "enqueueOutcome");
+    const submit = () => harness.request("/rental-receipts/create", payload);
+    expect((await submit()).statusCode).toBe(500);
+    expect((await getBill(bill.id)).financial).toEqual(initial.financial);
+    expect(outcomes).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "rental-receipts.create.failed", result: "failed" }),
+    );
+    audit.mockClear();
+    const first = await submit(),
+      replay = await submit();
+    expect(first.statusCode).toBe(200);
+    expect(replay.statusCode).toBe(200);
+    expect(JSON.parse(replay.payload).data).toEqual(JSON.parse(first.payload).data);
+    expect(audit).toHaveBeenCalledExactlyOnceWith(
+      expect.anything(),
+      expect.objectContaining({
+        action: "rental_cash.receipt_created",
+        after: expect.objectContaining({ amountMinor: 1, currency: "CNY" }),
+      }),
+    );
+    expect((await getBill(bill.id)).financial.receivedMinor).toBe(
+      initial.financial.receivedMinor + 1,
+    );
+  });
   it("用账单详情版本连续收款并按目标权限列历史", async () => {
     const bill = await createPeriodBill();
     const firstRead = await getBill(bill.id);

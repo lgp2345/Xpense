@@ -1,6 +1,5 @@
 import { Module } from "@nestjs/common";
 import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from "@nestjs/core";
-import { AllExceptionsFilter } from "./common/filters/all-exceptions.filter.js";
 import { TransformInterceptor } from "./common/interceptors/transform.interceptor.js";
 import { createValidationPipe } from "./common/validation/create-validation-pipe.js";
 import { ServerConfigModule } from "./config/config.module.js";
@@ -13,6 +12,7 @@ import { IamModule } from "./modules/iam/iam.module.js";
 import { OrganizationsModule } from "./modules/organizations/organizations.module.js";
 import { PersonalBookkeepingModule } from "./modules/personal-bookkeeping/personal-bookkeeping.module.js";
 import { RentalModule } from "./modules/rental/rental.module.js";
+import { OperationExceptionFilter } from "./modules/system-logs/operation-exception.filter.js";
 import { SystemLogsModule } from "./modules/system-logs/system-logs.module.js";
 import { UserModule } from "./modules/user/user.module.js";
 
@@ -42,7 +42,7 @@ import { UserModule } from "./modules/user/user.module.js";
     },
     {
       provide: APP_FILTER,
-      useClass: AllExceptionsFilter,
+      useClass: OperationExceptionFilter,
     },
   ],
 })

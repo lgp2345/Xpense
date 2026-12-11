@@ -2,6 +2,7 @@ import { types } from "node:util";
 import type { LoggingConfig } from "../../config/logging-config.js";
 import type { Preview, RawEvent, SafeEvent } from "./log-event.js";
 import { safeError } from "./safe-error.js";
+import { sqlTemplate } from "./sql-template.js";
 
 export function preview(value: unknown, kb: number): Preview {
   if (value === undefined) return { state: "missing" };
@@ -86,6 +87,17 @@ export function sanitizeEvent(raw: RawEvent, policy: LoggingConfig): SafeEvent {
     slow,
   } = raw;
   function body(direction: "request" | "response"): Preview {
+    if (kind === "sql" && direction === "request") {
+      return typeof raw.request === "string"
+        ? preview(
+            {
+              statement: sqlTemplate(raw.request),
+              parameters: policy.LOG_SQL_PARAMS ? "missing" : "disabled",
+            },
+            policy.LOG_SQL_MAX_KB,
+          )
+        : { state: "missing" };
+    }
     const ai = kind === "ai" || kind === "tool";
     const enabled =
       direction === "request" ? policy.LOG_REQUEST_BODY_ENABLED : policy.LOG_RESPONSE_BODY_ENABLED;

@@ -1,6 +1,6 @@
 import { Link, useMatches, useNavigate, useRouterState } from "@tanstack/react-router";
 import type { RouteKey } from "@xpense/shared";
-import { Building2, ChevronRight, NotebookPen, RotateCcw } from "lucide-react";
+import { Activity, Building2, ChevronRight, NotebookPen, RotateCcw } from "lucide-react";
 import { type ComponentProps, useMemo } from "react";
 import { useStore } from "zustand";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -147,6 +147,35 @@ export function AppSidebar({ session }: { session: WebSessionDependency }) {
                 </SidebarMenu>
               </SidebarGroup>
             ))}
+        {platform && superAdmin && (
+          <SidebarGroup>
+            <SidebarGroupLabel>日志管理</SidebarGroupLabel>
+            <SidebarMenu>
+              {(
+                [
+                  ["request", "接口日志"],
+                  ["http", "第三方日志"],
+                  ["ai", "AI 调用日志"],
+                  ["sql", "SQL 日志"],
+                  ["error", "异常日志"],
+                  ["operations", "操作日志"],
+                ] as const
+              ).map(([key, title]) => (
+                <SidebarMenuItem key={key}>
+                  <SidebarMenuButton
+                    isActive={platformPath === "/platform/logs/" + key}
+                    render={
+                      <Link to={`/platform/logs/${key}`} onClick={() => setOpenMobile(false)}>
+                        <Activity />
+                        <span>{title}</span>
+                      </Link>
+                    }
+                  />
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
         {superAdmin ? (
           <SidebarGroup>
             <SidebarGroupLabel>平台管理</SidebarGroupLabel>

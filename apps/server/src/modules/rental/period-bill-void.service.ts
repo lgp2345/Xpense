@@ -89,6 +89,7 @@ export class PeriodBillVoidService {
           metadata: { contractId: bill.contractId, reason: dto.reason },
         },
         tx,
+        { before: { status: bill.status }, after: { status: "voided" } },
       );
       await this.requests.complete(
         scope,

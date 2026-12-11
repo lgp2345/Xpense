@@ -122,6 +122,7 @@ export class ContractsService {
       await this.auditService.appendRequired(
         contractAudit(authContext, contract.id, "draft_created", {}),
         transaction,
+        { after: { status: "draft", amountMinor: contract.rentAmountMinor } },
       );
       if (confirm) {
         await this.policy.validateConfirmationScope(
@@ -154,6 +155,7 @@ export class ContractsService {
         await this.auditService.appendRequired(
           contractAudit(authContext, contract.id, "confirmed", {}),
           transaction,
+          { before: { status: "draft" }, after: { status: "confirmed" } },
         );
       }
       if (dto.chargeSetup)
@@ -228,6 +230,10 @@ export class ContractsService {
         await this.auditService.appendRequired(
           contractAudit(authContext, current.id, "draft_updated", { changedFields }),
           transaction,
+          {
+            before: { amountMinor: current.rentAmountMinor },
+            after: { amountMinor: aggregate.rentAmountMinor },
+          },
         );
       } else {
         const correctionMode = this.policy.assertPreStartCorrection(current, now, dto);
@@ -340,6 +346,7 @@ export class ContractsService {
       await this.auditService.appendRequired(
         contractAudit(authContext, contract.id, "draft_deleted", {}),
         transaction,
+        { before: { status: contract.status, amountMinor: contract.rentAmountMinor } },
       );
     });
   }

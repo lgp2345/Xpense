@@ -61,3 +61,4 @@ export type {
 export { rentalPropertyBillingPermissions } from "./rental-property-billing.js";
 export * from "./rental-settlements.js";
 export * from "./rental-tenants.js";
+export * from "./system-logs.js";

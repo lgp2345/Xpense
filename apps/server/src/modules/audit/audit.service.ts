@@ -1,9 +1,11 @@
 import { Inject, Injectable, Optional } from "@nestjs/common";
-
 import type { AuthContext } from "../../common/auth/auth-context.js";
 import { createRequestLogger } from "../../common/logging/request-logger.js";
 import { requestContext } from "../../common/request-context/request-context.js";
-import type { AppDbExecutor } from "../../db/db.module.js";
+import { afterCommit } from "../../db/database-transaction.service.js";
+import type { AppDbTransaction } from "../../db/db.module.js";
+import type { OperationChanges } from "../../db/schema/operation-logs.js";
+import { OperationWriter } from "../system-logs/operation-writer.js";
 import { AuditRepository } from "./audit.repository.js";
 import type {
   AppendAuditLogInput,
@@ -11,6 +13,7 @@ import type {
   AuditMetadata,
   ListAuditLogsQuery,
 } from "./audit.types.js";
+import { platformOperation } from "./platform-operation.js";
 
 type AuditLogger = {
   error(message: unknown): void;
@@ -44,6 +47,7 @@ export class AuditService {
     @Optional()
     @Inject(AUDIT_LOGGER)
     private readonly logger: AuditLogger = createRequestLogger(AuditService.name),
+    @Inject(OperationWriter) private readonly operations?: OperationWriter,
   ) {}
 
   async append(input: AppendAuditLogInput): Promise<void> {
@@ -58,7 +62,11 @@ export class AuditService {
     }
   }
 
-  async appendRequired(input: AppendAuditLogInput, executor?: AppDbExecutor): Promise<void> {
+  async appendRequired(
+    input: AppendAuditLogInput,
+    executor?: AppDbTransaction,
+    changes?: OperationChanges,
+  ): Promise<void> {
     const requestId = input.requestId ?? requestContext.getRequestId() ?? null;
     const sanitizedInput = {
       ...input,
@@ -66,9 +74,24 @@ export class AuditService {
       metadata: this.sanitizeMetadata(input.metadata),
     };
 
+    const writer = this.operations;
+    if (writer && input.action === "auth.logout.succeeded")
+      writer.enqueueOutcome({ ...platformOperation(input), result: "succeeded" });
     await (executor
       ? this.repository.append(sanitizedInput, executor)
       : this.repository.append(sanitizedInput));
+    if (
+      !writer ||
+      !executor ||
+      input.result !== "succeeded" ||
+      input.action.startsWith("auth.refresh.")
+    )
+      return;
+    const tx = executor;
+    const event = { ...platformOperation(input), ...changes, result: "succeeded" as const };
+    if (input.action === "auth.login.succeeded")
+      afterCommit(tx, () => writer.enqueueOutcome(event));
+    else await writer.appendRequired(tx, event);
   }
 
   listCurrentOrganizationLogs(

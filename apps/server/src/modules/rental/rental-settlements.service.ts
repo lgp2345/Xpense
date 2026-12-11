@@ -127,6 +127,13 @@ export class RentalSettlementsService {
           metadata: { contractId: input.contractId, kind: plan.kind },
         },
         tx,
+        {
+          after: {
+            contractId: scope.contractId,
+            amountMinor: plan.finalCostMinor,
+            currency: source.context.currencyCode,
+          },
+        },
       );
       await this.requests.complete(
         scope,

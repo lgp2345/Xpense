@@ -262,3 +262,29 @@ describe("AuditService", () => {
     });
   });
 });
+
+it("平台写入失败传回原事务，组织审计不接收平台快照", async () => {
+  const append = vi.fn(),
+    tx = {} as never;
+  const appendRequired = vi.fn().mockRejectedValue(Error("rollback"));
+  const service = new AuditService({ append } as never, undefined, { appendRequired } as never);
+  await expect(
+    service.appendRequired(
+      {
+        action: "member.role.changed",
+        targetType: "member",
+        result: "succeeded",
+        metadata: { rolesFrom: ["a"], rolesTo: ["b"] },
+      },
+      tx,
+    ),
+  ).rejects.toThrow("rollback");
+  expect(appendRequired).toHaveBeenCalledWith(
+    tx,
+    expect.objectContaining({
+      before: expect.objectContaining({ roleIds: ["a"] }),
+      after: expect.objectContaining({ roleIds: ["b"] }),
+    }),
+  );
+  expect(append.mock.calls[0]?.[0]).not.toHaveProperty("before");
+});

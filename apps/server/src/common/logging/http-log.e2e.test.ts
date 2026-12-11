@@ -37,3 +37,19 @@ it("提前断开记为取消，正常排除路径仍保留错误", () => {
   expect(log).toHaveBeenCalledTimes(2);
   expect(warn).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ outcome: "aborted" }));
 });
+
+it("反复查询日志不记录普通请求，拒绝和服务异常各保留一次", () => {
+  const log = vi.spyOn(Logger.prototype, "log").mockImplementation(() => {});
+  const error = vi.spyOn(Logger.prototype, "error").mockImplementation(() => {});
+  const url = "/api/platform/logs/list?page=1";
+  for (let i = 0; i < 5; i++) start(url).emit("finish");
+  expect(log).not.toHaveBeenCalled();
+  start(url, 403).emit("finish");
+  start(url, 500).emit("finish");
+  expect(log).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ statusCode: 403, outcome: "failed" }),
+  );
+  expect(error).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ statusCode: 500, exceptional: true }),
+  );
+});
