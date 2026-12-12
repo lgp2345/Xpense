@@ -61,6 +61,7 @@ export class RentalChatToolsService {
     replyId: string,
     inherited: ChatReplyAccess,
     selection: unknown,
+    bindOrganization?: () => Promise<void>,
   ): Promise<ChatModelToolOptions> {
     if (auth.accessScope !== "organization") throw new ForbiddenException("请先选择组织");
     const { userId, sessionId, organizationId } = auth;
@@ -113,6 +114,13 @@ export class RentalChatToolsService {
           return { status: "needs_clarification", message: "请先确认房间路径。" };
         let result: RentalToolExecutionResult;
         try {
+          if (
+            bindOrganization &&
+            this.registry.listAvailable(context).some((item) => item.name === name)
+          ) {
+            await bindOrganization();
+            signal.throwIfAborted();
+          }
           result = await this.registry.execute(context, name, input);
         } catch (error) {
           if (error instanceof NotFoundException)

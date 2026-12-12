@@ -7,7 +7,7 @@ import { selectChatContext } from "./chat-context.js";
 import { ChatGenerationRepository, type NewChatRun } from "./chat-generation.repository.js";
 import { CHAT_MODEL, type ChatModel } from "./chat-model.js";
 import { visibleReplyContent } from "./chat-reply-access.js";
-import { chatOwner } from "./chat-space.js";
+import { scopedOwner, scopeNotice } from "./chat-tool-scope.js";
 import { RentalChatToolsService } from "./rental-chat-tools.service.js";
 
 type Terminal = Exclude<ChatMessageStatus, "generating">;
@@ -53,7 +53,7 @@ export class ChatGenerationService {
     disconnected: AbortSignal,
     emit: (event: ChatEvent) => void,
   ) {
-    const owner = chatOwner(auth, input.space);
+    const owner = scopedOwner(auth, input.space);
     this.model.ready();
     const run = await this.transactions.run((tx) => this.repository.reserve(tx, owner, input));
     const signal = AbortSignal.any([disconnected, AbortSignal.timeout(120000)]);
@@ -95,12 +95,21 @@ export class ChatGenerationService {
     signal: AbortSignal,
   ) {
     const context = selectChatContext(run.history, run.question, auth);
-    if (input.space !== "organization") {
-      yield* this.model.stream(context.messages, signal);
-      return;
-    }
     if (context.access.requiredPermissions.length) {
       await this.repository.recordReplyAccess(run.message.id, context.access);
+    }
+    const notice = scopeNotice(run.question);
+    if (notice) {
+      yield notice;
+      return;
+    }
+    const owner = scopedOwner(auth, input.space);
+    if (
+      !owner.activeOrganizationId ||
+      (input.space === "personal" && input.protocolVersion !== 2)
+    ) {
+      yield* this.model.stream(context.messages, signal);
+      return;
     }
     const options = await this.tools.createOptions(
       auth,
@@ -108,6 +117,9 @@ export class ChatGenerationService {
       run.message.id,
       context.access,
       context.selection,
+      input.space === "personal"
+        ? () => this.repository.bindOrganization(owner, input.conversationId, run.message.id)
+        : undefined,
     );
     yield* this.model.streamWithTools(context.messages, options, signal);
   }

@@ -1,0 +1,3 @@
+ALTER TABLE "chat_conversations" ADD COLUMN "bound_organization_id" uuid;--> statement-breakpoint
+ALTER TABLE "chat_conversations" ADD CONSTRAINT "chat_conversations_bound_organization_id_organizations_id_fkey" FOREIGN KEY ("bound_organization_id") REFERENCES "organizations"("id");--> statement-breakpoint
+ALTER TABLE "chat_conversations" ADD CONSTRAINT "chat_binding_check" CHECK ("bound_organization_id" IS NULL OR "space" = 'personal');

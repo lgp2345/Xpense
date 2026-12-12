@@ -4,9 +4,9 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import type { AppDb, AppDbTransaction } from "../../db/db.module.js";
 import { DB } from "../../db/db.tokens.js";
 import { chatMessages as messages, chatConversations as threads } from "../../db/schema/ai-chat.js";
-import { owned } from "./ai-chat.repository.js";
+import { owned, turnPermissions } from "./ai-chat.repository.js";
 import { interruptExpired } from "./chat-expiry.js";
-import type { ChatReplyAccess } from "./chat-reply-access.js";
+import { type ChatReplyAccess, canReadReply } from "./chat-reply-access.js";
 import type { ChatOwner } from "./chat-space.js";
 
 type ChatMessageRow = typeof messages.$inferSelect;
@@ -87,12 +87,18 @@ export class ChatGenerationRepository {
       )
         throw new ConflictException("仅可重试最近一条中断或失败的回复");
       const [user] = await tx
-        .select()
+        .select({
+          sequence: messages.sequence,
+          content: messages.content,
+          requiredPermissions: turnPermissions,
+        })
         .from(messages)
         .where(and(eq(messages.conversationId, conversationId), eq(messages.role, "user")))
         .orderBy(desc(messages.sequence))
         .limit(1);
       if (!user) throw new ConflictException("原问题不存在");
+      if (owner.viewer && !canReadReply(owner.viewer, user.requiredPermissions))
+        throw new NotFoundException("原问题不存在");
       question = user.content;
       history = rows.filter((row) => row.sequence < user.sequence);
     }
@@ -115,6 +121,22 @@ export class ChatGenerationRepository {
       })
       .where(eq(threads.id, conversationId));
     return { kind: "new", message: reply, question, history };
+  }
+  /** 在访问租赁服务前通过同一条条件更新固定组织，禁止并发换绑。 */
+  async bindOrganization(owner: ChatOwner, conversationId: string, replyId: string) {
+    if (owner.space !== "personal" || !owner.activeOrganizationId)
+      throw new NotFoundException("会话不存在");
+    const [bound] = await this.db
+      .update(threads)
+      .set({ boundOrganizationId: owner.activeOrganizationId })
+      .where(
+        and(
+          owned(owner, conversationId),
+          sql`EXISTS (SELECT 1 FROM chat_messages r WHERE r.conversation_id=${threads.id} AND r.id=${replyId} AND r.status='generating')`,
+        ),
+      )
+      .returning({ id: threads.id });
+    if (!bound) throw new NotFoundException("会话不存在");
   }
   async save(id: string, content: string, status: ChatMessageStatus) {
     await this.db

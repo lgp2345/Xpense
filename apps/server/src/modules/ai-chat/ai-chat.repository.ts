@@ -1,6 +1,6 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
-import type { ChatConversation, ChatHistory, PageResult } from "@xpense/shared";
-import { and, count, desc, eq, isNull, lt } from "drizzle-orm";
+import type { ChatConversation, ChatHistory, PageResult, PermissionKey } from "@xpense/shared";
+import { and, count, desc, eq, isNull, lt, or, sql } from "drizzle-orm";
 import type { AppDb, AppDbExecutor } from "../../db/db.module.js";
 import { DB } from "../../db/db.tokens.js";
 import { chatMessages as messages, chatConversations as threads } from "../../db/schema/ai-chat.js";
@@ -15,10 +15,32 @@ export function owned(owner: ChatOwner, id?: string) {
     owner.organizationId
       ? eq(threads.organizationId, owner.organizationId)
       : isNull(threads.organizationId),
+    or(
+      isNull(threads.boundOrganizationId),
+      owner.activeOrganizationId
+        ? eq(threads.boundOrganizationId, owner.activeOrganizationId)
+        : undefined,
+    ),
     id ? eq(threads.id, id) : undefined,
   );
 }
-function summary(row: typeof threads.$inferSelect): ChatConversation {
+// 跨页读取提问时，一并校验该问题所有回复（含重试）的权限。
+export const turnPermissions = sql<PermissionKey[]>`CASE WHEN ${messages.role}='user' THEN ARRAY(
+SELECT DISTINCT unnest(r.required_permissions) FROM chat_messages r
+WHERE r.conversation_id=chat_messages.conversation_id AND r.sequence>=chat_messages.sequence
+AND r.sequence<COALESCE((SELECT min(q.sequence) FROM chat_messages q WHERE q.conversation_id=chat_messages.conversation_id AND q.role='user' AND q.sequence>chat_messages.sequence),2147483647)
+) ELSE ${messages.requiredPermissions} END`;
+function visibleTitle(owner: ChatOwner) {
+  return owner.viewer?.isSuperAdmin
+    ? threads.title
+    : sql<string>`CASE WHEN EXISTS (
+SELECT 1 FROM chat_messages r WHERE r.conversation_id=chat_conversations.id
+AND NOT (r.required_permissions <@ ${sql.param(owner.viewer?.permissions ?? [], messages.requiredPermissions)}::text[])
+) THEN '当前无权查看' ELSE ${threads.title} END`;
+}
+function summary(
+  row: Pick<typeof threads.$inferSelect, "id" | "title" | "updatedAt">,
+): ChatConversation {
   return { id: row.id, title: row.title, updatedAt: row.updatedAt.toISOString() };
 }
 @Injectable()
@@ -26,9 +48,10 @@ export class AiChatRepository {
   constructor(@Inject(DB) private readonly db: AppDb) {}
   async list(owner: ChatOwner, { page, pageSize }: ListDto): Promise<PageResult<ChatConversation>> {
     const where = owned(owner);
+    const title = visibleTitle(owner);
     const [rows, [total]] = await Promise.all([
       this.db
-        .select()
+        .select({ id: threads.id, updatedAt: threads.updatedAt, title })
         .from(threads)
         .where(where)
         .orderBy(desc(threads.updatedAt), desc(threads.id))
@@ -46,9 +69,19 @@ export class AiChatRepository {
   async create(owner: ChatOwner, id: string) {
     await this.db
       .insert(threads)
-      .values({ ...owner, id })
+      .values({
+        userId: owner.userId,
+        space: owner.space,
+        organizationId: owner.organizationId,
+        id,
+      })
       .onConflictDoNothing();
-    return summary(await this.find(this.db, owner, id));
+    const [row] = await this.db
+      .select({ id: threads.id, updatedAt: threads.updatedAt, title: visibleTitle(owner) })
+      .from(threads)
+      .where(owned(owner, id));
+    if (!row) throw new NotFoundException("会话不存在");
+    return summary(row);
   }
   async history(
     owner: ChatOwner,
@@ -65,12 +98,14 @@ export class AiChatRepository {
         role: messages.role,
         status: messages.status,
         content: messages.content,
-        requiredPermissions: messages.requiredPermissions,
+        requiredPermissions: turnPermissions,
       })
       .from(messages)
       .where(
         and(
           eq(messages.conversationId, input.conversationId),
+          // 读取期间可能首次绑定组织，在返回正文的同一条语句中重新检查。
+          sql`EXISTS (SELECT 1 FROM ${threads} WHERE ${owned(owner, input.conversationId)})`,
           input.beforeSequence ? lt(messages.sequence, input.beforeSequence) : undefined,
         ),
       )

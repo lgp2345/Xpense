@@ -255,3 +255,74 @@ describe.skipIf(!url)("chat reply access dependencies", () => {
     });
   });
 });
+
+it.skipIf(!url)("个人会话首次租赁绑定组织，跨组织不可见，撤权后分页问题和标题受保护", async () => {
+  if (!url) throw Error("缺少测试库");
+  await withRentalPostgres(url, async (pg) => {
+    await pg.applyMigrations();
+    const userId = randomUUID(),
+      organizationId = randomUUID(),
+      conversationId = randomUUID();
+    await pg.client`INSERT INTO users(id,username,password_hash) VALUES (${userId},'scope-test','unused')`;
+    await pg.db
+      .insert(organizations)
+      .values({ id: organizationId, name: "会话测试", createdByUserId: userId });
+    const owner = {
+      userId,
+      space: "personal" as const,
+      organizationId: null,
+      activeOrganizationId: organizationId,
+      viewer: { isSuperAdmin: false, permissions: [] },
+    };
+    const repository = new AiChatRepository(pg.db),
+      generation = new ChatGenerationRepository(pg.db);
+    await repository.create(owner, conversationId);
+    const input = {
+      space: owner.space,
+      conversationId,
+      clientRequestId: randomUUID(),
+      text: "查询上次合同",
+    };
+    const run = await pg.db.transaction((tx) => generation.reserve(tx, owner, input));
+    await generation.bindOrganization(owner, conversationId, run.message.id);
+    const other = { ...owner, activeOrganizationId: randomUUID() };
+    await expect(repository.find(pg.db, other, conversationId)).rejects.toMatchObject({
+      status: 404,
+    });
+    await expect(
+      generation.bindOrganization(other, conversationId, run.message.id),
+    ).rejects.toThrow();
+    await generation.recordReplyAccess(run.message.id, {
+      requiredPermissions: ["rental_contracts:read"],
+      containsContact: false,
+    });
+    await generation.save(run.message.id, "合同内容", "interrupted");
+    const granted = { ...owner, viewer: { isSuperAdmin: true, permissions: [] } };
+    const retry = (id: string, viewer: typeof owner) =>
+      pg.db.transaction((tx) =>
+        generation.reserve(tx, viewer, {
+          space: owner.space,
+          conversationId,
+          clientRequestId: randomUUID(),
+          retryMessageId: id,
+        }),
+      );
+    const again = await retry(run.message.id, granted);
+    await generation.save(again.message.id, "", "failed");
+    await expect(retry(again.message.id, owner)).rejects.toMatchObject({ status: 404 });
+    expect((await repository.create(granted, conversationId)).title).toBe(input.text);
+    expect((await repository.create(owner, conversationId)).title).toBe("当前无权查看");
+    const page = { space: owner.space, page: 1, pageSize: 1 };
+    expect((await repository.list(other, page)).total).toBe(0);
+    expect((await repository.list(owner, page)).items[0]?.title).toBe("当前无权查看");
+    expect(
+      (
+        await repository.history(
+          owner,
+          { ...page, conversationId, beforeSequence: 2 },
+          owner.viewer,
+        )
+      ).items[0]?.content,
+    ).toBe("当前无权查看");
+  });
+});

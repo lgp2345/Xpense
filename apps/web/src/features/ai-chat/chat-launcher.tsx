@@ -28,9 +28,10 @@ export function ChatLauncher({
     queryClient = useQueryClient();
   useEffect(
     () => () => {
+      session.chatStreams.clear();
       queryClient.removeQueries({ queryKey: ["ai-chat", identity] });
     },
-    [identity, queryClient],
+    [identity, queryClient, session.chatStreams],
   );
   function close() {
     setOpened(false);
@@ -49,7 +50,7 @@ export function ChatLauncher({
             }
           >
             <Panel
-              key={space}
+              key={JSON.stringify([identity, space])}
               visible={opened}
               api={session.aiChatApi}
               streams={session.chatStreams}

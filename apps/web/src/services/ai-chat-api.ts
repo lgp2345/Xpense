@@ -85,7 +85,7 @@ export function createAiChatApi(client: ApiClient) {
     async send(input: ChatSend, signal: AbortSignal, emit: (event: ChatEvent) => void) {
       const { stream, reportFailure } = await client.postStream(
         "/ai-chat/messages/send",
-        input,
+        { ...input, protocolVersion: 2 },
         signal,
       );
       try {

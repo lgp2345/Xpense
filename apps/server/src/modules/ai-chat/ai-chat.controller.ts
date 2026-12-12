@@ -13,7 +13,7 @@ import type { SessionAuthContext } from "../../common/auth/session-auth-context.
 import { SessionAuthGuard } from "../iam/guards/session-auth.guard.js";
 import { AiChatRepository } from "./ai-chat.repository.js";
 import { ChatErrorInterceptor } from "./chat-error.interceptor.js";
-import { chatOwner } from "./chat-space.js";
+import { scopedOwner } from "./chat-tool-scope.js";
 import {
   type CreateDto,
   createSchema,
@@ -31,18 +31,18 @@ export class AiChatController {
     @CurrentSessionContext() ctx: SessionAuthContext,
     @Query({ schema: listSchema }) input: ListDto,
   ) {
-    return this.repository.list(chatOwner(ctx, input.space), input);
+    return this.repository.list(scopedOwner(ctx, input.space), input);
   }
   @Post("conversations/create") @HttpCode(200) create(
     @CurrentSessionContext() ctx: SessionAuthContext,
     @Body({ schema: createSchema }) input: CreateDto,
   ) {
-    return this.repository.create(chatOwner(ctx, input.space), input.clientConversationId);
+    return this.repository.create(scopedOwner(ctx, input.space), input.clientConversationId);
   }
   @Get("messages/list") history(
     @CurrentSessionContext() ctx: SessionAuthContext,
     @Query({ schema: historySchema }) input: HistoryDto,
   ) {
-    return this.repository.history(chatOwner(ctx, input.space), input, ctx);
+    return this.repository.history(scopedOwner(ctx, input.space), input, ctx);
   }
 }

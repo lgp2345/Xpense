@@ -1,0 +1,120 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "5405266d-c5c9-4372-add3-03db2bc142f9",
+  "prevIds": [
+    "500dd47c-285e-4eca-b6c6-de8e9865b8f7"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_conversations",
+        "bound_organization_id"
+      ],
+      "writes": [
+        "s|col|public.chat_conversations.bound_organization_id",
+        "n|col|public.chat_conversations.bound_organization_id",
+        "e|col|public.chat_conversations.bound_organization_id"
+      ],
+      "reads": [
+        "n|tbl|public.chat_conversations",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_conversations"
+      ],
+      "writes": [
+        "s|fk|public.chat_conversations.chat_conversations_bound_organization_id_organizations_id_fkey",
+        "n|fk|public.chat_conversations.chat_conversations_bound_organization_id_organizations_id_fkey",
+        "e|fk|public.chat_conversations.chat_conversations_bound_organization_id_organizations_id_fkey",
+        "n|con|public.chat_conversations.chat_conversations_bound_organization_id_organizations_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.chat_conversations",
+        "n|sch|public",
+        "n|tbl|public.organizations",
+        "n|sch|public",
+        "n|col|public.chat_conversations.bound_organization_id",
+        "n|col|public.organizations.id",
+        "e|uniqueness|public.organizations.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_conversations"
+      ],
+      "writes": [
+        "s|ck|public.chat_conversations.chat_binding_check",
+        "n|ck|public.chat_conversations.chat_binding_check",
+        "e|ck|public.chat_conversations.chat_binding_check",
+        "n|con|public.chat_conversations.chat_binding_check"
+      ],
+      "reads": [
+        "n|tbl|public.chat_conversations",
+        "n|sch|public",
+        "n|col|public.chat_conversations.bound_organization_id",
+        "n|col|public.chat_conversations.space"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_conversations",
+        "name": "bound_organization_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_conversations",
+        "name": "chat_conversations_bound_organization_id_organizations_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "bound_organization_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "organizations",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_conversations",
+        "name": "chat_binding_check",
+        "value": "\"bound_organization_id\" IS NULL OR \"space\" = 'personal'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

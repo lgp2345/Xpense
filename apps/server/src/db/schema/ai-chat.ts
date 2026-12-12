@@ -23,6 +23,7 @@ export const chatConversations = snakeCase.table(
       .references(() => users.id),
     space: text().$type<ChatSpace>().notNull(),
     organizationId: uuid().references(() => organizations.id),
+    boundOrganizationId: uuid().references(() => organizations.id),
     title: text().notNull().default("新会话"),
     createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
@@ -32,6 +33,7 @@ export const chatConversations = snakeCase.table(
       "chat_space_check",
       sql`(${t.space} = 'organization' AND ${t.organizationId} IS NOT NULL) OR (${t.space} IN ('personal','platform') AND ${t.organizationId} IS NULL)`,
     ),
+    check("chat_binding_check", sql`${t.boundOrganizationId} IS NULL OR ${t.space} = 'personal'`),
     index("chat_space_list_idx").on(t.userId, t.space, t.organizationId, t.updatedAt, t.id),
   ],
 );
