@@ -20,8 +20,13 @@ export type ListDto = z.output<typeof listSchema>;
 export type CreateDto = z.output<typeof createSchema>;
 export type HistoryDto = z.output<typeof historySchema>;
 
-/** 普通提问和重试互斥，客户端请求标识用于同一轮的幂等重放。 */
-const sendBase = { space, conversationId: z.uuid(), clientRequestId: z.uuid() };
+/** 仅声明协议版本 2 的客户端可接收结构化分块。普通提问和重试互斥，客户端请求标识用于同一轮的幂等重放。 */
+const sendBase = {
+  protocolVersion: z.literal(2).optional(),
+  space,
+  conversationId: z.uuid(),
+  clientRequestId: z.uuid(),
+};
 export const sendSchema = z.union([
   z.strictObject({ ...sendBase, text: z.string().trim().min(1).max(8000) }),
   z.strictObject({ ...sendBase, retryMessageId: z.uuid() }),

@@ -6,6 +6,7 @@ import type {
   ChatSpace,
   PageResult,
 } from "@xpense/shared";
+import { chatBlockSchema } from "@xpense/shared";
 import { z } from "zod";
 import type { ApiClient } from "./api-client";
 
@@ -16,6 +17,8 @@ const eventSchema = z.discriminatedUnion("type", [
     clientRequestId: z.uuid(),
     messageId: z.uuid(),
   }),
+  z.strictObject({ type: z.literal("block"), messageId: z.uuid(), block: chatBlockSchema }),
+  z.strictObject({ type: z.literal("progress"), messageId: z.uuid(), text: z.string() }),
   z.object({ type: z.literal("delta"), text: z.string() }),
   z.object({ type: z.literal("end"), status: z.enum(["completed", "interrupted", "failed"]) }),
 ]);
@@ -25,6 +28,7 @@ export async function* readChatStream(
   const reader = stream.getReader(),
     decoder = new TextDecoder("utf-8", { fatal: true });
   let buffer = "";
+  let messageId: string | undefined;
   try {
     for (;;) {
       const { value, done } = await reader.read();
@@ -35,6 +39,15 @@ export async function* readChatStream(
         buffer = buffer.slice(split + 1);
         if (line.trim()) {
           const event = eventSchema.parse(JSON.parse(line));
+          if (event.type === "start") {
+            if (messageId) throw new Error("重复的消息起始事件");
+            messageId = event.messageId;
+          }
+          if (
+            (event.type === "block" || event.type === "progress") &&
+            event.messageId !== messageId
+          )
+            throw new Error("消息标识不匹配");
           yield event;
           if (event.type === "end") return;
         }
