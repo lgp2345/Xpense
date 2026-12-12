@@ -22,6 +22,8 @@ export function resolveToolScope(auth: SessionAuthContext, owner: ChatOwner) {
   };
 }
 export function scopeNotice(question: string) {
+  if (/^\s*(?:确认|确定|同意|确认执行|确认提交)[。！!]?\s*$/.test(question))
+    return "请核对任务预览，点击确认按钮后才会执行。";
   if (
     /收了多少|收了多少钱|收入多少|收了几多/.test(question) &&
     !/实际收款|实收|租金|扣除退款|净额|个人|记账|工资/.test(question)

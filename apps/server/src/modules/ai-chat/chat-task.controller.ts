@@ -11,9 +11,12 @@ import {
 import { CurrentSessionContext } from "../../common/auth/current-session-context.decorator.js";
 import type { SessionAuthContext } from "../../common/auth/session-auth-context.js";
 import { SessionAuthGuard } from "../iam/guards/session-auth.guard.js";
+import { ChatConfirmationService } from "./chat-confirmation.service.js";
 import { ChatErrorInterceptor } from "./chat-error.interceptor.js";
 import { ChatTaskService } from "./chat-task.service.js";
 import {
+  type ConfirmTaskDto,
+  confirmTaskSchema,
   type PrepareInput,
   patchSchema,
   prepareSchema,
@@ -25,7 +28,16 @@ import {
 @UseGuards(SessionAuthGuard)
 @UseInterceptors(ChatErrorInterceptor)
 export class ChatTaskController {
-  constructor(private readonly tasks: ChatTaskService) {}
+  constructor(
+    private readonly tasks: ChatTaskService,
+    private readonly confirmations: ChatConfirmationService,
+  ) {}
+  @Post("confirm") @HttpCode(200) confirm(
+    @CurrentSessionContext() auth: SessionAuthContext,
+    @Body({ schema: confirmTaskSchema }) input: ConfirmTaskDto,
+  ) {
+    return this.confirmations.confirm(auth, input);
+  }
   @Get("list") list(@CurrentSessionContext() auth: SessionAuthContext) {
     return this.tasks.list(auth);
   }

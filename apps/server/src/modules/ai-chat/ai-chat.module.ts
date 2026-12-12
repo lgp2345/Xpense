@@ -5,6 +5,8 @@ import { PersonalBookkeepingModule } from "../personal-bookkeeping/personal-book
 import { RentalModule } from "../rental/rental.module.js";
 import { AiChatController } from "./ai-chat.controller.js";
 import { AiChatRepository } from "./ai-chat.repository.js";
+import { ChatConfirmationService } from "./chat-confirmation.service.js";
+import { ChatExecutionRepository } from "./chat-execution.repository.js";
 import { ChatGenerationRepository } from "./chat-generation.repository.js";
 import { ChatGenerationService } from "./chat-generation.service.js";
 import { CHAT_MODEL, OpenAiChatModel } from "./chat-model.js";
@@ -18,6 +20,8 @@ import { RentalChatToolsService } from "./rental-chat-tools.service.js";
   imports: [PersonalBookkeepingModule, AuthModule, IamModule, RentalModule],
   controllers: [ChatTaskController, AiChatController, ChatStreamController],
   providers: [
+    ChatExecutionRepository,
+    ChatConfirmationService,
     ChatTaskRepository,
     ChatTaskService,
     ChatSnapshotRepository,

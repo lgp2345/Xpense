@@ -8,6 +8,7 @@ import {
   snakeCase,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { chatConversations } from "./ai-chat.js";
@@ -37,4 +38,23 @@ export const chatTasks = snakeCase.table(
       sql`${t.action} <> 'contract.create' OR ${t.organizationId} IS NOT NULL`,
     ),
   ],
+);
+
+/** 按确认组与版本保留最小执行凭证，不保存聊天原文。 */
+export const chatExecutions = snakeCase.table(
+  "chat_executions",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    taskId: uuid().notNull(),
+    revision: integer().notNull(),
+    ownerId: uuid()
+      .notNull()
+      .references(() => users.id),
+    organizationId: uuid().references(() => organizations.id),
+    action: text().$type<ChatTaskAction>().notNull(),
+    requestId: uuid().notNull(),
+    resultId: uuid().notNull(),
+    confirmedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("chat_execution_once").on(t.taskId, t.revision)],
 );

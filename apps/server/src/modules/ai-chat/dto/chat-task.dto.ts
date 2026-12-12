@@ -18,3 +18,11 @@ export const patchSchema = taskIdSchema.extend({
 export type PrepareInput = z.output<typeof prepareSchema>;
 export type TaskPatch = z.output<typeof patchSchema>;
 export type TaskId = z.output<typeof taskIdSchema>;
+
+/** 单项确认仅允许提交已勾选的任务、对应版本和请求标识，参数由服务端预览提供。 */
+export const confirmTaskSchema = taskIdSchema.extend({
+  revision: z.int().positive(),
+  requestId: z.uuid(),
+  selected: z.array(z.uuid()).length(1),
+});
+export type ConfirmTaskDto = z.output<typeof confirmTaskSchema>;

@@ -31,32 +31,37 @@ export class PersonalEntriesService {
   }
   create(context: SessionAuthContext, input: PersonalEntryInput) {
     return withPersonalBookkeepingErrors(() =>
-      this.transactions.run(async (tx) => {
-        let categoryKey: PersonalCategoryKey;
-        if (input.kind === "refund") {
-          const original = await this.entries.find(context.userId, input.originalEntryId, tx, true);
-          if (!original) throw missing();
-          if (original.kind !== "expense") throw invalid("只能关联支出记录");
-          const refunded = await this.entries.refunded(context.userId, original.id, tx);
-          if (BigInt(refunded) + BigInt(input.amountMinor) > BigInt(original.amountMinor))
-            throw invalid("退款金额超过可退金额");
-          categoryKey = original.categoryKey;
-        } else categoryKey = input.categoryKey;
-        const row = await this.entries.create(
-          context.userId,
-          {
-            kind: input.kind,
-            amountMinor: input.amountMinor,
-            occurredOn: input.occurredOn,
-            note: input.note?.trim() || null,
-            categoryKey,
-            originalEntryId: input.kind === "refund" ? input.originalEntryId : null,
-          },
-          tx,
-        );
-        return presentPersonalEntry(row);
-      }),
+      this.transactions.run((tx) => this.createInTransaction(context, input, tx)),
     );
+  }
+  async createInTransaction(
+    context: SessionAuthContext,
+    input: PersonalEntryInput,
+    tx: AppDbTransaction,
+  ) {
+    let categoryKey: PersonalCategoryKey;
+    if (input.kind === "refund") {
+      const original = await this.entries.find(context.userId, input.originalEntryId, tx, true);
+      if (!original) throw missing();
+      if (original.kind !== "expense") throw invalid("只能关联支出记录");
+      const refunded = await this.entries.refunded(context.userId, original.id, tx);
+      if (BigInt(refunded) + BigInt(input.amountMinor) > BigInt(original.amountMinor))
+        throw invalid("退款金额超过可退金额");
+      categoryKey = original.categoryKey;
+    } else categoryKey = input.categoryKey;
+    const row = await this.entries.create(
+      context.userId,
+      {
+        kind: input.kind,
+        amountMinor: input.amountMinor,
+        occurredOn: input.occurredOn,
+        note: input.note?.trim() || null,
+        categoryKey,
+        originalEntryId: input.kind === "refund" ? input.originalEntryId : null,
+      },
+      tx,
+    );
+    return presentPersonalEntry(row);
   }
   update(context: SessionAuthContext, input: UpdatePersonalEntryInput) {
     return withPersonalBookkeepingErrors(() =>
