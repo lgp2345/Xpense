@@ -10,11 +10,16 @@ import { ChatGenerationService } from "./chat-generation.service.js";
 import { CHAT_MODEL, OpenAiChatModel } from "./chat-model.js";
 import { ChatSnapshotRepository } from "./chat-snapshot.repository.js";
 import { ChatStreamController } from "./chat-stream.controller.js";
+import { ChatTaskController } from "./chat-task.controller.js";
+import { ChatTaskRepository } from "./chat-task.repository.js";
+import { ChatTaskService } from "./chat-task.service.js";
 import { RentalChatToolsService } from "./rental-chat-tools.service.js";
 @Module({
   imports: [PersonalBookkeepingModule, AuthModule, IamModule, RentalModule],
-  controllers: [AiChatController, ChatStreamController],
+  controllers: [ChatTaskController, AiChatController, ChatStreamController],
   providers: [
+    ChatTaskRepository,
+    ChatTaskService,
     ChatSnapshotRepository,
     RentalChatToolsService,
     AiChatRepository,

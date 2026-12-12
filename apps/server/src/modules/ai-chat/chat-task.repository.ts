@@ -1,0 +1,71 @@
+import { Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
+import type { SessionAuthContext } from "../../common/auth/session-auth-context.js";
+import type { AppDb, AppDbTransaction } from "../../db/db.module.js";
+import { DB } from "../../db/db.tokens.js";
+import { chatConversations as threads } from "../../db/schema/ai-chat.js";
+import { chatTasks as tasks } from "../../db/schema/ai-chat-tasks.js";
+import { owned } from "./ai-chat.repository.js";
+import type { ChatOwner } from "./chat-space.js";
+
+export type TaskRow = typeof tasks.$inferSelect;
+function visible(auth: SessionAuthContext) {
+  const contracts = auth.isSuperAdmin || auth.permissions.includes("rental_contracts:create");
+  return and(
+    eq(tasks.ownerId, auth.userId),
+    or(
+      isNull(tasks.organizationId),
+      auth.organizationId ? eq(tasks.organizationId, auth.organizationId) : undefined,
+    ),
+    contracts ? undefined : sql`${tasks.action}<>'contract.create'`,
+    or(
+      isNull(tasks.conversationId),
+      sql`EXISTS (select 1 from ${threads} where ${threads.id}=${tasks.conversationId} and ${threads.userId}=${auth.userId} and (${threads.boundOrganizationId} is null or ${threads.boundOrganizationId}=${auth.organizationId}) and (${threads.space}<>'platform' or ${auth.isSuperAdmin}))`,
+    ),
+  );
+}
+@Injectable()
+export class ChatTaskRepository {
+  constructor(@Inject(DB) private readonly db: AppDb) {}
+  async source(tx: AppDbTransaction, owner: ChatOwner, id: string) {
+    const [thread] = await tx.select().from(threads).where(owned(owner, id)).for("update");
+    if (!thread) throw new NotFoundException("会话不存在");
+    return thread;
+  }
+  async insert(tx: AppDbTransaction, data: typeof tasks.$inferInsert) {
+    const [row] = await tx.insert(tasks).values(data).returning();
+    if (!row) throw Error("任务保存失败");
+    return row;
+  }
+  async find(auth: SessionAuthContext, id: string, tx?: AppDbTransaction) {
+    const query = (tx ?? this.db)
+      .select()
+      .from(tasks)
+      .where(and(eq(tasks.id, id), visible(auth)));
+    const [row] = await (tx ? query.for("update") : query);
+    if (!row) throw new NotFoundException("任务不存在");
+    return row;
+  }
+  list(auth: SessionAuthContext) {
+    return this.db
+      .select()
+      .from(tasks)
+      .where(visible(auth))
+      .orderBy(desc(tasks.lastEditedAt), desc(tasks.id));
+  }
+  async update(
+    tx: AppDbTransaction,
+    row: TaskRow,
+    data: Partial<
+      Pick<TaskRow, "status" | "revision" | "values" | "origins" | "lastEditedAt" | "finishedAt">
+    >,
+  ) {
+    const [updated] = await tx
+      .update(tasks)
+      .set(data)
+      .where(and(eq(tasks.id, row.id), eq(tasks.revision, row.revision)))
+      .returning();
+    if (!updated) throw new NotFoundException("任务不存在");
+    return updated;
+  }
+}

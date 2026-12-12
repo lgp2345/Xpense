@@ -73,3 +73,23 @@ export type ChatEvent =
   | { type: "progress"; messageId: string; text: string }
   | { type: "delta"; text: string }
   | { type: "end"; status: Exclude<ChatMessageStatus, "generating"> };
+
+export type ChatTaskAction = "entry.create" | "entry.update" | "entry.delete" | "contract.create";
+export type ChatTaskStatus = "draft" | "pending" | "completed" | "expired" | "cancelled";
+export type ChatParameterOrigin =
+  | "user"
+  | "edited"
+  | "computed"
+  | "linked"
+  | "default"
+  | "inferred";
+export type ChatTaskPreview = {
+  id: string;
+  conversationId: string | null;
+  revision: number;
+  action: ChatTaskAction;
+  status: ChatTaskStatus;
+  values: Record<string, unknown>;
+  origins: Record<string, ChatParameterOrigin>;
+  lastEditedAt: string;
+};
