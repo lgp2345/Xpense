@@ -7,12 +7,14 @@ import { AiChatRepository } from "./ai-chat.repository.js";
 import { ChatGenerationRepository } from "./chat-generation.repository.js";
 import { ChatGenerationService } from "./chat-generation.service.js";
 import { CHAT_MODEL, OpenAiChatModel } from "./chat-model.js";
+import { ChatSnapshotRepository } from "./chat-snapshot.repository.js";
 import { ChatStreamController } from "./chat-stream.controller.js";
 import { RentalChatToolsService } from "./rental-chat-tools.service.js";
 @Module({
   imports: [AuthModule, IamModule, RentalModule],
   controllers: [AiChatController, ChatStreamController],
   providers: [
+    ChatSnapshotRepository,
     RentalChatToolsService,
     AiChatRepository,
     ChatGenerationRepository,

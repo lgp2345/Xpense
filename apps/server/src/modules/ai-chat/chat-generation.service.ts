@@ -120,6 +120,7 @@ export class ChatGenerationService {
       input.space === "personal"
         ? () => this.repository.bindOrganization(owner, input.conversationId, run.message.id)
         : undefined,
+      input.protocolVersion === 2,
     );
     yield* this.model.streamWithTools(context.messages, options, signal);
   }

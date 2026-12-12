@@ -5,6 +5,7 @@ import {
   formatCalendarDate,
   parseCalendarDate,
 } from "../rental/contract-date.rules.js";
+import { resolveRange } from "./chat-query-range.js";
 
 /** 按组织本地今天解析常见日历范围，歧义或无效输入返回空值要求澄清。 */
 export function resolveAvailabilityDateRange(
@@ -44,13 +45,7 @@ export function resolveAvailabilityDateRange(
   const nextMonth = /(?:下个月|下月|next month)/i.test(userMessage);
   if (thisMonth && nextMonth) return undefined;
   if (thisMonth || nextMonth) {
-    const absoluteMonth = today.month - 1 + Number(nextMonth);
-    const year = today.year + Math.floor(absoluteMonth / 12);
-    const month = (absoluteMonth % 12) + 1;
-    return {
-      startDate: formatCalendarDate({ year, month, day: 1 }),
-      endDate: formatCalendarDate({ year, month, day: daysInMonth(year, month) }),
-    };
+    return resolveRange({ kind: "month", offset: nextMonth ? 1 : 0 }, organizationToday);
   }
 
   const monthMatches = [...userMessage.matchAll(/(\d{4})[-/年](\d{1,2})月?/g)].map((match) => ({

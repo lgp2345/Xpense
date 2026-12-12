@@ -65,3 +65,31 @@ export const chatMessages = snakeCase.table(
     ),
   ],
 );
+
+/** 每次工具查询独立保存，展示投影最多 500 行，数组顺序即原查询顺序。 */
+export const chatSnapshots = snakeCase.table(
+  "chat_snapshots",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    messageId: uuid()
+      .notNull()
+      .references(() => chatMessages.id, { onDelete: "cascade" }),
+    source: text().notNull(),
+    filters: jsonb().$type<Record<string, unknown>>().notNull(),
+    columns: text().array().notNull(),
+    rows: jsonb()
+      .$type<{ ref: { kind: string; id: string; propertyId?: string }; cells: string[] }[]>()
+      .notNull(),
+    total: integer().notNull(),
+    totals: jsonb().$type<Record<string, string>>().notNull(),
+    truncated: boolean().notNull(),
+    queriedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    index("chat_snapshot_message_idx").on(t.messageId, t.queriedAt),
+    check(
+      "chat_snapshot_limit",
+      sql`jsonb_array_length(${t.rows}) <= 500 AND jsonb_array_length(${t.rows}) <= ${t.total}`,
+    ),
+  ],
+);

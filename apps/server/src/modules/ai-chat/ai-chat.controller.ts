@@ -13,6 +13,7 @@ import type { SessionAuthContext } from "../../common/auth/session-auth-context.
 import { SessionAuthGuard } from "../iam/guards/session-auth.guard.js";
 import { AiChatRepository } from "./ai-chat.repository.js";
 import { ChatErrorInterceptor } from "./chat-error.interceptor.js";
+import { ChatSnapshotRepository } from "./chat-snapshot.repository.js";
 import { scopedOwner } from "./chat-tool-scope.js";
 import {
   type CreateDto,
@@ -21,12 +22,23 @@ import {
   historySchema,
   type ListDto,
   listSchema,
+  type SnapshotPageDto,
+  snapshotPageSchema,
 } from "./dto/ai-chat.dto.js";
 @Controller("ai-chat")
 @UseGuards(SessionAuthGuard)
 @UseInterceptors(ChatErrorInterceptor)
 export class AiChatController {
-  constructor(private readonly repository: AiChatRepository) {}
+  constructor(
+    private readonly repository: AiChatRepository,
+    private readonly snapshots: ChatSnapshotRepository,
+  ) {}
+  @Get("snapshots/list") snapshotPage(
+    @CurrentSessionContext() ctx: SessionAuthContext,
+    @Query({ schema: snapshotPageSchema }) input: SnapshotPageDto,
+  ) {
+    return this.snapshots.page(scopedOwner(ctx, input.space), input);
+  }
   @Get("conversations/list") list(
     @CurrentSessionContext() ctx: SessionAuthContext,
     @Query({ schema: listSchema }) input: ListDto,

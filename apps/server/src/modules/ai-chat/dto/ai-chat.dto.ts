@@ -32,3 +32,10 @@ export const sendSchema = z.union([
   z.strictObject({ ...sendBase, retryMessageId: z.uuid() }),
 ]);
 export type SendDto = z.output<typeof sendSchema>;
+
+/** 历史查询仅允许在指定会话内按原顺序分页。 */
+export const snapshotPageSchema = listSchema.extend({
+  conversationId: z.uuid(),
+  snapshotId: z.uuid(),
+});
+export type SnapshotPageDto = z.output<typeof snapshotPageSchema>;

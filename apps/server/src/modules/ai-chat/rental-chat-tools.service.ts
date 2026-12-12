@@ -16,7 +16,9 @@ import { PropertiesService } from "../rental/properties.service.js";
 import { SpacesService } from "../rental/spaces.service.js";
 import { ChatGenerationRepository } from "./chat-generation.repository.js";
 import type { ChatModelToolOptions } from "./chat-model.js";
+import { projectRentalSnapshot } from "./chat-references.js";
 import { type ChatReplyAccess, canReadReply, mergeChatReplyAccess } from "./chat-reply-access.js";
+import { ChatSnapshotRepository } from "./chat-snapshot.repository.js";
 import { createRentalBillTools } from "./rental-bill-tools.js";
 import {
   initializeRentalChatSelection,
@@ -45,6 +47,7 @@ export class RentalChatToolsService {
     reads: BillsReadService,
     deposits: BillsService,
     periods: PeriodBillsService,
+    private readonly snapshots: ChatSnapshotRepository,
   ) {
     this.registry = createRentalToolRegistry([
       createAvailableSpacesTool(spaces),
@@ -62,6 +65,7 @@ export class RentalChatToolsService {
     inherited: ChatReplyAccess,
     selection: unknown,
     bindOrganization?: () => Promise<void>,
+    capture = false,
   ): Promise<ChatModelToolOptions> {
     if (auth.accessScope !== "organization") throw new ForbiddenException("请先选择组织");
     const { userId, sessionId, organizationId } = auth;
@@ -137,6 +141,10 @@ export class RentalChatToolsService {
         dependencies = mergeChatReplyAccess(dependencies, result.access);
         const next = saveSelection(context, name, result.content, result.access.containsContact);
         await this.repository.recordReplyAccess(replyId, dependencies, next);
+        if (capture && !dependencies.containsContact) {
+          const snapshot = projectRentalSnapshot(name, input, result.content);
+          if (snapshot) await this.snapshots.save(replyId, snapshot);
+        }
         return result.content;
       },
     };

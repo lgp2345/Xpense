@@ -1,11 +1,21 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
-import type { ChatConversation, ChatHistory, PageResult, PermissionKey } from "@xpense/shared";
+import type {
+  ChatBlock,
+  ChatConversation,
+  ChatHistory,
+  PageResult,
+  PermissionKey,
+} from "@xpense/shared";
 import { and, count, desc, eq, isNull, lt, or, sql } from "drizzle-orm";
 import type { AppDb, AppDbExecutor } from "../../db/db.module.js";
 import { DB } from "../../db/db.tokens.js";
 import { chatMessages as messages, chatConversations as threads } from "../../db/schema/ai-chat.js";
 import { interruptExpired } from "./chat-expiry.js";
-import { type ChatReplyAuthContext, visibleReplyContent } from "./chat-reply-access.js";
+import {
+  type ChatReplyAuthContext,
+  canReadReply,
+  visibleReplyContent,
+} from "./chat-reply-access.js";
 import type { ChatOwner } from "./chat-space.js";
 import type { HistoryDto, ListDto } from "./dto/ai-chat.dto.js";
 export function owned(owner: ChatOwner, id?: string) {
@@ -99,6 +109,11 @@ export class AiChatRepository {
         status: messages.status,
         content: messages.content,
         requiredPermissions: turnPermissions,
+        blocks: sql<ChatBlock[] | null>`(SELECT jsonb_agg(jsonb_build_object(
+         'type','table','snapshotId',s.id,'columns',s.columns,'total',s.total,'truncated',s.truncated,
+         'queriedAt',to_char(s.queried_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+         'rows',coalesce((select jsonb_agg(e.value->'cells' order by e.ordinality) from jsonb_array_elements(s.rows) with ordinality e where e.ordinality<=5),'[]'::jsonb)
+        ) ORDER BY s.queried_at,s.id) FROM chat_snapshots s WHERE s.message_id=chat_messages.id AND NOT chat_messages.contains_contact)`,
       })
       .from(messages)
       .where(
@@ -114,7 +129,8 @@ export class AiChatRepository {
     const more = rows.length > input.pageSize;
     if (more) rows.pop();
     rows.reverse();
-    const items = rows.map(({ requiredPermissions, ...message }) => ({
+    const items = rows.map(({ requiredPermissions, blocks, ...message }) => ({
+      ...(blocks && canReadReply(authContext, requiredPermissions) ? { blocks } : {}),
       ...message,
       content: visibleReplyContent(authContext, requiredPermissions, message.content),
     }));
