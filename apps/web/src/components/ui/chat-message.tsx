@@ -1,4 +1,5 @@
 import type { ChatMessageStatus } from "@xpense/shared";
+import { type Components, defaultRehypePlugins, Streamdown } from "streamdown";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import {
   CodeBlock,
@@ -9,51 +10,39 @@ import {
 import { Message, MessageContent, MessageFooter } from "@/components/ui/message";
 import { Spinner } from "@/components/ui/spinner";
 
-// 只识别独立行上的围栏，流式回复尚未收到结束围栏时也能展示代码。
-function replyBlocks(text: string) {
-  const blocks: { kind: "text" | "code"; text: string; language: string; offset: number }[] = [];
-  let fence = "";
-  let language = "";
-  let start = 0;
-  function append(end: number) {
-    const value = text.slice(start, end).replace(/\r?\n$/, "");
-    if (value) blocks.push({ kind: fence ? "code" : "text", text: value, language, offset: start });
-  }
-  for (const match of text.matchAll(/^ {0,3}(`{3,}|~{3,})([^\r\n]*)\r?(?:\n|$)/gm)) {
-    const [, marker = "", info = ""] = match;
-    if (fence && (!marker.startsWith(fence) || info.trim())) continue;
-    append(match.index);
-    fence = fence ? "" : marker;
-    language = fence ? info.trim().replace(/\s[\s\S]*$/, "") : "";
-    start = match.index + match[0].length;
-  }
-  append(text.length);
-  return blocks;
-}
+// 将原始 HTML 当作文本，保留 Streamdown 的清洗和链接保护。
+const { raw: _raw, ...safePlugins } = defaultRehypePlugins;
+const rehypePlugins = Object.values(safePlugins);
+const translations = {
+  openExternalLink: "打开外部链接？",
+  externalLinkWarning: "即将访问外部网站，请确认链接地址。",
+  openLink: "打开链接",
+  copyLink: "复制链接",
+  copied: "已复制",
+  close: "关闭",
+};
 
-function ReplyText({ text }: { text: string }) {
-  const parts = [];
-  let start = 0;
-  for (const m of text.matchAll(/`([^`\n]+)`|\*\*([^*\n]+)\*\*/g)) {
-    parts.push(text.slice(start, m.index));
-    parts.push(
-      m[1] ? (
-        <code key={m.index} className="rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.9em]">
-          {m[1]}
-        </code>
-      ) : (
-        <strong key={m.index}>{m[2]}</strong>
-      ),
+const markdownComponents = {
+  strong: ({ children }) => <strong>{children}</strong>,
+  inlineCode: ({ children }) => (
+    <code className="rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.9em]">{children}</code>
+  ),
+  code: ({ children, className }) => {
+    const language = className?.match(/\blanguage-(\S+)/)?.[1];
+    return (
+      <CodeBlock size="sm">
+        {language && (
+          <CodeBlockHeader>
+            <CodeBlockTitle>{language}</CodeBlockTitle>
+          </CodeBlockHeader>
+        )}
+        <CodeBlockContent>{children}</CodeBlockContent>
+      </CodeBlock>
     );
-    start = m.index + m[0].length;
-  }
-  return (
-    <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">
-      {parts}
-      {text.slice(start)}
-    </p>
-  );
-}
+  },
+  // 不自动向模型生成的外部图片地址发起请求。
+  img: ({ alt }) => <span>{alt || "图片"}</span>,
+} satisfies Components;
 
 export function ChatMessageBubble({
   author,
@@ -80,20 +69,17 @@ export function ChatMessageBubble({
   return (
     <Message role="article" aria-label="助手回复">
       <MessageContent className="leading-6">
-        {replyBlocks(content).map((block) =>
-          block.kind === "code" ? (
-            <CodeBlock key={block.offset} size="sm">
-              {block.language && (
-                <CodeBlockHeader>
-                  <CodeBlockTitle>{block.language}</CodeBlockTitle>
-                </CodeBlockHeader>
-              )}
-              <CodeBlockContent>{block.text}</CodeBlockContent>
-            </CodeBlock>
-          ) : (
-            <ReplyText key={block.offset} text={block.text} />
-          ),
-        )}
+        <Streamdown
+          className="min-w-0 [overflow-wrap:anywhere] [&_p]:whitespace-pre-wrap [&_table]:tabular-nums"
+          components={markdownComponents}
+          controls={false}
+          isAnimating={status === "generating"}
+          mode={status === "completed" ? "static" : "streaming"}
+          rehypePlugins={rehypePlugins}
+          translations={translations}
+        >
+          {content}
+        </Streamdown>
         {status !== "completed" && (
           <MessageFooter
             role="status"
