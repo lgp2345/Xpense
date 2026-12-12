@@ -101,6 +101,7 @@ export class ChatGenerationRepository {
       if (
         !last ||
         last.id !== input.retryMessageId ||
+        last.terminationReason === "disconnect" ||
         !(last.status === "failed" || last.status === "interrupted")
       )
         throw new ConflictException("仅可重试最近一条中断或失败的回复");
@@ -173,10 +174,52 @@ export class ChatGenerationRepository {
       .returning({ id: threads.id });
     if (!bound) throw new NotFoundException("会话不存在");
   }
-  async save(id: string, content: string, status: ChatMessageStatus) {
+  async requestStop(owner: ChatOwner, conversationId: string, requestId: string) {
+    const [reply] = await this.db
+      .update(messages)
+      .set({
+        terminationReason: sql`CASE WHEN ${messages.status}='generating' THEN 'user_stop' ELSE ${messages.terminationReason} END`,
+      })
+      .where(
+        and(
+          eq(messages.conversationId, conversationId),
+          eq(messages.clientRequestId, requestId),
+          eq(messages.role, "assistant"),
+          sql`EXISTS (SELECT 1 FROM ${threads} WHERE ${owned(owner, conversationId)})`,
+        ),
+      )
+      .returning({ id: messages.id });
+    if (!reply) throw new NotFoundException("回复不存在");
+    return reply.id;
+  }
+  async isStopped(id: string) {
+    const [row] = await this.db
+      .select({ reason: messages.terminationReason, status: messages.status })
+      .from(messages)
+      .where(eq(messages.id, id));
+    return row?.status !== "generating" || row.reason === "user_stop";
+  }
+  async save(
+    id: string,
+    content: string,
+    status: ChatMessageStatus,
+    reason?: "disconnect" | "timeout",
+  ) {
+    const stopped = sql`${messages.terminationReason}='user_stop'`;
     await this.db
       .update(messages)
-      .set({ content, status, updatedAt: new Date() })
+      .set({
+        content:
+          reason === "disconnect" ? sql`CASE WHEN ${stopped} THEN ${content} ELSE '' END` : content,
+        status:
+          status === "generating"
+            ? status
+            : sql`CASE WHEN ${stopped} THEN 'interrupted' ELSE ${status} END`,
+        terminationReason: reason
+          ? sql`COALESCE(${messages.terminationReason},${reason})`
+          : undefined,
+        updatedAt: new Date(),
+      })
       .where(and(eq(messages.id, id), eq(messages.status, "generating")));
   }
 

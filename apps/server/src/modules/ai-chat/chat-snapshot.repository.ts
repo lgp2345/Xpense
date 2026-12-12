@@ -1,5 +1,5 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { AppDb, AppDbExecutor } from "../../db/db.module.js";
 import { DB } from "../../db/db.tokens.js";
 import {
@@ -65,6 +65,7 @@ export async function readSnapshot(db: AppDbExecutor, owner: ChatOwner, input: L
         eq(snapshots.id, input.snapshotId),
         owned(owner, input.conversationId),
         eq(messages.containsContact, false),
+        sql`${messages.terminationReason} IS DISTINCT FROM 'disconnect'`,
       ),
     );
   if (!result || !owner.viewer || !canReadReply(owner.viewer, result.permissions))

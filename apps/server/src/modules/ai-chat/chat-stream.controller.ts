@@ -1,5 +1,5 @@
 import type { ServerResponse } from "node:http";
-import { Body, Controller, Post, Res, UseGuards, UseInterceptors } from "@nestjs/common";
+import { Body, Controller, HttpCode, Post, Res, UseGuards, UseInterceptors } from "@nestjs/common";
 import type { ChatEvent } from "@xpense/shared";
 import { CurrentSessionContext } from "../../common/auth/current-session-context.decorator.js";
 import type { SessionAuthContext } from "../../common/auth/session-auth-context.js";
@@ -7,12 +7,24 @@ import { recordStreamOutcome } from "../../common/logging/http-log.js";
 import { SessionAuthGuard } from "../iam/guards/session-auth.guard.js";
 import { ChatErrorInterceptor } from "./chat-error.interceptor.js";
 import { ChatGenerationService } from "./chat-generation.service.js";
-import { type SendDto, sendSchema } from "./dto/ai-chat.dto.js";
+import { scopedOwner } from "./chat-tool-scope.js";
+import { type SendDto, type StopDto, sendSchema, stopSchema } from "./dto/ai-chat.dto.js";
 @Controller("ai-chat/messages")
 @UseGuards(SessionAuthGuard)
 @UseInterceptors(ChatErrorInterceptor)
 export class ChatStreamController {
   constructor(private readonly generation: ChatGenerationService) {}
+  @Post("stop") @HttpCode(200) async stop(
+    @CurrentSessionContext() ctx: SessionAuthContext,
+    @Body({ schema: stopSchema }) input: StopDto,
+  ) {
+    await this.generation.stopGeneration(
+      scopedOwner(ctx, input.space),
+      input.conversationId,
+      input.clientRequestId,
+    );
+    return { stopped: true };
+  }
   @Post("send") async send(
     @CurrentSessionContext() ctx: SessionAuthContext,
     @Body({ schema: sendSchema }) input: SendDto,

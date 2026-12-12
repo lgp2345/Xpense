@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "92845357-ca64-40ab-8071-e39239a307f7",
+  "prevIds": [
+    "0a4c7fd7-528e-43d1-9c47-e8b9e7213c35"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_messages",
+        "termination_reason"
+      ],
+      "writes": [
+        "s|col|public.chat_messages.termination_reason",
+        "n|col|public.chat_messages.termination_reason",
+        "e|col|public.chat_messages.termination_reason"
+      ],
+      "reads": [
+        "n|tbl|public.chat_messages",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_messages",
+        "name": "termination_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

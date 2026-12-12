@@ -45,3 +45,11 @@ export const snapshotPageSchema = listSchema.extend({
   snapshotId: z.uuid(),
 });
 export type SnapshotPageDto = z.output<typeof snapshotPageSchema>;
+
+/** 主动停止只接受原会话与本轮请求标识。 */
+export const stopSchema = z.strictObject({
+  space,
+  conversationId: z.uuid(),
+  clientRequestId: z.uuid(),
+});
+export type StopDto = z.output<typeof stopSchema>;

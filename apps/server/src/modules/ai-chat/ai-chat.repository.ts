@@ -119,6 +119,7 @@ export class AiChatRepository {
       .where(
         and(
           eq(messages.conversationId, input.conversationId),
+          sql`${messages.terminationReason} IS DISTINCT FROM 'disconnect'`,
           // 读取期间可能首次绑定组织，在返回正文的同一条语句中重新检查。
           sql`EXISTS (SELECT 1 FROM ${threads} WHERE ${owned(owner, input.conversationId)})`,
           input.beforeSequence ? lt(messages.sequence, input.beforeSequence) : undefined,

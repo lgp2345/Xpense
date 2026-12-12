@@ -22,6 +22,7 @@ it("creates a private thread, sends Chinese text, and exposes the stop control",
     list: vi.fn().mockResolvedValue({ items: [], page: 1, pageSize: 30, total: 0 }),
     create: vi.fn().mockResolvedValue({ id, title: "新会话" }),
     history: vi.fn().mockResolvedValue({ items: [], beforeSequence: null }),
+    stop: vi.fn().mockResolvedValue({ stopped: true }),
     send: vi
       .fn()
       .mockImplementation(
@@ -61,6 +62,7 @@ it("keeps a reply attached to the original thread when the user switches and clo
     list: vi.fn().mockResolvedValue({ items, page: 1, pageSize: 30, total: 2 }),
     create: vi.fn(),
     history: vi.fn().mockResolvedValue({ items: [], beforeSequence: null }),
+    stop: vi.fn().mockResolvedValue({ stopped: true }),
     send: vi
       .fn<import("@/services/ai-chat-api").AiChatApi["send"]>()
       .mockImplementation(async (_input, _signal, emit) => {
@@ -124,6 +126,7 @@ it("shows the retry action without claiming there are no conversations after a l
       .mockResolvedValue({ items: [], page: 1, pageSize: 30, total: 0 }),
     create: vi.fn(),
     history: vi.fn(),
+    stop: vi.fn().mockResolvedValue({ stopped: true }),
     send: vi.fn(),
   };
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -154,6 +157,7 @@ it("keeps the draft when Enter is pressed before message history arrives", async
     list: vi.fn().mockResolvedValue({ items: [thread], page: 1, pageSize: 30, total: 1 }),
     create: vi.fn(),
     history: vi.fn(() => history.promise),
+    stop: vi.fn().mockResolvedValue({ stopped: true }),
     send: vi.fn().mockResolvedValue(undefined),
   };
   const user = userEvent.setup();
@@ -188,6 +192,7 @@ it("keeps composing Chinese text and supports Shift+Enter before sending", async
     }),
     create: vi.fn(),
     history: vi.fn().mockResolvedValue({ items: [], beforeSequence: null }),
+    stop: vi.fn().mockResolvedValue({ stopped: true }),
     send: vi.fn().mockResolvedValue(undefined),
   };
   const user = userEvent.setup();
@@ -227,6 +232,7 @@ it("keeps the open conversation and draft when another device reorders the list"
       .mockResolvedValue({ ...page, items: [other, { ...first, title: "当前会话已更新" }] }),
     create: vi.fn(),
     history: vi.fn().mockResolvedValue({ items: [], beforeSequence: null }),
+    stop: vi.fn().mockResolvedValue({ stopped: true }),
     send: vi.fn(),
   };
   const client = new QueryClient();
@@ -264,6 +270,7 @@ it("reuses the creation ID when retrying after a lost response", async () => {
       .mockRejectedValueOnce(new Error("连接中断"))
       .mockImplementation(async (_space, id) => ({ id, title: "新会话", updatedAt: "2026-12-01" })),
     history: vi.fn().mockResolvedValue({ items: [], beforeSequence: null }),
+    stop: vi.fn().mockResolvedValue({ stopped: true }),
     send: vi.fn(),
   };
   render(
@@ -300,6 +307,7 @@ it("keeps the reader's position during streaming and resumes following on reques
     }),
     create: vi.fn(),
     history: vi.fn().mockResolvedValue({ items: [], beforeSequence: null }),
+    stop: vi.fn().mockResolvedValue({ stopped: true }),
     send: vi
       .fn<import("@/services/ai-chat-api").AiChatApi["send"]>()
       .mockImplementation(async (_input, _signal, emit) => {
@@ -366,6 +374,7 @@ function historyPanel(space: "personal" | "organization" = "organization") {
     list: vi.fn().mockResolvedValue({ items, total: 2, page: 1, pageSize: 30 }),
     create: vi.fn(),
     history: vi.fn().mockResolvedValue(page("当前无权查看")),
+    stop: vi.fn().mockResolvedValue({ stopped: true }),
     send: vi.fn(),
   };
   const panel = (visible: boolean) => (

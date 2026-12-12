@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { ChatSpace } from "@xpense/shared";
 import { MessageSquare } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useStore } from "zustand";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
@@ -22,6 +23,10 @@ export function ChatLauncher({
   identity: string;
   space: ChatSpace;
 }) {
+  const busy = useStore(session.chatStreams.store, (s) =>
+    Object.values(s).some((run) => run.running),
+  );
+  const unread = useStore(session.chatStreams.unread, (s) => Object.values(s).some(Boolean));
   const [opened, setOpened] = useState(false),
     [visited, setVisited] = useState(false);
   const button = useRef<HTMLButtonElement>(null),
@@ -67,7 +72,7 @@ export function ChatLauncher({
         aria-expanded={opened}
         aria-label={opened ? "收起聊天助手" : "打开聊天助手"}
         title={opened ? "收起聊天助手" : "打开聊天助手"}
-        className="size-11 rounded-full shadow-md"
+        className="relative size-11 rounded-full shadow-md"
         onClick={() => {
           if (opened) close();
           else {
@@ -77,6 +82,14 @@ export function ChatLauncher({
         }}
       >
         <MessageSquare />
+        {(busy || unread) && (
+          <span
+            role="status"
+            className="absolute -end-1 -top-1 size-3 rounded-full border-2 border-background bg-primary"
+          >
+            <span className="sr-only">{busy ? "正在生成" : "有未读回复"}</span>
+          </span>
+        )}
       </Button>
     </div>
   );

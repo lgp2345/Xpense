@@ -12,9 +12,9 @@ import { ChatGenerationService } from "./chat-generation.service.js";
 import { ChatStreamController } from "./chat-stream.controller.js";
 
 const url = rentalTestDatabaseUrl(process.env);
-it.skipIf(!url)(
-  "flushes the first chunk over HTTP, persists disconnects, and isolates historical reads",
-  async () => {
+it.skipIf(!url).each(["user_stop", "disconnect"])(
+  "流中止 %s 按原因保留或隐藏半截正文，隔离历史读取",
+  async (reason) => {
     if (!url) throw Error("缺少本地 PostgreSQL");
     await withRentalPostgres(url, async (pg) => {
       await pg.applyMigrations();
@@ -80,6 +80,20 @@ it.skipIf(!url)(
           if (chunk.done) throw Error("首块未到达");
           received += chunk.value;
         }
+        const scope = { userId, space: "personal" as const, organizationId: null };
+        if (reason === "user_stop") {
+          await expect(
+            generation.stopGeneration(
+              { ...scope, userId: randomUUID() },
+              conversationId,
+              clientRequestId,
+            ),
+          ).rejects.toMatchObject({ status: 404 });
+          await expect(
+            generation.stopGeneration(scope, conversationId, randomUUID()),
+          ).rejects.toMatchObject({ status: 404 });
+          await generation.stopGeneration(scope, conversationId, clientRequestId);
+        }
         disconnected.abort();
         await saved.promise;
         const repo = new AiChatRepository(pg.db);
@@ -88,7 +102,7 @@ it.skipIf(!url)(
         const { items } = await repo.history(owner, query, ctx);
         expect(items.map((m) => [m.status, m.content])).toEqual([
           ["completed", "问题"],
-          ["interrupted", "保留这段"],
+          ...(reason === "user_stop" ? [["interrupted", "保留这段"]] : []),
         ]);
         for (const other of [
           { ...owner, userId: randomUUID() },

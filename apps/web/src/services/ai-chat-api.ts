@@ -82,6 +82,12 @@ export function createAiChatApi(client: ApiClient) {
         `/ai-chat/messages/list?space=${space}&conversationId=${encodeURIComponent(conversationId)}${beforeSequence ? `&beforeSequence=${beforeSequence}` : ""}`,
         { signal },
       ),
+    stop: (space: ChatSpace, conversationId: string, clientRequestId: string) =>
+      client.post<{ stopped: boolean }>("/ai-chat/messages/stop", {
+        space,
+        conversationId,
+        clientRequestId,
+      }),
     async send(input: ChatSend, signal: AbortSignal, emit: (event: ChatEvent) => void) {
       const { stream, reportFailure } = await client.postStream(
         "/ai-chat/messages/send",

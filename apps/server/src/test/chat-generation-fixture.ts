@@ -27,6 +27,7 @@ export function mockChatGenerationStorage(repo: ChatGenerationRepository) {
         requiredPermissions: [],
         containsContact: false,
         selection: null,
+        terminationReason: null,
         createdAt: new Date(),
         updatedAt: new Date(),
       };

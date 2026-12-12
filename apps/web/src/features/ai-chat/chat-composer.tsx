@@ -11,19 +11,22 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 
 const inputSchema = z.object({ text: z.string().trim().min(1).max(8000) });
 type Props = {
+  draft?: string;
+  onDraft: (text: string) => void;
   disabledReason?: string;
   running: boolean;
   onSend: (text: string) => void;
   onStop: () => void;
 };
-export function ChatComposer({ disabledReason, running, onSend, onStop }: Props) {
+export function ChatComposer({ draft, onDraft, disabledReason, running, onSend, onStop }: Props) {
   const form = useForm({
-    defaultValues: { text: "" },
+    defaultValues: { text: draft ?? "" },
     validators: { onSubmit: inputSchema },
     onSubmit: ({ value, formApi }) => {
       if (disabledReason) return;
       onSend(value.text.trim());
-      formApi.reset();
+      onDraft("");
+      formApi.reset({ text: "" });
     },
   });
   return (
@@ -44,7 +47,10 @@ export function ChatComposer({ disabledReason, running, onSend, onStop }: Props)
               placeholder="向助手提问…"
               className="field-sizing-content max-h-[min(8rem,22dvh)] min-h-14 px-3"
               value={field.state.value}
-              onChange={(e) => field.handleChange(e.target.value)}
+              onChange={(e) => {
+                field.handleChange(e.target.value);
+                onDraft(e.target.value);
+              }}
               onKeyDown={(e) => {
                 if (
                   e.key === "Enter" &&

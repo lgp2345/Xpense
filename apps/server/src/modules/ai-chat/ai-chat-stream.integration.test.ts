@@ -77,6 +77,7 @@ it.each([
         requiredPermissions: ["rental_bills:read"],
         containsContact: false,
         selection: null,
+        terminationReason: null,
         createdAt: new Date(),
         updatedAt: new Date(),
       },
@@ -113,6 +114,7 @@ it("继承历史权限写入失败时结束本轮，禁止输出依赖历史的�
       status: "completed" as const,
       containsContact: false,
       selection: null,
+      terminationReason: null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };

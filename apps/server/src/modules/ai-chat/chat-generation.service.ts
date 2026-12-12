@@ -7,6 +7,7 @@ import { selectChatContext } from "./chat-context.js";
 import { ChatGenerationRepository, type NewChatRun } from "./chat-generation.repository.js";
 import { CHAT_MODEL, type ChatModel } from "./chat-model.js";
 import { visibleReplyContent } from "./chat-reply-access.js";
+import type { ChatOwner } from "./chat-space.js";
 import { scopedOwner, scopeNotice } from "./chat-tool-scope.js";
 import { RentalChatToolsService } from "./rental-chat-tools.service.js";
 
@@ -47,6 +48,11 @@ export class ChatGenerationService {
     @Inject(RentalChatToolsService)
     private readonly tools: Pick<RentalChatToolsService, "createOptions">,
   ) {}
+  private readonly active = new Map<string, AbortController>();
+  async stopGeneration(owner: ChatOwner, conversationId: string, requestId: string) {
+    const id = await this.repository.requestStop(owner, conversationId, requestId);
+    this.active.get(id)?.abort();
+  }
   async run(
     auth: SessionAuthContext,
     input: ChatSend,
@@ -56,7 +62,7 @@ export class ChatGenerationService {
     const owner = scopedOwner(auth, input.space);
     this.model.ready();
     const run = await this.transactions.run((tx) => this.repository.reserve(tx, owner, input));
-    const signal = AbortSignal.any([disconnected, AbortSignal.timeout(120000)]);
+
     emit({
       type: "start",
       conversationId: input.conversationId,
@@ -72,19 +78,36 @@ export class ChatGenerationService {
       return;
     }
 
-    const status = await generateReply(
-      this.streamReply(auth, input, run, signal),
-      signal,
-      (text) => emit({ type: "delta", text }),
-      (content, state) => this.repository.save(run.message.id, content, state),
-    );
-    if (status === "failed")
-      this.logger.warn({
-        event: "chat_generation_failed",
-        conversationId: input.conversationId,
-        messageId: run.message.id,
-      });
-    emit({ type: "end", status });
+    const stop = new AbortController(),
+      timeout = AbortSignal.timeout(120000);
+    const signal = AbortSignal.any([stop.signal, disconnected, timeout]);
+    this.active.set(run.message.id, stop);
+    try {
+      const status = await generateReply(
+        this.streamReply(auth, input, run, signal),
+        signal,
+        (text) => emit({ type: "delta", text }),
+        (content, state) => {
+          if (state === "interrupted" && !stop.signal.aborted)
+            return this.repository.save(
+              run.message.id,
+              content,
+              state,
+              timeout.aborted ? "timeout" : "disconnect",
+            );
+          return this.repository.save(run.message.id, content, state);
+        },
+      );
+      if (status === "failed")
+        this.logger.warn({
+          event: "chat_generation_failed",
+          conversationId: input.conversationId,
+          messageId: run.message.id,
+        });
+      emit({ type: "end", status });
+    } finally {
+      this.active.delete(run.message.id);
+    }
   }
 
   /** 让准备工具或保存权限失败也走生成失败收尾，避免会话卡在生成中。 */
@@ -130,6 +153,17 @@ export class ChatGenerationService {
         "\n本次明确引用的历史对象为 " +
         JSON.stringify(run.reference) +
         "。只用于重新查询该对象的最新状态，不沿用旧筛选，不显示内部标识。";
+    if (input.protocolVersion === 2) {
+      const execute = options.executeTool;
+      options.executeTool = async (...args) => {
+        signal.throwIfAborted();
+        if (await this.repository.isStopped(run.message.id)) {
+          this.active.get(run.message.id)?.abort();
+          signal.throwIfAborted();
+        }
+        return execute(...args);
+      };
+    }
     yield* this.model.streamWithTools(context.messages, options, signal);
   }
 }

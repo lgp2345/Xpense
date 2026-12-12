@@ -48,6 +48,7 @@ export const chatMessages = snakeCase.table(
     clientRequestId: uuid().notNull(),
     role: text().$type<ChatMessage["role"]>().notNull(),
     status: text().$type<ChatMessageStatus>().notNull(),
+    terminationReason: text().$type<"user_stop" | "disconnect" | "timeout">(),
     content: text().notNull().default(""),
     requiredPermissions: text().array().$type<PermissionKey>().notNull().default(sql`'{}'::text[]`),
     containsContact: boolean().notNull().default(false),

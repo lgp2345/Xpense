@@ -47,3 +47,41 @@ it("accepts a new turn while the previous terminal response is refreshing histor
   await first;
   expect(send).toHaveBeenCalledOnce();
 });
+it("四个会话独立并发，同一会话不排队，停止确认前保持连接", async () => {
+  const streams = createChatStreams(),
+    finish = Promise.withResolvers<void>(),
+    ack = Promise.withResolvers<void>();
+  const send = vi.fn(async () => finish.promise);
+  const runs = ["a", "b", "c", "d"].map((id) => streams.start(id, "问题", send, vi.fn(), id));
+  await streams.start("a", "重复", send, vi.fn());
+  expect(send).toHaveBeenCalledTimes(4);
+  const stop = vi.fn(() => ack.promise);
+  const pending = streams.stop("a", stop);
+  expect(stop).toHaveBeenCalledWith("a");
+  expect(streams.store.getState().a?.running).toBe(true);
+  ack.resolve();
+  await pending;
+  finish.resolve();
+  await Promise.all(runs);
+  expect(streams.store.getState().a?.status).toBe("interrupted");
+  expect(streams.store.getState().b?.status).not.toBe("interrupted");
+});
+
+it("意外断线不保留助手半截正文", async () => {
+  const streams = createChatStreams();
+  await streams.start(
+    "a",
+    "原问题",
+    async (_, emit) => {
+      emit({ type: "start", messageId: "m", conversationId: "a", clientRequestId: "c" });
+      emit({ type: "delta", text: "半截" });
+      throw new Error("断线");
+    },
+    vi.fn(),
+  );
+  expect(streams.store.getState().a).toMatchObject({
+    question: "原问题",
+    content: "",
+    status: "failed",
+  });
+});

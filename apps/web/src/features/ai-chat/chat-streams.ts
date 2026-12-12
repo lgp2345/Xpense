@@ -13,16 +13,28 @@ type Run = {
 type Sender = (signal: AbortSignal, emit: (event: ChatEvent) => void) => Promise<void>;
 export function createChatStreams() {
   const store = createStore<Record<string, Run>>(() => ({}));
+  const drafts = new Map<string, string>();
+  const unread = createStore<Record<string, boolean>>(() => ({}));
   const controllers = new Map<string, AbortController>();
   function clear() {
     for (const ctrl of controllers.values()) ctrl.abort();
     controllers.clear();
+    drafts.clear();
+    unread.setState({}, true);
     store.setState({}, true);
   }
   return {
     store,
     clear,
-    stop: (key: string) => controllers.get(key)?.abort(),
+    drafts,
+    unread,
+    async stop(key: string, confirm?: (id: string) => Promise<unknown>) {
+      const controller = controllers.get(key);
+      const run = store.getState()[key];
+      if (!controller || !run) return;
+      if (confirm) await confirm(run.requestId);
+      if (controllers.get(key) === controller) controller.abort();
+    },
     async start(
       key: string,
       question: string,
@@ -55,6 +67,7 @@ export function createChatStreams() {
             ? { status: "interrupted" }
             : {
                 status: "failed",
+                content: "",
                 error: error instanceof Error ? error.message : "发送失败，请重试",
               },
         );
@@ -62,6 +75,7 @@ export function createChatStreams() {
         if (current()) {
           if (controller.signal.aborted) patch({ status: "interrupted" });
           patch({ running: false });
+          unread.setState({ [key]: true });
           controllers.delete(key);
           await settled();
         }

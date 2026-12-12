@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-q
 import type { ChatSpace } from "@xpense/shared";
 import { ChevronLeft, History, MessageSquare, Minus, Plus } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { useStore } from "zustand";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -29,6 +30,8 @@ export function ChatPanel({
   onClose,
   visible = true,
 }: ChatPanelProps) {
+  const runs = useStore(streams.store);
+  const unread = useStore(streams.unread);
   const dialog = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (visible) dialog.current?.focus();
@@ -136,6 +139,7 @@ export function ChatPanel({
           {items.map((t) => (
             <Button
               key={t.id}
+              aria-label={t.title}
               variant={t.id === active ? "secondary" : "ghost"}
               className="w-full justify-start"
               onClick={() => {
@@ -145,6 +149,11 @@ export function ChatPanel({
             >
               <MessageSquare />
               <span className="truncate">{t.title}</span>
+              {runs[JSON.stringify([key[0], identity, space, t.id])]?.running
+                ? "生成中"
+                : unread[JSON.stringify([key[0], identity, space, t.id])]
+                  ? "未读"
+                  : null}
             </Button>
           ))}
           {!list.isError && !items.length && (

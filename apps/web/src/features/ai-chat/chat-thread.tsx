@@ -49,6 +49,11 @@ function ChatThreadContent({ visible, identity, space, conversationId, api, stre
   const client = useQueryClient(),
     prefix = ["ai-chat", identity, space],
     key = JSON.stringify([...prefix, conversationId]);
+  const [stopError, setStopError] = useState(false);
+  const unread = useStore(streams.unread, (s) => s[key]);
+  useEffect(() => {
+    if (visible && unread) streams.unread.setState({ [key]: false });
+  }, [visible, unread, streams, key]);
   const run = useStore(streams.store, (s) => s[key]);
   // 个人会话也可能含租赁数据，重开时只展示本次鉴权后的历史。
   const requiresRecheck = space !== "platform";
@@ -131,6 +136,7 @@ function ChatThreadContent({ visible, identity, space, conversationId, api, stre
     requestId: string = crypto.randomUUID(),
   ) {
     if (!canSend) return;
+    setStopError(false);
     if (requiresRecheck) setView({ ...view, requestId });
     scrollToEnd({ behavior: "instant" });
 
@@ -268,7 +274,13 @@ function ChatThreadContent({ visible, identity, space, conversationId, api, stre
           已引用第 {reference.ordinal} 项 · 取消引用
         </Button>
       )}
+      {stopError && busy && <Alert variant="destructive">停止失败，请重试</Alert>}
       <ChatComposer
+        draft={streams.drafts.get(key)}
+        onDraft={(text) => {
+          if (text) streams.drafts.set(key, text);
+          else streams.drafts.delete(key);
+        }}
         disabledReason={
           busy
             ? "请等待当前回复完成"
@@ -283,7 +295,12 @@ function ChatThreadContent({ visible, identity, space, conversationId, api, stre
           send({ text, ...(reference ? { reference } : {}) });
           setReference(undefined);
         }}
-        onStop={() => streams.stop(key)}
+        onStop={() => {
+          setStopError(false);
+          void streams
+            .stop(key, (id) => api.stop(space, conversationId, id))
+            .catch(() => setStopError(true));
+        }}
       />
     </>
   );
