@@ -9,8 +9,8 @@ import type {
   RouteKey,
 } from "@xpense/shared";
 import { describe, expect, it, vi } from "vitest";
-
 import { AppProviders } from "@/components/app-providers";
+import { createChatStreams } from "@/features/ai-chat/chat-streams";
 import { createAppRouter } from "@/router";
 import { ApiError } from "@/services/api-client";
 import type { RentalApi } from "@/services/rental-api";
@@ -74,7 +74,7 @@ function session(api: Partial<RentalApi> = {}): WebSessionDependency {
   return {
     systemLogsApi: {} as WebSessionDependency["systemLogsApi"],
     aiChatApi: {} as WebSessionDependency["aiChatApi"],
-    chatStreams: {} as WebSessionDependency["chatStreams"],
+    chatStreams: createChatStreams(),
     personalBookkeepingApi: {} as WebSessionDependency["personalBookkeepingApi"],
     organizationsApi: {} as WebSessionDependency["organizationsApi"],
     authApi: { listOrganizations: vi.fn().mockResolvedValue([]) } as never,

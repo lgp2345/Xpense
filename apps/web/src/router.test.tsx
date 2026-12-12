@@ -11,6 +11,7 @@ import axios, { type AxiosInstance } from "axios";
 import MockAdapter from "axios-mock-adapter";
 import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { createChatStreams } from "@/features/ai-chat/chat-streams";
 
 import { AppProviders } from "./components/app-providers";
 import type { PersistedPageWorkspaceV1 } from "./components/layout/page-cache-store";
@@ -164,7 +165,7 @@ function createSession(): WebSessionDependency {
   return {
     systemLogsApi: {} as WebSessionDependency["systemLogsApi"],
     aiChatApi: {} as WebSessionDependency["aiChatApi"],
-    chatStreams: {} as WebSessionDependency["chatStreams"],
+    chatStreams: createChatStreams(),
     personalBookkeepingApi: {} as WebSessionDependency["personalBookkeepingApi"],
     organizationsApi: {} as WebSessionDependency["organizationsApi"],
     authApi: {} as WebSessionDependency["authApi"],

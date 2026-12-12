@@ -11,6 +11,7 @@ import {
 } from "@xpense/shared";
 import { describe, expect, it, vi } from "vitest";
 import { AppProviders } from "@/components/app-providers";
+import { createChatStreams } from "@/features/ai-chat/chat-streams";
 import { billsApiFixture, financeApiFixture } from "@/features/rental/bills/bill-test-fixtures";
 import { createAppRouter } from "@/router";
 import { ApiError } from "@/services/api-client";
@@ -104,7 +105,7 @@ function createSession(mode: "pending" | "error" = "pending"): WebSessionDepende
   return {
     systemLogsApi: {} as WebSessionDependency["systemLogsApi"],
     aiChatApi: {} as WebSessionDependency["aiChatApi"],
-    chatStreams: {} as WebSessionDependency["chatStreams"],
+    chatStreams: createChatStreams(),
     personalBookkeepingApi: {} as WebSessionDependency["personalBookkeepingApi"],
     organizationsApi: {
       settings: vi.fn(),

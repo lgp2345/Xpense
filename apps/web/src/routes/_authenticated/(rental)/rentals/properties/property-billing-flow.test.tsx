@@ -11,6 +11,7 @@ import type {
 import { rentalPropertyBillingPermissions } from "@xpense/shared";
 import { expect, it, vi } from "vitest";
 import { AppProviders } from "@/components/app-providers";
+import { createChatStreams } from "@/features/ai-chat/chat-streams";
 import {
   billFixture,
   billsApiFixture,
@@ -87,7 +88,7 @@ function session(api: Partial<RentalApi> = {}): WebSessionDependency {
   return {
     systemLogsApi: {} as WebSessionDependency["systemLogsApi"],
     aiChatApi: {} as WebSessionDependency["aiChatApi"],
-    chatStreams: {} as WebSessionDependency["chatStreams"],
+    chatStreams: createChatStreams(),
     personalBookkeepingApi: {} as WebSessionDependency["personalBookkeepingApi"],
     organizationsApi: {} as WebSessionDependency["organizationsApi"],
     authApi: { listOrganizations: vi.fn().mockResolvedValue([]) } as never,

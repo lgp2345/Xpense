@@ -3,8 +3,8 @@ import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { act, render, waitFor } from "@testing-library/react";
 import type { AuthorizedMenuNode, PermissionKey, RouteKey } from "@xpense/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
-
 import { AppProviders } from "@/components/app-providers";
+import { createChatStreams } from "@/features/ai-chat/chat-streams";
 import { createAppRouter } from "@/router";
 import type { RentalApi } from "@/services/rental-api";
 import type { WebSessionDependency } from "@/services/web-session";
@@ -87,7 +87,7 @@ function session(
   return {
     systemLogsApi: {} as WebSessionDependency["systemLogsApi"],
     aiChatApi: {} as WebSessionDependency["aiChatApi"],
-    chatStreams: {} as WebSessionDependency["chatStreams"],
+    chatStreams: createChatStreams(),
     personalBookkeepingApi: {} as WebSessionDependency["personalBookkeepingApi"],
     organizationsApi: {} as WebSessionDependency["organizationsApi"],
     authApi: { listOrganizations: vi.fn().mockResolvedValue([]) } as never,

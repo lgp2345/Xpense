@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { AuthorizedMenuNode, PermissionKey, RouteKey } from "@xpense/shared";
 import { describe, expect, it, vi } from "vitest";
+import { createChatStreams } from "@/features/ai-chat/chat-streams";
 
 import { AppProviders } from "../../../components/app-providers";
 import { createAppRouter } from "../../../router";
@@ -76,7 +77,7 @@ function createSession(overrides: Partial<WebSessionDependency> = {}): WebSessio
   return {
     systemLogsApi: {} as WebSessionDependency["systemLogsApi"],
     aiChatApi: {} as WebSessionDependency["aiChatApi"],
-    chatStreams: {} as WebSessionDependency["chatStreams"],
+    chatStreams: createChatStreams(),
     personalBookkeepingApi: {} as WebSessionDependency["personalBookkeepingApi"],
     organizationsApi: {} as WebSessionDependency["organizationsApi"],
     authApi: {
