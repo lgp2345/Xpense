@@ -1,22 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { LogCategory, LogQuery, LogSummary } from "@xpense/shared";
 import { useState } from "react";
 import { useStore } from "zustand";
-import { SecondaryPageLayout } from "@/components/layout/secondary-page-layout";
-import { Pagination } from "@/components/pagination";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import type { SystemLogsApi } from "@/services/system-logs-api";
 import type { WebSessionDependency } from "@/services/web-session";
+import { logColumns } from "./log-columns";
 import { DetailSheet, LogDetailPanel } from "./log-detail";
+import { initialFilters, type LogOrganization, useLogOrganization } from "./log-filters";
+import { LogTable } from "./log-table";
 
 export const logTitles = {
   request: "接口日志",
@@ -25,6 +16,13 @@ export const logTitles = {
   sql: "SQL 日志",
   error: "异常日志",
 };
+const descriptions = {
+  request: "查看接口请求、响应状态和耗时",
+  http: "查看第三方服务调用及响应情况",
+  ai: "查看模型与工具调用记录",
+  sql: "查看数据库查询耗时和执行结果",
+  error: "查看异常记录及关联调用链路",
+};
 export function LogPage({
   session,
   category,
@@ -32,183 +30,61 @@ export function LogPage({
   session: WebSessionDependency;
   category: LogCategory;
 }) {
+  const organization = useLogOrganization(session);
   const owner = useStore(session.authStore, (s) =>
     s.status === "authenticated" && s.currentUser?.isSuperAdmin ? s.currentUser.id : null,
   );
   if (!owner) return <p>需要平台超级管理员权限。</p>;
   return (
-    <LogList key={owner + category} owner={owner} api={session.systemLogsApi} category={category} />
+    <LogList
+      key={owner + category + organization?.id}
+      organization={organization}
+      owner={owner}
+      api={session.systemLogsApi}
+      category={category}
+    />
   );
 }
-const fields = [
-  ["traceId", "追踪编号"],
-  ["requestId", "请求编号"],
-  ["route", "路由模板"],
-  ["service", "服务或工具"],
-  ["userId", "用户编号"],
-  ["organizationId", "组织编号"],
-  ["httpStatus", "HTTP 状态码"],
-  ["from", "开始时间"],
-  ["to", "结束时间（不含）"],
-] as const;
 function LogList({
+  organization,
   api,
   owner,
   category,
 }: {
+  organization: LogOrganization;
   api: SystemLogsApi;
   owner: string;
   category: LogCategory;
 }) {
-  const initial = { category, page: 1, pageSize: 20 };
+  const initial = { category, ...initialFilters(organization) };
   const [query, setQuery] = useState<LogQuery>(initial);
   const [selected, select] = useState<LogSummary | null>(null);
   const result = useQuery({
     queryKey: ["system-logs", owner, query],
     queryFn: ({ signal }) => api.list(query, signal),
+    placeholderData: keepPreviousData,
     gcTime: 0,
     retry: false,
   });
   const title = logTitles[category];
   return (
-    <SecondaryPageLayout
+    <LogTable
       title={title}
-      breadcrumbs={[
-        { key: "logs", label: "日志管理" },
-        { key: category, label: title },
-      ]}
-      actions={
-        <Button
-          variant="outline"
-          disabled={result.isFetching}
-          onClick={() => void result.refetch()}
-        >
-          刷新
-        </Button>
-      }
+      description={descriptions[category]}
+      columns={logColumns(select)}
+      result={result}
+      page={query.page}
+      pageSize={query.pageSize}
+      onPageChange={(page, pageSize) => setQuery({ ...query, page, pageSize })}
+      organization={organization}
+      onSearch={(filters) => setQuery({ category, page: 1, pageSize: query.pageSize, ...filters })}
+      onReset={() => setQuery({ ...initial, pageSize: query.pageSize })}
     >
-      <form
-        className="grid gap-3 rounded-lg border p-4 sm:grid-cols-2 lg:grid-cols-4"
-        onReset={() => setQuery(initial)}
-        onSubmit={(e) => {
-          e.preventDefault();
-          const data = new FormData(e.currentTarget);
-          const values = Object.fromEntries(
-            [...data.entries()]
-              .filter(([, v]) => String(v).trim())
-              .map(([k, v]) => [
-                k,
-                k === "from" || k === "to"
-                  ? new Date(String(v)).toISOString()
-                  : k === "httpStatus"
-                    ? Number(v)
-                    : k === "slow"
-                      ? v === "true"
-                      : String(v).trim(),
-              ]),
-          );
-          setQuery({ ...initial, pageSize: query.pageSize, ...values });
-        }}
-      >
-        {fields.map(([name, label]) => (
-          <label key={name} htmlFor={`log-${name}`} className="space-y-1 text-sm">
-            {label}
-            <Input
-              id={`log-${name}`}
-              name={name}
-              type={
-                name === "from" || name === "to"
-                  ? "datetime-local"
-                  : name === "httpStatus"
-                    ? "number"
-                    : "text"
-              }
-            />
-          </label>
-        ))}
-        <label className="space-y-1 text-sm">
-          耗时
-          <select name="slow" className="block h-9 w-full rounded-md border bg-background px-2">
-            <option value="">全部</option>
-            <option value="true">仅慢调用</option>
-            <option value="false">正常耗时</option>
-          </select>
-        </label>
-        <div className="flex items-end gap-2">
-          <Button type="submit">查询</Button>
-          <Button variant="outline" type="reset">
-            重置
-          </Button>
-        </div>
-      </form>
-      {result.error ? (
-        <p role="alert">{result.error.message}</p>
-      ) : result.isPending ? (
-        <p>正在加载日志…</p>
-      ) : (
-        <>
-          <div className="rounded-lg border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  {["开始时间", "来源", "结果", "耗时", "追踪编号", "操作"].map((label) => (
-                    <TableHead key={label}>{label}</TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {result.data.items.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={6} className="h-28 text-center text-muted-foreground">
-                      没有符合条件的日志
-                    </TableCell>
-                  </TableRow>
-                )}
-                {result.data.items.map((row) => (
-                  <TableRow key={row.id}>
-                    <TableCell>{new Date(row.startedAt).toLocaleString()}</TableCell>
-                    <TableCell>
-                      {row.method} {row.route ?? row.model ?? row.service ?? row.category}
-                    </TableCell>
-                    <TableCell className={row.isError ? "text-destructive" : ""}>
-                      {row.httpStatus}{" "}
-                      {row.status === "completed"
-                        ? "完成"
-                        : row.status === "aborted"
-                          ? "中断"
-                          : "失败"}
-                    </TableCell>
-                    <TableCell>
-                      {row.isSlow ? "慢 · " : ""}
-                      {row.durationMs.toFixed(1)} ms
-                    </TableCell>
-                    <TableCell className="font-mono text-xs" title={row.traceId}>
-                      {row.traceId.slice(0, 12)}…
-                    </TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="outline" onClick={() => select(row)}>
-                        详情
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-          <Pagination
-            page={query.page}
-            pageSize={query.pageSize}
-            total={result.data.total}
-            onPageChange={(page) => setQuery({ ...query, page })}
-            onPageSizeChange={(pageSize) => setQuery({ ...query, pageSize, page: 1 })}
-          />
-        </>
-      )}
       {selected && (
         <DetailSheet close={() => select(null)}>
           <LogDetailPanel api={api} owner={owner} id={selected.id} traceId={selected.traceId} />
         </DetailSheet>
       )}
-    </SecondaryPageLayout>
+    </LogTable>
   );
 }

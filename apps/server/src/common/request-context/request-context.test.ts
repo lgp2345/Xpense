@@ -48,3 +48,24 @@ describe("请求追踪", () => {
     });
   });
 });
+
+it("认证后子调用继承用户和组织，并发请求互不影响", async () => {
+  await Promise.all(
+    ["a", "b"].map((id) =>
+      context.run(id, async () => {
+        context.bindIdentity({ userId: id, organizationId: id, accessScope: "organization" });
+        await Promise.resolve();
+        context.withChildSpan("ai", () =>
+          context.withChildSpan("http", () =>
+            context.withChildSpan("sql", (span) => {
+              expect(span).toMatchObject({ userId: id, organizationId: id, space: "organization" });
+            }),
+          ),
+        );
+      }),
+    ),
+  );
+  context.run("other", () =>
+    context.withChildSpan("sql", (span) => expect(span).not.toHaveProperty("organizationId")),
+  );
+});

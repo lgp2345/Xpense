@@ -53,7 +53,7 @@ export function FilterPanel({ children, actions }: { children: ReactNode; action
             <Button
               type="button"
               variant="ghost"
-              className="flex-1 h-8 min-w-0 px-0 justify-between"
+              className="h-8 min-w-0 flex-1 justify-between px-0 hover:bg-transparent aria-expanded:bg-transparent dark:hover:bg-transparent"
               aria-label={open ? "收起筛选" : "展开筛选"}
             >
               <span>筛选条件</span>

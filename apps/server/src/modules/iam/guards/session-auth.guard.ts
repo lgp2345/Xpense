@@ -7,6 +7,7 @@ import {
 
 import type { SessionAuthContext } from "../../../common/auth/session-auth-context.js";
 import { apiErrorCodes } from "../../../common/errors/api-error.js";
+import { requestContext } from "../../../common/request-context/request-context.js";
 import { TokenService } from "../../auth/token.service.js";
 import { AccessService } from "../access.service.js";
 
@@ -35,6 +36,7 @@ export class SessionAuthGuard implements CanActivate {
     try {
       const payload = await this.tokenService.verifyAccessToken(accessToken);
       request.sessionContext = await this.accessService.resolveSessionContext(payload);
+      requestContext.bindIdentity(request.sessionContext);
 
       return true;
     } catch {

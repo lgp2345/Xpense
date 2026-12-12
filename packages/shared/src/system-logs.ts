@@ -6,6 +6,8 @@ export type LogQuery = {
   from?: string;
   to?: string;
   userId?: string;
+  userKeyword?: string;
+  organizationKeyword?: string;
   organizationId?: string;
   route?: string;
   service?: string;
@@ -27,6 +29,7 @@ export type LogSummary = {
   isSlow: boolean;
   userId: string | null;
   organizationId: string | null;
+  organizationName?: string | null;
   space: string | null;
   method: string | null;
   route: string | null;
@@ -45,7 +48,14 @@ export type LogDetail = LogSummary & { payload: Record<string, unknown> | null }
 export type LogTrace = { items: LogSummary[]; truncated: boolean };
 export type OperationQuery = Pick<
   LogQuery,
-  "page" | "pageSize" | "from" | "to" | "traceId" | "organizationId"
+  | "page"
+  | "pageSize"
+  | "from"
+  | "to"
+  | "traceId"
+  | "organizationId"
+  | "userKeyword"
+  | "organizationKeyword"
 > & {
   actorUserId?: string;
   targetType?: string;
@@ -59,6 +69,7 @@ export type OperationSummary = {
   requestId: string | null;
   actorUserId: string | null;
   organizationId: string | null;
+  organizationName?: string | null;
   space: string | null;
   action: string;
   targetType: string;

@@ -9,8 +9,10 @@ import type {
   PageResult,
 } from "@xpense/shared";
 import { and, asc, count, desc, eq, getTableColumns, gt, gte, inArray, lt, sql } from "drizzle-orm";
+import { z } from "zod";
 import type { AppDb } from "../../db/db.module.js";
 import { DB } from "../../db/db.tokens.js";
+import { organizations, users } from "../../db/schema/identity.js";
 import { operationLogs as op } from "../../db/schema/operation-logs.js";
 import { systemLogDetails as details, systemLogs as t } from "../../db/schema/system-logs.js";
 
@@ -26,8 +28,43 @@ const live = () => gt(t.expiresAt, sql`now()`);
 @Injectable()
 export class LogsRepository {
   constructor(@Inject(DB) private readonly db: AppDb) {}
+  private identityFilters(
+    q: Pick<LogQuery, "userKeyword" | "organizationKeyword">,
+    userId: typeof t.userId | typeof op.actorUserId,
+    organizationId: typeof t.organizationId | typeof op.organizationId,
+  ) {
+    const { userKeyword, organizationKeyword } = q;
+    const filters = [];
+    if (userKeyword)
+      filters.push(
+        z.uuid().safeParse(userKeyword).success
+          ? eq(userId, userKeyword)
+          : inArray(
+              userId,
+              this.db
+                .select({ id: users.id })
+                .from(users)
+                .where(sql`strpos(lower(${users.username}), lower(${userKeyword})) > 0`),
+            ),
+      );
+    if (organizationKeyword)
+      filters.push(
+        z.uuid().safeParse(organizationKeyword).success
+          ? eq(organizationId, organizationKeyword)
+          : inArray(
+              organizationId,
+              this.db
+                .select({ id: organizations.id })
+                .from(organizations)
+                .where(
+                  sql`strpos(lower(${organizations.name}), lower(${organizationKeyword})) > 0`,
+                ),
+            ),
+      );
+    return filters;
+  }
   async list(q: LogQuery): Promise<PageResult<LogSummary>> {
-    const filters = [live()];
+    const filters = [live(), ...this.identityFilters(q, t.userId, t.organizationId)];
     if (q.category === "error") filters.push(eq(t.isError, true));
     else if (q.category === "ai") filters.push(inArray(t.category, ["ai", "tool"]));
     else if (q.category) filters.push(eq(t.category, q.category));
@@ -47,8 +84,9 @@ export class LogsRepository {
     const where = and(...filters);
     const [rows, counts] = await Promise.all([
       this.db
-        .select()
+        .select({ ...getTableColumns(t), organizationName: organizations.name })
         .from(t)
+        .leftJoin(organizations, eq(t.organizationId, organizations.id))
         .where(where)
         .orderBy(desc(t.startedAt), desc(t.id))
         .limit(q.pageSize)
@@ -82,7 +120,10 @@ export class LogsRepository {
   }
 
   async operations(q: OperationQuery): Promise<PageResult<OperationSummary>> {
-    const filters = [gt(op.expiresAt, sql`now()`)];
+    const filters = [
+      gt(op.expiresAt, sql`now()`),
+      ...this.identityFilters(q, op.actorUserId, op.organizationId),
+    ];
     for (const key of [
       "action",
       "actorUserId",
@@ -101,8 +142,9 @@ export class LogsRepository {
     const { changes: _changes, ...columns } = getTableColumns(op);
     const [rows, counts] = await Promise.all([
       this.db
-        .select(columns)
+        .select({ ...columns, organizationName: organizations.name })
         .from(op)
+        .leftJoin(organizations, eq(op.organizationId, organizations.id))
         .where(where)
         .orderBy(desc(op.createdAt), desc(op.id))
         .limit(q.pageSize)
