@@ -49,17 +49,23 @@ function ChatThreadContent({ visible, identity, space, conversationId, api, stre
     prefix = ["ai-chat", identity, space],
     key = JSON.stringify([...prefix, conversationId]);
   const run = useStore(streams.store, (s) => s[key]);
-  const organization = space === "organization";
+  // 个人会话也可能含租赁数据，重开时只展示本次鉴权后的历史。
+  const requiresRecheck = space !== "platform";
   const mount = useId();
   // 在渲染历史前切换查询键，避免重开首帧读取旧缓存。输入框保持挂载以保留草稿。
   const [view, setView] = useState({ visible, cycle: 0, requestId: "" });
-  if (organization && view.visible !== visible)
+  if (requiresRecheck && view.visible !== visible)
     setView({ visible, cycle: view.cycle + 1, requestId: "" });
-  const local = !organization || run?.requestId === view.requestId;
+  const local = !requiresRecheck || run?.requestId === view.requestId;
   const history = useInfiniteQuery({
-    queryKey: [...prefix, "messages", conversationId, ...(organization ? [mount, view.cycle] : [])],
-    enabled: !organization || visible,
-    gcTime: organization ? 0 : undefined,
+    queryKey: [
+      ...prefix,
+      "messages",
+      conversationId,
+      ...(requiresRecheck ? [mount, view.cycle] : []),
+    ],
+    enabled: !requiresRecheck || visible,
+    gcTime: requiresRecheck ? 0 : undefined,
     initialPageParam: undefined as number | undefined,
     queryFn: ({ pageParam, signal }) => api.history(space, conversationId, pageParam, signal),
     getNextPageParam: (last) => last.beforeSequence ?? undefined,
@@ -70,7 +76,7 @@ function ChatThreadContent({ visible, identity, space, conversationId, api, stre
         : false,
   });
   const saved =
-    organization && !history.isSuccess
+    requiresRecheck && !history.isSuccess
       ? []
       : (history.data?.pages
           .slice()
@@ -83,7 +89,7 @@ function ChatThreadContent({ visible, identity, space, conversationId, api, stre
   const showRun =
     run &&
     (!persisted || persisted.status === "generating") &&
-    (!organization ||
+    (!requiresRecheck ||
       (visible &&
         history.isSuccess &&
         persisted?.content !== "当前无权查看" &&
@@ -121,7 +127,7 @@ function ChatThreadContent({ visible, identity, space, conversationId, api, stre
     requestId: string = crypto.randomUUID(),
   ) {
     if (!canSend) return;
-    if (organization) setView({ ...view, requestId });
+    if (requiresRecheck) setView({ ...view, requestId });
     scrollToEnd({ behavior: "instant" });
 
     void streams.start(
@@ -131,7 +137,7 @@ function ChatThreadContent({ visible, identity, space, conversationId, api, stre
         api.send({ ...value, clientRequestId: requestId, conversationId, space }, signal, emit),
       async () => {
         // 首次历史请求尚未完成时，直接失效会复用生成结束前的请求。
-        if (organization)
+        if (requiresRecheck)
           await client.cancelQueries({ queryKey: [...prefix, "messages", conversationId] });
         await client.invalidateQueries({ queryKey: prefix });
       },

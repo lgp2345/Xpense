@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ChatSpace } from "@xpense/shared";
 import { ChevronLeft, History, MessageSquare, Minus, Plus } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -37,8 +37,15 @@ export function ChatPanel({
     [history, setHistory] = useState(false);
   const client = useQueryClient(),
     key = ["ai-chat", identity, space, "conversations"] as const;
+  // 标题也可能引用租赁信息。刷新期间保留选中项与草稿，隐藏上次的列表。
+  const requiresRecheck = space !== "platform";
+  const mount = useId();
+  const [view, setView] = useState({ visible, cycle: 0 });
+  if (requiresRecheck && view.visible !== visible) setView({ visible, cycle: view.cycle + 1 });
   const list = useInfiniteQuery({
-    queryKey: key,
+    queryKey: requiresRecheck ? [...key, mount, view.cycle] : key,
+    enabled: !requiresRecheck || visible,
+    gcTime: requiresRecheck ? 0 : undefined,
     initialPageParam: 1,
     queryFn: ({ pageParam, signal }) => api.list(space, pageParam, signal),
     getNextPageParam: (last) =>

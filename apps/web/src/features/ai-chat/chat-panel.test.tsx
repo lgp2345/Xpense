@@ -92,7 +92,25 @@ it("keeps a reply attached to the original thread when the user switches and clo
   expect(api.send.mock.calls[0]?.[1].aborted).toBe(false);
   await user.click(screen.getByRole("button", { name: "打开聊天助手" }));
   await user.click(screen.getByRole("button", { name: "历史会话" }));
+  // 切回时由服务端确认这条生成中的回复仍可见。
+  const refreshed = Promise.withResolvers<unknown>();
+  api.history.mockReturnValueOnce(refreshed.promise);
   await user.click(screen.getByRole("button", { name: "第一个会话" }));
+  expect(screen.queryByText("部分文字")).toBeNull();
+  expect(api.history).toHaveBeenLastCalledWith("personal", ids[0], undefined, expect.anything());
+  refreshed.resolve({
+    items: [
+      {
+        id: crypto.randomUUID(),
+        clientRequestId: api.send.mock.calls[0]?.[0].clientRequestId,
+        role: "assistant",
+        sequence: 2,
+        status: "generating",
+        content: "部分文字",
+      },
+    ],
+    beforeSequence: null,
+  });
   await screen.findByText("部分文字");
   sent.resolve();
   await waitFor(() => expect(screen.queryByRole("button", { name: "停止生成" })).toBeNull());
@@ -327,7 +345,7 @@ it("keeps the reader's position during streaming and resumes following on reques
   await waitFor(() => expect(screen.queryByRole("button", { name: "停止生成" })).toBeNull());
 });
 
-function organizationPanel() {
+function historyPanel(space: "personal" | "organization" = "organization") {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const streams = createChatStreams();
   const items = ["甲会话", "乙会话"].map((title) => ({ id: crypto.randomUUID(), title }));
@@ -355,7 +373,7 @@ function organizationPanel() {
       <ChatPanel
         visible={visible}
         identity="用户"
-        space="organization"
+        space={space}
         api={api}
         streams={streams}
         onClose={() => {}}
@@ -365,8 +383,11 @@ function organizationPanel() {
   return { api, panel, page };
 }
 
-it("组织会话重开立即隐藏所有旧分页，刷新失败可重试并保留草稿", async () => {
-  const { api, panel, page } = organizationPanel();
+it.each([
+  "personal",
+  "organization",
+] as const)("%s 会话重开立即隐藏所有旧分页，刷新失败可重试并保留草稿", async (space) => {
+  const { api, panel, page } = historyPanel(space);
   const pending = Promise.withResolvers<unknown>();
   api.history
     .mockResolvedValueOnce(page("旧金额", 2))
@@ -388,8 +409,11 @@ it("组织会话重开立即隐藏所有旧分页，刷新失败可重试并保�
   expect(screen.queryByText(/旧金额|更早金额/)).toBeNull();
 });
 
-it("重开时仍能停止后台生成，旧流迟到和结束都不能覆盖服务端裁剪", async () => {
-  const { api, panel } = organizationPanel();
+it.each([
+  "personal",
+  "organization",
+] as const)("%s 重开时仍能停止后台生成，旧流迟到和结束都不能覆盖服务端裁剪", async (space) => {
+  const { api, panel } = historyPanel(space);
   let late = () => {};
   api.send.mockImplementation(async (_input, signal: AbortSignal, emit) => {
     emit({ type: "delta", text: "旧流金额" });
@@ -413,7 +437,7 @@ it("重开时仍能停止后台生成，旧流迟到和结束都不能覆盖服�
 });
 
 it("切回组织会话等待新历史，忽略旧请求的迟到结果", async () => {
-  const { api, panel, page } = organizationPanel();
+  const { api, panel, page } = historyPanel();
   const old = Promise.withResolvers<unknown>();
   api.history.mockReturnValueOnce(old.promise).mockResolvedValueOnce(page("乙内容"));
   render(panel(true));
@@ -430,7 +454,7 @@ it("切回组织会话等待新历史，忽略旧请求的迟到结果", async (
 
 it("键盘收起再打开时已结束的回复不能覆盖重新鉴权结果", async () => {
   const { ChatLauncher } = await import("./chat-launcher");
-  const { api, page } = organizationPanel();
+  const { api, page } = historyPanel();
   const user = userEvent.setup();
   api.history.mockResolvedValueOnce(page("原记录")).mockResolvedValueOnce(page("旧回复金额"));
   api.send.mockImplementation(async (input, _signal, emit) => {
@@ -464,7 +488,7 @@ it("键盘收起再打开时已结束的回复不能覆盖重新鉴权结果", a
 });
 
 it("后台流恰在重开首个请求期间结束时，重新获取终态历史", async () => {
-  const { api, panel, page } = organizationPanel();
+  const { api, panel, page } = historyPanel();
   const pending = Promise.withResolvers<unknown>(),
     done = Promise.withResolvers<void>();
   api.history.mockResolvedValueOnce(page("原记录")).mockReturnValueOnce(pending.promise);
@@ -481,4 +505,19 @@ it("后台流恰在重开首个请求期间结束时，重新获取终态历史"
   await act(async () => pending.resolve(page("请求开始时的旧记录")));
   await screen.findByText("当前无权查看");
   expect(screen.queryByText("请求开始时的旧记录")).toBeNull();
+});
+
+it("个人混合会话重开时先隐藏旧标题，等待服务端重新鉴权", async () => {
+  const { api, panel } = historyPanel("personal");
+  const id = crypto.randomUUID();
+  const list = (title: string) => ({ items: [{ id, title }], total: 1, page: 1, pageSize: 30 });
+  const pending = Promise.withResolvers<unknown>();
+  api.list.mockResolvedValueOnce(list("旧合同标题")).mockReturnValueOnce(pending.promise);
+  const view = render(panel(true));
+  await screen.findByText("旧合同标题");
+  view.rerender(panel(false));
+  view.rerender(panel(true));
+  expect(screen.queryByText("旧合同标题")).toBeNull();
+  pending.resolve(list("已隐藏标题"));
+  await screen.findByText("已隐藏标题");
 });
