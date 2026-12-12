@@ -1,7 +1,8 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { MenuConfigurationNode, PermissionKey } from "@xpense/shared";
 import { describe, expect, it, vi } from "vitest";
+import { renderWithQueryClient as render } from "@/test/render-with-query-client";
 
 import type { IamApi } from "../../services/iam-api";
 import { type MenuRouteOption, menuFormSchema } from "./menu-form-schema";
@@ -233,7 +234,12 @@ function renderPage(
 ) {
   render(
     <MenuManagementPage
-      api={options.api}
+      api={
+        options.api ??
+        createMenusApi({
+          getMenuConfiguration: vi.fn().mockResolvedValue(options.items ?? menuTree),
+        })
+      }
       menuItems={options.items ?? menuTree}
       onAuthorizedMenusRefresh={
         options.onAuthorizedMenusRefresh ?? successfulAuthorizedMenusRefresh
@@ -811,4 +817,22 @@ describe("MenuManagementPage", () => {
       expect(screen.getByRole("button", { name: "上移 系统管理" })).toBeEnabled(),
     );
   });
+});
+
+it("菜单查询和重置更新配置并保留本地筛选，不触发导航同步", async () => {
+  const user = userEvent.setup();
+  const api = createMenusApi({
+    getMenuConfiguration: vi.fn().mockResolvedValueOnce(editedMenuTree).mockResolvedValue(menuTree),
+  });
+  const onAuthorizedMenusRefresh = vi.fn();
+  renderPage({ api, onAuthorizedMenusRefresh });
+  await user.type(screen.getByLabelText("菜单名称"), "文档{Enter}");
+  expect(await screen.findByText("开发者文档")).toBeVisible();
+  expect(screen.queryByText("系统管理")).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "查询" }));
+  expect(await screen.findByText("产品文档")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "重置" }));
+  expect(screen.getByText("系统管理")).toBeVisible();
+  expect(api.getMenuConfiguration).toHaveBeenCalledTimes(3);
+  expect(onAuthorizedMenusRefresh).not.toHaveBeenCalled();
 });

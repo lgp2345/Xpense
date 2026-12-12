@@ -1573,3 +1573,34 @@ describe("PropertyDetailPage", () => {
     expect(getSpaceSubtreeDepth).toHaveBeenCalledWith({ propertyId: detail.id, id: source.id });
   });
 });
+
+it("房产详情中的空间、当前房产合同独立重复查询，清空筛选刷新根节点", async () => {
+  const listChildren = vi
+    .fn()
+    .mockResolvedValue({ items: [building], total: 1, page: 1, pageSize: 50 });
+  const searchSpaces = vi.fn().mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 20 });
+  const listContracts = vi.fn().mockResolvedValue(contractPage);
+  renderPage(
+    { getProperty: vi.fn().mockResolvedValue(detail), listChildren, searchSpaces, listContracts },
+    ["rental_spaces:read", "rental_contracts:read"],
+  );
+  await screen.findByText("A 座");
+  const section = within(screen.getByRole("region", { name: "空间管理" }));
+  const space = section.getByRole("button", { name: "查询" });
+  const contracts = within(screen.getByRole("region", { name: "当前房产合同" })).getByRole(
+    "button",
+    { name: "查询" },
+  );
+  await userEvent.click(contracts);
+  expect(listContracts).toHaveBeenCalledTimes(2);
+  expect(listChildren).toHaveBeenCalledTimes(1);
+  await userEvent.type(screen.getByLabelText("搜索空间"), "A");
+  await userEvent.click(space);
+  await waitFor(() => expect(space).toBeEnabled());
+  await userEvent.click(space);
+  expect(searchSpaces).toHaveBeenCalledTimes(2);
+  await waitFor(() => expect(space).toBeEnabled());
+  await userEvent.click(section.getByRole("button", { name: "重置" }));
+  expect(listChildren).toHaveBeenCalledTimes(2);
+  expect(listContracts).toHaveBeenCalledTimes(2);
+});

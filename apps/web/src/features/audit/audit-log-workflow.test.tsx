@@ -397,3 +397,33 @@ describe("AuditLogsPage", () => {
     expect(onSearchChange).toHaveBeenLastCalledWith({ page: 1 });
   });
 });
+
+it("相同审计筛选重复查询和重置都只请求一次", async () => {
+  const api = createAuditLogsApi();
+  const user = userEvent.setup();
+  function AuditHarness() {
+    const [search, setSearch] = useState<AuditLogSearch>({ page: 1 });
+    return (
+      <AuditLogsPage
+        permissions={["audit_logs:read"]}
+        api={api}
+        search={search}
+        onSearchChange={(next) =>
+          setSearch((current) => (next.action === current.action ? current : next))
+        }
+      />
+    );
+  }
+  render(<AuditHarness />);
+  await screen.findByText(auditLog.action);
+  await user.click(screen.getByRole("button", { name: "查询" }));
+  expect(api.listAuditLogs).toHaveBeenCalledTimes(2);
+  await user.click(screen.getByRole("button", { name: "重置" }));
+  expect(api.listAuditLogs).toHaveBeenCalledTimes(3);
+  await user.type(screen.getByLabelText("操作"), "role.created");
+  await user.click(screen.getByRole("button", { name: "查询" }));
+  expect(api.listAuditLogs).toHaveBeenCalledTimes(4);
+  expect(api.listAuditLogs).toHaveBeenLastCalledWith(
+    expect.objectContaining({ page: 1, action: "role.created" }),
+  );
+});

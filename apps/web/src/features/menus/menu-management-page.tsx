@@ -1,8 +1,8 @@
 import type { MenuConfigurationNode, PermissionKey } from "@xpense/shared";
-import { useCallback, useEffect, useRef, useState } from "react";
-
+import { useEffect, useRef, useState } from "react";
 import { ListPageSkeleton } from "@/components/list-loading-state";
 import { Button } from "@/components/ui/button";
+import { useClientListQuery } from "@/hooks/use-client-list-query";
 import type { IamApi } from "../../services/iam-api";
 import { webIamApi } from "../../services/web-session";
 import { MenuFormDialog } from "./menu-form-dialog";
@@ -16,6 +16,7 @@ type MenusApi = Pick<
 >;
 
 type MenuManagementPageProps = {
+  organizationId?: string;
   api?: MenusApi;
   menuItems?: MenuConfigurationNode[];
   search?: MenuSearch;
@@ -29,12 +30,11 @@ type EditorState =
   | { kind: "create"; initialParentId: number | null }
   | { kind: "edit"; node: MenuConfigurationNode };
 
-type ConfigurationRefreshResult = "applied" | "failed" | "stale";
-
 const SYNCHRONIZATION_ERROR = "菜单操作已成功，但配置与导航同步未完成，请重试同步。";
 
 export function MenuManagementPage({
   api = webIamApi,
+  organizationId,
   menuItems,
   search,
   onSearchChange,
@@ -42,57 +42,32 @@ export function MenuManagementPage({
   permissions,
   routeOptions,
 }: MenuManagementPageProps) {
-  const hasInitialItems = menuItems !== undefined;
-  const [nodes, setNodes] = useState(() => menuItems ?? []);
-  const [isLoading, setIsLoading] = useState(!hasInitialItems);
   const [isMutating, setIsMutating] = useState(false);
-  const [requestError, setRequestError] = useState<string | null>(null);
+  const [mutationError, setRequestError] = useState<string | null>(null);
   const [hasPendingSynchronization, setHasPendingSynchronization] = useState(false);
   const [editor, setEditor] = useState<EditorState | null>(null);
-  const configurationRequestGeneration = useRef(0);
-
-  const refreshMenus = useCallback(async (): Promise<ConfigurationRefreshResult> => {
-    const requestGeneration = configurationRequestGeneration.current + 1;
-    configurationRequestGeneration.current = requestGeneration;
-
-    try {
-      const nextNodes = await api.getMenuConfiguration();
-
-      if (requestGeneration !== configurationRequestGeneration.current) {
-        return "stale";
-      }
-
-      setNodes(nextNodes);
-      return "applied";
-    } catch {
-      return requestGeneration === configurationRequestGeneration.current ? "failed" : "stale";
-    }
-  }, [api]);
-
+  const list = useClientListQuery({
+    queryKey: ["iam", "menus", organizationId, menuItems !== undefined],
+    queryFn: () => api.getMenuConfiguration(),
+    initialData: menuItems,
+    onSearch: () => setRequestError(null),
+  });
+  const nodes = list.data ?? [];
+  const busy = list.isFetching || isMutating;
+  const requestError =
+    mutationError ??
+    (list.isError && !hasPendingSynchronization ? "加载菜单配置失败，请稍后重试。" : null);
+  // 组织切换或卸载后，不再用旧配置触发当前组织的导航同步。
+  const scope = useRef<{ api: MenusApi; organizationId?: string } | null>(null);
   useEffect(() => {
-    if (hasInitialItems) {
-      return;
-    }
-
-    setIsLoading(true);
-
-    void refreshMenus().then((result) => {
-      if (result === "failed") {
-        setRequestError("加载菜单配置失败，请稍后重试。");
-        setIsLoading(false);
-      } else if (result === "applied") {
-        setRequestError(null);
-        setIsLoading(false);
-      }
-    });
-
+    scope.current = { api, organizationId };
     return () => {
-      configurationRequestGeneration.current += 1;
+      scope.current = null;
     };
-  }, [hasInitialItems, refreshMenus]);
+  }, [api, organizationId]);
 
   async function handleSave(input: MenuFormValues): Promise<boolean> {
-    if (!editor || isLoading || isMutating) {
+    if (!editor || busy) {
       return false;
     }
 
@@ -116,7 +91,7 @@ export function MenuManagementPage({
   }
 
   async function handleMove(node: MenuConfigurationNode, direction: "up" | "down") {
-    if (isLoading || isMutating) {
+    if (busy) {
       return;
     }
 
@@ -135,7 +110,7 @@ export function MenuManagementPage({
   }
 
   async function handleDelete(node: MenuConfigurationNode) {
-    if (node.children.length > 0 || isLoading || isMutating) {
+    if (node.children.length > 0 || busy) {
       return;
     }
 
@@ -159,20 +134,6 @@ export function MenuManagementPage({
     setIsMutating(false);
   }
 
-  async function handleRetry() {
-    setRequestError(null);
-    setIsLoading(true);
-
-    const result = await refreshMenus();
-
-    if (result === "failed") {
-      setRequestError("加载菜单配置失败，请稍后重试。");
-    }
-    if (result !== "stale") {
-      setIsLoading(false);
-    }
-  }
-
   async function handleSynchronizationRetry() {
     setIsMutating(true);
     await synchronizeConfigurationAndAuthorizedMenus();
@@ -180,20 +141,10 @@ export function MenuManagementPage({
   }
 
   async function synchronizeConfigurationAndAuthorizedMenus() {
-    const configurationResult = await refreshMenus();
-
-    if (configurationResult !== "applied") {
-      return;
-    }
-
-    setIsLoading(false);
-
-    if (typeof onAuthorizedMenusRefresh !== "function") {
-      setHasPendingSynchronization(true);
-      return;
-    }
-
+    const currentScope = scope.current;
     try {
+      await list.refresh();
+      if (scope.current !== currentScope) return;
       await onAuthorizedMenusRefresh();
       setHasPendingSynchronization(false);
     } catch {
@@ -218,7 +169,7 @@ export function MenuManagementPage({
         </div>
         {canCreate ? (
           <Button
-            disabled={isLoading || isMutating}
+            disabled={busy}
             onClick={() => setEditor({ kind: "create", initialParentId: null })}
           >
             新增根节点
@@ -233,7 +184,7 @@ export function MenuManagementPage({
         >
           <span>{SYNCHRONIZATION_ERROR}</span>
           <Button
-            disabled={isMutating}
+            disabled={busy}
             size="sm"
             variant="outline"
             onClick={() => void handleSynchronizationRetry()}
@@ -249,20 +200,21 @@ export function MenuManagementPage({
           role="alert"
         >
           <span>{requestError}</span>
-          <Button size="sm" variant="outline" onClick={() => void handleRetry()}>
+          <Button size="sm" variant="outline" disabled={busy} onClick={() => list.search()}>
             重试
           </Button>
         </div>
       ) : null}
 
-      {isLoading ? (
+      {list.isLoading ? (
         <ListPageSkeleton label="正在加载菜单配置..." />
       ) : (
         <MenuTreeTable
           canCreate={canCreate}
           canDelete={canDelete}
           canUpdate={canUpdate}
-          isMutating={isMutating}
+          isMutating={busy}
+          onSearch={list.search}
           nodes={nodes}
           search={search}
           onSearchChange={onSearchChange}
@@ -275,7 +227,7 @@ export function MenuManagementPage({
 
       {editor ? (
         <MenuFormDialog
-          busy={isLoading || isMutating}
+          busy={busy}
           key={editorKey}
           initialParentId={editor.kind === "create" ? editor.initialParentId : undefined}
           node={editor.kind === "edit" ? editor.node : undefined}

@@ -26,7 +26,7 @@ import { LogFilters } from "./log-filters";
 
 const features = tableFeatures({ columnVisibilityFeature });
 export type LogColumn<T extends object> = ColumnDef<typeof features, T>;
-type Props<T extends object> = Omit<ComponentProps<typeof LogFilters>, "actions"> & {
+type Props<T extends object> = Omit<ComponentProps<typeof LogFilters>, "actions" | "pending"> & {
   description: string;
   columns: LogColumn<T>[];
   result: UseQueryResult<PageResult<T>>;
@@ -63,6 +63,7 @@ export function LogTable<T extends object>({
       </header>
       <LogFilters
         {...filters}
+        pending={result.isFetching}
         actions={
           <>
             <Button

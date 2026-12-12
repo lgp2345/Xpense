@@ -78,12 +78,14 @@ function MenusRoutePage({
   session: WebSessionDependency;
   search: MenuSearch;
 }) {
+  const organizationId = useStore(session.authStore, (state) => state.currentOrganization?.id);
   const permissions = useStore(session.authStore, (state) => state.permissions);
   const navigate = Route.useNavigate();
 
   return (
     <MenuManagementPage
       api={session.iamApi}
+      organizationId={organizationId}
       permissions={permissions}
       routeOptions={ROUTE_OPTIONS}
       search={search}

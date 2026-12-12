@@ -9,9 +9,10 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useListSearch } from "@/hooks/use-list-search";
 import { ApiError } from "../../../services/api-client";
 import type { ListRentalContractsQuery, RentalApi } from "../../../services/rental-api";
-import { rentalQueryOptions } from "../../../services/rental-query";
+import { rentalKeys, rentalQueryOptions } from "../../../services/rental-query";
 import { propertyAddress, propertyTypeLabel } from "../properties/property-table";
 import { PropertyContractsSection } from "./property-contracts-section";
 import type { PropertyDetailSearch } from "./property-detail-search";
@@ -61,6 +62,9 @@ export function PropertyDetailPage({
   };
   const changeContracts = (next: ListRentalContractsQuery) =>
     changeSearch({ spaceKeyword, spaceEffectiveStatus, spaceLeaseStatus, ...next });
+  const applyContracts = useListSearch(changeContracts, (next) =>
+    rentalKeys.contracts(organizationId, { ...next, propertyId, pageSize: next.pageSize ?? 10 }),
+  );
   const contractsQuery = useQuery({
     ...rentalQueryOptions.contracts(api, organizationId, {
       ...contractSearch,
@@ -182,7 +186,7 @@ export function PropertyDetailPage({
             query={contractsQuery}
             canRead={canReadContracts}
             search={{ ...contractSearch, page: contractsPage, pageSize: contractsPageSize }}
-            onFilterChange={changeContracts}
+            onFilterChange={applyContracts}
             onPageSizeChange={(pageSize) =>
               changeContracts({ ...contractSearch, page: 1, pageSize })
             }

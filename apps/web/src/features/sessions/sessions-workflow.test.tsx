@@ -1,7 +1,8 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { PermissionKey } from "@xpense/shared";
 import { describe, expect, it, vi } from "vitest";
+import { renderWithQueryClient as render } from "@/test/render-with-query-client";
 
 import type { AuthApi, SessionResponse } from "../../services/auth-api";
 import { SessionsPage } from "./sessions-page";
@@ -42,7 +43,14 @@ function renderSessionsPage(
 ) {
   render(
     <SessionsPage
-      api={options.api}
+      api={
+        options.api ??
+        createSessionsApi({
+          listSessions: vi
+            .fn()
+            .mockResolvedValue(options.sessions ?? [currentSession, otherSession]),
+        })
+      }
       currentSessionId={options.currentSessionId ?? "session-1"}
       onCurrentSessionRevoked={options.onCurrentSessionRevoked}
       permissions={permissions}
@@ -245,4 +253,47 @@ it("会话状态单选仅查询后生效，全部和重置恢复有效及已撤�
   expect(table).toHaveTextContent("已撤销");
   await user.click(screen.getByRole("button", { name: "重置" }));
   expect(status).toHaveTextContent("全部状态");
+});
+
+it("会话查询期间禁止重复提交，重置后也加载最新数据", async () => {
+  const user = userEvent.setup();
+  const next = Promise.withResolvers<(typeof currentSession)[]>();
+  const api = createSessionsApi({
+    listSessions: vi.fn().mockReturnValueOnce(next.promise).mockResolvedValue([otherSession]),
+  });
+  renderSessionsPage(["sessions:read"], { api });
+  const search = screen.getByRole("button", { name: "查询" });
+  const reset = screen.getByRole("button", { name: "重置" });
+  await user.click(search);
+  await waitFor(() => expect(search).toBeDisabled());
+  expect(reset).toBeDisabled();
+  await user.click(search);
+  await user.type(screen.getByLabelText("关键词"), "{Enter}");
+  expect(api.listSessions).toHaveBeenCalledTimes(1);
+  next.resolve([currentSession]);
+  await waitFor(() => expect(reset).toBeEnabled());
+  expect(screen.queryByText("iOS 应用")).not.toBeInTheDocument();
+  await user.click(reset);
+  expect(await screen.findByText("iOS 应用")).toBeVisible();
+  expect(api.listSessions).toHaveBeenCalledTimes(2);
+});
+
+it("查询失败保留会话列表，重试得到空列表后仍可再次查询", async () => {
+  const user = userEvent.setup();
+  const api = createSessionsApi({
+    listSessions: vi
+      .fn()
+      .mockRejectedValueOnce(new Error("private"))
+      .mockResolvedValueOnce([])
+      .mockResolvedValue([currentSession]),
+  });
+  renderSessionsPage(["sessions:read"], { api });
+  await user.click(screen.getByRole("button", { name: "查询" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("加载会话列表失败");
+  expect(screen.getByText("iOS 应用")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "重试" }));
+  expect(await screen.findByText("当前没有可管理的会话。")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "查询" }));
+  expect(await screen.findByText("桌面浏览器")).toBeVisible();
+  expect(api.listSessions).toHaveBeenCalledTimes(3);
 });

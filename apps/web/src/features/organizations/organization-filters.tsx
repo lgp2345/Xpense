@@ -1,7 +1,12 @@
 import { useForm, useStore } from "@tanstack/react-form";
 import type { OrganizationListQuery } from "@xpense/shared";
 import { useEffect } from "react";
-import { FilterActions, FilterFields, FilterPanel } from "@/components/filter-panel";
+import {
+  FilterActions,
+  FilterFields,
+  FilterPanel,
+  useFilterSubmit,
+} from "@/components/filter-panel";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -15,18 +20,21 @@ import {
 
 export function OrganizationFilters({
   query,
+  pending,
   onApply,
 }: {
   query: OrganizationListQuery;
+  pending?: boolean;
   onApply: (query: OrganizationListQuery) => void;
 }) {
+  const { sheet, submit } = useFilterSubmit(onApply, pending);
   const form = useForm({
     defaultValues: toDraft(query),
     onSubmit: ({ value }) =>
-      onApply({
+      submit({
         ...query,
         page: 1,
-        name: value.name || undefined,
+        name: value.name.trim() || undefined,
         status: value.status === "all" ? undefined : value.status,
       }),
   });
@@ -36,7 +44,7 @@ export function OrganizationFilters({
     [form, query.name, query.status],
   );
   return (
-    <FilterPanel>
+    <FilterPanel sheet={sheet}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -75,8 +83,12 @@ export function OrganizationFilters({
             </Select>
           </Field>
           <FilterActions>
-            <Button type="submit">查询</Button>
+            <Button disabled={pending} type="submit">
+              查询
+            </Button>
             <Button
+              type="button"
+              disabled={pending}
               variant="outline"
               onClick={() => {
                 form.setFieldValue("name", "");

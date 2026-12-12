@@ -1,7 +1,8 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { AuthorizedMenuNode, PermissionKey, PermissionTreeNode } from "@xpense/shared";
 import { describe, expect, it, vi } from "vitest";
+import { renderWithQueryClient as render } from "@/test/render-with-query-client";
 
 import type { IamApi, IamRoleWithPermissions } from "../../services/iam-api";
 import { RolesPage } from "./roles-page";
@@ -116,7 +117,12 @@ function renderRolesPage(
 ) {
   render(
     <RolesPage
-      api={options.api}
+      api={
+        options.api ??
+        createIamApi({
+          listRoles: vi.fn().mockResolvedValue(options.roles ?? [systemRole, customRole]),
+        })
+      }
       permissions={permissions}
       roleItems={options.roles ?? [systemRole, customRole]}
       permissionTreeItems={options.pagePermissionTree ?? permissionTree}
@@ -559,4 +565,18 @@ it("类型单选仅在查询后匹配系统或自定义角色，全部类型及�
   await user.click(screen.getByRole("button", { name: "重置" }));
   expect(type).toHaveTextContent("全部类型");
   expect(screen.getByText("租务管理员")).toBeVisible();
+});
+
+it("相同条件查询和重置都重新读取角色，无权限时不请求权限树", async () => {
+  const user = userEvent.setup();
+  const api = createIamApi({
+    listRoles: vi.fn().mockResolvedValueOnce([systemRole]).mockResolvedValue([customRole]),
+  });
+  renderRolesPage(["roles:read"], { api });
+  await user.click(screen.getByRole("button", { name: "查询" }));
+  await waitFor(() => expect(screen.queryByText("租务管理员")).not.toBeInTheDocument());
+  await user.click(screen.getByRole("button", { name: "重置" }));
+  expect(await screen.findByText("租务管理员")).toBeVisible();
+  expect(api.listRoles).toHaveBeenCalledTimes(2);
+  expect(api.getPermissionTree).not.toHaveBeenCalled();
 });

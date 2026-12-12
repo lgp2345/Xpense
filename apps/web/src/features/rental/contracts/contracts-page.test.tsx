@@ -264,3 +264,11 @@ describe("ContractsPage", () => {
     next.resolve({ items: [], total: 0, page: 1, pageSize: 20 });
   });
 });
+
+it("合同列表第一页重复提交默认条件会重新读取", async () => {
+  const api = createApi();
+  renderPage({ api, search: {} });
+  await screen.findByRole("link", { name: "RC-2026-000001" });
+  await userEvent.click(screen.getByRole("button", { name: "查询" }));
+  expect(api.listContracts).toHaveBeenCalledTimes(2);
+});

@@ -1,7 +1,12 @@
 import { useForm, useStore } from "@tanstack/react-form";
 import type { RentalLeaseStatus } from "@xpense/shared";
 import { useCallback, useEffect } from "react";
-import { FilterActions, FilterFields, FilterPanel } from "@/components/filter-panel";
+import {
+  FilterActions,
+  FilterFields,
+  FilterPanel,
+  useFilterSubmit,
+} from "@/components/filter-panel";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -22,10 +27,13 @@ export function SpaceFilters({
   keyword,
   effectiveStatus,
   leaseStatus,
+  pending,
   onChange,
 }: SpaceFiltersValue & {
+  pending?: boolean;
   onChange: (value: SpaceFiltersValue) => void;
 }) {
+  const { sheet, submit } = useFilterSubmit(onChange, pending);
   const form = useForm({
     defaultValues: { draft: toDraft({ keyword, effectiveStatus, leaseStatus }) },
   });
@@ -39,11 +47,11 @@ export function SpaceFilters({
     setDraft(toDraft({ keyword, effectiveStatus, leaseStatus }));
   }, [keyword, effectiveStatus, leaseStatus, setDraft]);
   return (
-    <FilterPanel>
+    <FilterPanel sheet={sheet}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          onChange({
+          submit({
             keyword: draft.keyword.trim() || undefined,
             effectiveStatus: draft.effectiveStatus === "all" ? undefined : draft.effectiveStatus,
             leaseStatus: draft.leaseStatus === "all" ? undefined : draft.leaseStatus,
@@ -119,8 +127,11 @@ export function SpaceFilters({
             </Select>
           </Field>
           <FilterActions>
-            <Button type="submit">查询</Button>
+            <Button disabled={pending} type="submit">
+              查询
+            </Button>
             <Button
+              disabled={pending}
               type="button"
               variant="outline"
               onClick={() => {

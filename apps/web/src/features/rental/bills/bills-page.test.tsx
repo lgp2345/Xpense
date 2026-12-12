@@ -186,3 +186,31 @@ it.each([1, 9])("第 %i 页保留全筛选收退款汇总，空页也不丢失�
   ).toBeInTheDocument();
   if (page === 9) expect(screen.getByText("没有符合条件的账单。")).toBeInTheDocument();
 });
+
+it("租赁账单重置到默认条件时重新读取", async () => {
+  const api = billsApiFixture({
+    listBills: vi.fn().mockResolvedValue({
+      items: [billFixture],
+      total: 1,
+      page: 1,
+      pageSize: 20,
+      totals: {},
+      coverage: null,
+    }),
+  });
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <BillsPage
+        api={api}
+        organizationId="org"
+        permissions={["rental_bills:read"]}
+        search={{}}
+        onSearchChange={vi.fn()}
+        onNavigate={vi.fn()}
+      />
+    </QueryClientProvider>,
+  );
+  await screen.findByText("RB-2026-000001");
+  await userEvent.click(screen.getByRole("button", { name: "重置" }));
+  expect(api.listBills).toHaveBeenCalledTimes(2);
+});

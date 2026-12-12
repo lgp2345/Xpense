@@ -4,8 +4,9 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useOrganizationCurrency } from "@/features/organizations/organization-currency";
+import { useListSearch } from "@/hooks/use-list-search";
 import type { RentalBillsApi } from "../../../services/rental-bills-api";
-import { rentalBillsQueryOptions } from "../../../services/rental-bills-query";
+import { rentalBillsKeys, rentalBillsQueryOptions } from "../../../services/rental-bills-query";
 import type { RentalFinanceApi } from "../../../services/rental-finance-api";
 import { invalidateRentalFinance } from "../../../services/rental-finance-query";
 import { formatBillAmount as formatMoney } from "./bill-format";
@@ -45,12 +46,16 @@ export function ContractBillsSection({
     ...rentalBillsQueryOptions.list(api, organizationId, { contractId }),
     enabled: read && Boolean(organizationId && contractId),
   });
+  const listParams = (next: ContractBillFiltersValue) => ({
+    contractId,
+    ...(next.type === "all" ? {} : { type: next.type }),
+    status: next.status,
+  });
+  const applyFilters = useListSearch<ContractBillFiltersValue>(setFilters, (next) =>
+    rentalBillsKeys.list(organizationId, listParams(next)),
+  );
   const list = useQuery({
-    ...rentalBillsQueryOptions.list(api, organizationId, {
-      contractId,
-      ...(filters.type === "all" ? {} : { type: filters.type }),
-      status: filters.status,
-    }),
+    ...rentalBillsQueryOptions.list(api, organizationId, listParams(filters)),
     enabled: read && Boolean(organizationId && contractId),
   });
   if (!read) return null;
@@ -80,7 +85,7 @@ export function ContractBillsSection({
         <p className="text-xs text-muted-foreground">
           租金只读；电、水、固定费用与额外费用均以服务端预览为准。
         </p>
-        <ContractBillFilters values={filters} onApply={setFilters} />
+        <ContractBillFilters values={filters} pending={list.isFetching} onApply={applyFilters} />
         {query.isPending || list.isPending ? <p role="status">正在读取账单…</p> : null}
         {query.isError || list.isError ? (
           <div>

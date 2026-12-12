@@ -8,13 +8,34 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
-export function FilterPanel({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
+type FilterSheet = { open: boolean; onOpenChange: (open: boolean) => void };
+
+/** 表单校验通过后才收起移动端抽屉，桌面折叠状态与提交无关。 */
+export function useFilterSubmit<T>(apply: (value: T) => void, pending = false) {
+  const [open, onOpenChange] = useState(false);
+  function submit(value: T) {
+    if (pending) return;
+    apply(value);
+    onOpenChange(false);
+  }
+  return { sheet: { open, onOpenChange }, submit };
+}
+
+export function FilterPanel({
+  children,
+  actions,
+  sheet,
+}: {
+  children: ReactNode;
+  actions?: ReactNode;
+  sheet?: FilterSheet;
+}) {
   const [open, setOpen] = useState(true);
   const isMobile = useIsMobile();
 
   if (isMobile) {
     return (
-      <Sheet>
+      <Sheet {...sheet}>
         <div className="min-w-0 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <SheetTrigger

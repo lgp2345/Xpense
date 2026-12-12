@@ -569,3 +569,39 @@ it.each(rentalPropertyBillingPermissions)("缺少 %s 隐藏出账入口", async 
   await screen.findByRole("link", { name: property.name });
   expect(screen.queryByRole("button", { name: "账单" })).not.toBeInTheDocument();
 });
+
+it("同条件再查、切换条件和重置到缓存中的列表各请求一次", async () => {
+  const api = createApi();
+  const user = userEvent.setup();
+  function Harness() {
+    const [search, setSearch] = useState<ListRentalPropertiesQuery>({});
+    return (
+      <PropertiesPage
+        api={api}
+        organizationId="org"
+        permissions={["rental_properties:read"]}
+        search={search}
+        onSearchChange={setSearch}
+        onNavigate={vi.fn()}
+      />
+    );
+  }
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { staleTime: 30000 } } })}
+    >
+      <Harness />
+    </QueryClientProvider>,
+  );
+  await screen.findByText(property.name);
+  const search = screen.getByRole("button", { name: "查询" });
+  await user.click(search);
+  expect(api.listProperties).toHaveBeenCalledTimes(2);
+  await user.type(screen.getByRole("textbox", { name: "关键词" }), "阳光");
+  await user.click(search);
+  expect(api.listProperties).toHaveBeenCalledTimes(3);
+  expect(api.listProperties).toHaveBeenLastCalledWith({ keyword: "阳光", page: 1, pageSize: 20 });
+  await user.click(screen.getByRole("button", { name: "重置" }));
+  expect(api.listProperties).toHaveBeenCalledTimes(4);
+  expect(api.listProperties).toHaveBeenLastCalledWith({ page: 1, pageSize: 20 });
+});

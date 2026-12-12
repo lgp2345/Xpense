@@ -1,6 +1,6 @@
 import { type ColumnVisibilityState, useTable } from "@tanstack/react-table";
 import type { PermissionKey } from "@xpense/shared";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DataTableViewOptions } from "@/components/data-table/view-options";
 import { ListPageSkeleton } from "@/components/list-loading-state";
 import { Pagination } from "@/components/pagination";
@@ -36,6 +36,17 @@ export function AuditLogsPage({
   const [isLoading, setIsLoading] = useState(canRead && !hasInitialLogs);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [retryVersion, setRetryVersion] = useState(0);
+  const { action, actorUserId, from, page = 1, pageSize, targetType, to } = search;
+  const query = useMemo(
+    () => toAuditLogQuery({ action, actorUserId, from, page, pageSize, targetType, to }),
+    [action, actorUserId, from, page, pageSize, targetType, to],
+  );
+  function applyFilters(next: AuditLogSearch) {
+    if (JSON.stringify(query) === JSON.stringify(toAuditLogQuery(next))) {
+      setRetryVersion((version) => version + 1);
+    }
+    onSearchChange?.(next);
+  }
 
   const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({});
   const table = useTable({
@@ -56,7 +67,7 @@ export function AuditLogsPage({
     setErrorMessage(null);
 
     void api
-      .listAuditLogs(toAuditLogQuery(search))
+      .listAuditLogs(query)
       .then((nextLogs) => {
         if (isActive) {
           setLogItems(nextLogs);
@@ -76,7 +87,7 @@ export function AuditLogsPage({
     return () => {
       isActive = false;
     };
-  }, [api, canRead, hasInitialLogs, search, retryVersion]);
+  }, [api, canRead, hasInitialLogs, query, retryVersion]);
 
   if (!canRead) {
     return (
@@ -96,7 +107,8 @@ export function AuditLogsPage({
 
       <AuditLogFilters
         search={search}
-        onChange={onSearchChange ?? (() => undefined)}
+        pending={isLoading}
+        onChange={applyFilters}
         actions={
           isLoading && logItems.length === 0 ? undefined : <DataTableViewOptions table={table} />
         }

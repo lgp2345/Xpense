@@ -1,14 +1,16 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-
 import { AuditLogFilters } from "@/features/audit/audit-log-filters";
+import { MenuFilters } from "@/features/menus/menu-filters";
 import { BillFilters } from "@/features/rental/bills/bill-filters";
 import { ContractBillFilters } from "@/features/rental/bills/contract-bill-filters";
 import { ContractFilters } from "@/features/rental/contracts/contract-filters";
 import { PropertyFilters } from "@/features/rental/properties/property-filters";
 import { SpaceFilters } from "@/features/rental/spaces/space-filters";
 import { TenantFilters } from "@/features/rental/tenants/tenant-filters";
+import { DataTableToolbar } from "./data-table/toolbar";
+import { useClientTable } from "./data-table/use-client-table";
 import { FilterPanel } from "./filter-panel";
 
 afterEach(() => vi.restoreAllMocks());
@@ -22,6 +24,46 @@ function mobileViewport() {
 }
 
 describe("移动端筛选抽屉", () => {
+  it("本地表格回车查询后收起抽屉，重置只触发一次刷新", async () => {
+    mobileViewport();
+    const user = userEvent.setup();
+    const onSearch = vi.fn();
+    function Toolbar() {
+      const table = useClientTable([{ name: "测试" }], [{ accessorKey: "name" }]);
+      return <DataTableToolbar table={table} onSearch={onSearch} />;
+    }
+    render(<Toolbar />);
+    const trigger = screen.getByRole("button", { name: "打开筛选" });
+    await user.click(trigger);
+    await user.type(screen.getByLabelText("关键词"), "测试{Enter}");
+    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await user.click(trigger);
+    expect(screen.getByLabelText("关键词")).toHaveValue("测试");
+    await user.click(screen.getByRole("button", { name: "重置" }));
+    expect(onSearch).toHaveBeenCalledTimes(2);
+    expect(screen.getByLabelText("关键词")).toHaveValue("");
+  });
+
+  it("菜单查询后收起抽屉，重置和路由更新后仍可继续填写", async () => {
+    mobileViewport();
+    const user = userEvent.setup();
+    const onApply = vi.fn();
+    const view = render(
+      <MenuFilters pending={false} search={{ name: "成员" }} onApply={onApply} />,
+    );
+    const trigger = screen.getByRole("button", { name: "打开筛选" });
+    await user.click(trigger);
+    await user.click(screen.getByRole("button", { name: "查询" }));
+    expect(onApply).toHaveBeenCalledWith({ name: "成员" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await user.click(trigger);
+    await user.click(screen.getByRole("button", { name: "重置" }));
+    view.rerender(<MenuFilters pending={false} search={{}} onApply={onApply} />);
+    expect(screen.getByLabelText("菜单名称")).toHaveValue("");
+    expect(onApply).toHaveBeenCalledTimes(2);
+  });
+
   it("点击标题打开 Sheet，关闭后保留输入且工具按钮仍在页面上", async () => {
     mobileViewport();
     const user = userEvent.setup();
@@ -57,6 +99,8 @@ describe("移动端筛选抽屉", () => {
     expect(onApply).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "查询" }));
     expect(onApply).toHaveBeenLastCalledWith({ keyword: "房产", page: undefined, pageSize: 20 });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "打开筛选" }));
     await user.click(screen.getByRole("button", { name: "重置" }));
     expect(screen.getByRole("textbox", { name: "关键词" })).toHaveValue("");
     expect(onApply).toHaveBeenLastCalledWith({ page: undefined, pageSize: 20 });
@@ -74,6 +118,7 @@ describe("移动端筛选抽屉", () => {
     await user.click(screen.getByRole("textbox", { name: "搜索空间" }));
     await user.keyboard("{Enter}");
     expect(onChange).toHaveBeenLastCalledWith({ keyword: "401", effectiveStatus: "inactive" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });
 

@@ -33,6 +33,7 @@ export const Route = createFileRoute("/_authenticated/(iam)/members")({
 });
 
 function MembersRoutePage({ session }: { session: WebSessionDependency }) {
+  const organizationId = useStore(session.authStore, (state) => state.currentOrganization?.id);
   const permissions = useStore(session.authStore, (state) => state.permissions);
 
   const actorRoleKey = useStore(session.authStore, (state) => state.role?.key);
@@ -43,6 +44,7 @@ function MembersRoutePage({ session }: { session: WebSessionDependency }) {
   return (
     <MembersPage
       api={session.iamApi}
+      organizationId={organizationId}
       permissions={permissions}
       actorRoleKey={actorRoleKey}
       isSuperAdmin={isSuperAdmin}

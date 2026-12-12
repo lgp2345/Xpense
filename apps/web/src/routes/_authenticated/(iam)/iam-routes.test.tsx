@@ -165,6 +165,30 @@ describe("Dashboard and IAM file routes", () => {
     await waitFor(() => expect(session.iamApi.listMembers).toHaveBeenCalledOnce());
   });
 
+  it.each([
+    "/members",
+    "/roles",
+    "/sessions",
+  ])("%s 在空列表也能重新查询和重置，每次只刷新一次", async (path) => {
+    const user = userEvent.setup();
+    const { session } = renderRoute(path);
+    const requests =
+      path === "/members"
+        ? [session.iamApi.listMembers, session.iamApi.listRoles]
+        : path === "/roles"
+          ? [session.iamApi.listRoles, session.iamApi.getPermissionTree]
+          : [session.authApi.listSessions];
+    const search = await screen.findByRole("button", { name: "查询" });
+    for (const request of requests) expect(request).toHaveBeenCalledTimes(1);
+    await user.click(search);
+    const reset = screen.getByRole("button", { name: "重置" });
+    await waitFor(() => expect(reset).toBeEnabled());
+    for (const request of requests) expect(request).toHaveBeenCalledTimes(2);
+    await user.click(reset);
+    await waitFor(() => expect(search).toBeEnabled());
+    for (const request of requests) expect(request).toHaveBeenCalledTimes(3);
+  });
+
   it("restores a valid audit page size from the URL and rejects out-of-range sizes", async () => {
     const { validateAuditLogSearch } = await import("./audit-logs");
     expect(validateAuditLogSearch({ page: "2", pageSize: "20" })).toMatchObject({
@@ -217,8 +241,11 @@ describe("Dashboard and IAM file routes", () => {
 
   it("restores menu filters from the URL, updates them on submit and clears them on reset", async () => {
     const user = userEvent.setup();
-    const { router } = renderRoute("/menus?name=成员&destination=Members&permission=members:read");
+    const { router, session } = renderRoute(
+      "/menus?name=成员&destination=Members&permission=members:read",
+    );
     const name = await screen.findByRole("textbox", { name: "菜单名称" });
+    expect(session.iamApi.getMenuConfiguration).toHaveBeenCalledTimes(1);
     expect(name).toHaveValue("成员");
     expect(screen.getByRole("textbox", { name: "路由或外链" })).toHaveValue("Members");
     expect(screen.getByRole("textbox", { name: "权限标识" })).toHaveValue("members:read");
@@ -232,8 +259,13 @@ describe("Dashboard and IAM file routes", () => {
         permission: "members:read",
       }),
     );
+    expect(session.iamApi.getMenuConfiguration).toHaveBeenCalledTimes(2);
+    await user.click(screen.getByRole("button", { name: "查询" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "重置" })).toBeEnabled());
+    expect(session.iamApi.getMenuConfiguration).toHaveBeenCalledTimes(3);
     await user.click(screen.getByRole("button", { name: "重置" }));
     await waitFor(() => expect(router.state.location.search).toEqual({}));
+    expect(session.iamApi.getMenuConfiguration).toHaveBeenCalledTimes(4);
     expect(screen.getByRole("textbox", { name: "菜单名称" })).toHaveValue("");
   });
 

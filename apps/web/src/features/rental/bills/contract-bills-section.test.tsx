@@ -45,6 +45,9 @@ describe("合同应收覆盖", () => {
       </QueryClientProvider>,
     );
     expect(await screen.findByText(/有效普通账单 ¥9000.00/)).toBeInTheDocument();
+    expect(api.listBills).toHaveBeenCalledTimes(1);
+    await userEvent.click(screen.getByRole("button", { name: "查询" }));
+    expect(api.listBills).toHaveBeenCalledTimes(2);
     await userEvent.click(screen.getByRole("combobox", { name: "合同账单费用" }));
     expect(await screen.findByRole("listbox")).toBeInTheDocument();
     await userEvent.click(await screen.findByRole("option", { name: "押金" }));

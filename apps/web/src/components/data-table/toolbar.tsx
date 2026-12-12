@@ -2,7 +2,12 @@ import { useForm, useStore } from "@tanstack/react-form";
 import type { ColumnFiltersState } from "@tanstack/react-table";
 import { useEffect, useId } from "react";
 
-import { FilterActions, FilterFields, FilterPanel } from "@/components/filter-panel";
+import {
+  FilterActions,
+  FilterFields,
+  FilterPanel,
+  useFilterSubmit,
+} from "@/components/filter-panel";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -20,6 +25,8 @@ import { DataTableViewOptions } from "./view-options";
 type DataTableToolbarProps = {
   // biome-ignore lint/suspicious/noExplicitAny: tanstack v9 type system requires any for generic components
   table: any;
+  onSearch?: () => void;
+  pending?: boolean;
   searchPlaceholder?: string;
   searchKey?: string;
   filters?: {
@@ -37,6 +44,8 @@ type DataTableToolbarProps = {
 
 export function DataTableToolbar({
   table,
+  onSearch,
+  pending,
   searchPlaceholder = "搜索...",
   searchKey,
   filters = [],
@@ -44,12 +53,17 @@ export function DataTableToolbar({
   const id = useId();
   const appliedColumns = table.state.columnFilters as ColumnFiltersState;
   const appliedKeyword = (table.state.globalFilter as string) ?? "";
-  const form = useForm({
-    defaultValues: { columns: appliedColumns, keyword: appliedKeyword },
-    onSubmit: ({ value }) => {
+  const { sheet, submit } = useFilterSubmit(
+    (value: { columns: ColumnFiltersState; keyword: string }) => {
       table.setColumnFilters(value.columns);
       table.setGlobalFilter(value.keyword);
+      onSearch?.();
     },
+    pending,
+  );
+  const form = useForm({
+    defaultValues: { columns: appliedColumns, keyword: appliedKeyword },
+    onSubmit: ({ value }) => submit(value),
   });
   const draft = useStore(form.store, (state) => state.values);
   useEffect(() => {
@@ -63,7 +77,7 @@ export function DataTableToolbar({
   }
 
   return (
-    <FilterPanel actions={<DataTableViewOptions table={table} />}>
+    <FilterPanel sheet={sheet} actions={<DataTableViewOptions table={table} />}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -178,13 +192,18 @@ export function DataTableToolbar({
             );
           })}
           <FilterActions>
-            <Button type="submit">查询</Button>
+            <Button disabled={pending} type="submit">
+              查询
+            </Button>
             <Button
+              disabled={pending}
+              type="button"
               variant="outline"
               onClick={() => {
                 form.reset({ columns: [], keyword: "" });
                 table.resetColumnFilters();
                 table.setGlobalFilter("");
+                onSearch?.();
               }}
             >
               重置

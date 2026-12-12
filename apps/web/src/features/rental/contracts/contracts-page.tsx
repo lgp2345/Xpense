@@ -3,10 +3,15 @@ import type { PermissionKey } from "@xpense/shared";
 import { ListPageSkeleton, ListRefreshIndicator } from "@/components/list-loading-state";
 import { Pagination } from "@/components/pagination";
 import { Button } from "@/components/ui/button";
+import { useListSearch } from "@/hooks/use-list-search";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ApiError } from "../../../services/api-client";
 import type { ListRentalContractsQuery, RentalApi } from "../../../services/rental-api";
-import { normalizeRentalContractsQuery, rentalQueryOptions } from "../../../services/rental-query";
+import {
+  normalizeRentalContractsQuery,
+  rentalKeys,
+  rentalQueryOptions,
+} from "../../../services/rental-query";
 import { ContractCards } from "./contract-cards";
 import { ContractFilters } from "./contract-filters";
 import { ContractTable } from "./contract-table";
@@ -31,6 +36,9 @@ export function ContractsPage({
   const canRead = permissions.includes("rental_contracts:read");
   const isMobile = useIsMobile();
   const normalizedSearch = normalizeRentalContractsQuery(search);
+  const applyFilters = useListSearch(onSearchChange, (next) =>
+    rentalKeys.contracts(organizationId, next),
+  );
   const query = useQuery({
     ...rentalQueryOptions.contracts(api, organizationId, normalizedSearch),
     enabled: canRead && Boolean(organizationId),
@@ -51,12 +59,15 @@ export function ContractsPage({
         </p>
       </main>
     );
+  const filters = (
+    <ContractFilters search={normalizedSearch} pending={query.isFetching} onApply={applyFilters} />
+  );
   const forbiddenError = query.error instanceof ApiError && query.error.status === 403;
   if (forbiddenError)
     return (
       <main className="space-y-4 p-4 sm:p-6 lg:p-8">
         <PageHeader />
-        <ContractFilters search={normalizedSearch} onApply={changeSearch} />
+        {filters}
         <div role="alert" className="rounded-lg border bg-muted p-4 text-sm text-muted-foreground">
           你没有查看合同的权限。
           <Button variant="link" className="ml-2 px-0" onClick={() => void query.refetch()}>
@@ -69,7 +80,7 @@ export function ContractsPage({
     return (
       <main className="space-y-4 p-4 sm:p-6 lg:p-8">
         <PageHeader />
-        <ContractFilters search={normalizedSearch} onApply={changeSearch} />
+        {filters}
         <ListPageSkeleton label="正在加载合同..." />
       </main>
     );
@@ -77,7 +88,7 @@ export function ContractsPage({
     return (
       <main className="space-y-4 p-4 sm:p-6 lg:p-8">
         <PageHeader />
-        <ContractFilters search={normalizedSearch} onApply={changeSearch} />
+        {filters}
         <QueryError error={query.error} retry={() => void query.refetch()} />
       </main>
     );
@@ -86,7 +97,7 @@ export function ContractsPage({
   return (
     <main className="space-y-4 p-4 sm:p-6 lg:p-8">
       <PageHeader />
-      <ContractFilters search={normalizedSearch} onApply={changeSearch} />
+      {filters}
       {query.isError ? <QueryError error={query.error} retry={() => void query.refetch()} /> : null}
       {items.length === 0 ? (
         <p className="py-10 text-center text-sm text-muted-foreground">当前没有匹配的合同。</p>

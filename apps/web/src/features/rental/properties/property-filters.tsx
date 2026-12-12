@@ -1,7 +1,12 @@
 import { useForm, useStore } from "@tanstack/react-form";
 import type { RentalPropertyType } from "@xpense/shared";
 import { useCallback, useEffect } from "react";
-import { FilterActions, FilterFields, FilterPanel } from "@/components/filter-panel";
+import {
+  FilterActions,
+  FilterFields,
+  FilterPanel,
+  useFilterSubmit,
+} from "@/components/filter-panel";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -16,11 +21,13 @@ import type { ListRentalPropertiesQuery } from "../../../services/rental-api";
 
 type PropertyFiltersProps = {
   search: ListRentalPropertiesQuery;
+  pending?: boolean;
   onApply: (search: ListRentalPropertiesQuery) => void;
 };
 
 /** 房产筛选先维护草稿，仅在用户应用时改写 URL 查询状态。 */
-export function PropertyFilters({ search, onApply }: PropertyFiltersProps) {
+export function PropertyFilters({ search, onApply, pending }: PropertyFiltersProps) {
+  const { sheet, submit } = useFilterSubmit(onApply, pending);
   const form = useForm({ defaultValues: { draft: toDraft(search) } });
   const draft = useStore(form.store, (state) => state.values.draft);
   const setDraft = useCallback(
@@ -33,7 +40,7 @@ export function PropertyFilters({ search, onApply }: PropertyFiltersProps) {
     setDraft((current) => ({ ...current, [key]: value }));
   }
   return (
-    <FilterPanel>
+    <FilterPanel sheet={sheet}>
       <FilterFields>
         <TextInput
           label="关键词"
@@ -80,8 +87,9 @@ export function PropertyFilters({ search, onApply }: PropertyFiltersProps) {
         />
         <FilterActions>
           <Button
+            disabled={pending}
             onClick={() =>
-              onApply({
+              submit({
                 ...(draft.keyword.trim() ? { keyword: draft.keyword.trim() } : {}),
                 ...(draft.type !== "all" ? { type: draft.type } : {}),
                 ...(draft.isActive === "all" ? {} : { isActive: draft.isActive === "active" }),
@@ -96,6 +104,8 @@ export function PropertyFilters({ search, onApply }: PropertyFiltersProps) {
             查询
           </Button>
           <Button
+            type="button"
+            disabled={pending}
             variant="outline"
             onClick={() => {
               setDraft(toDraft({}));

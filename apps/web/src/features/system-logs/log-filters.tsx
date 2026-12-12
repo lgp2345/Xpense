@@ -2,7 +2,12 @@ import type { LogQuery, LogSummary, OperationQuery } from "@xpense/shared";
 import { type ReactNode, useId, useState } from "react";
 import { useStore } from "zustand";
 import { DateRangePicker, type DateRangeValue } from "@/components/date-range-picker";
-import { FilterActions, FilterFields, FilterPanel } from "@/components/filter-panel";
+import {
+  FilterActions,
+  FilterFields,
+  FilterPanel,
+  useFilterSubmit,
+} from "@/components/filter-panel";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -62,6 +67,7 @@ export function LogFilters({
   title,
   organization,
   operations = false,
+  pending,
   onSearch,
   onReset,
 }: {
@@ -69,9 +75,11 @@ export function LogFilters({
   title: string;
   organization: LogOrganization;
   operations?: boolean;
+  pending?: boolean;
   onSearch: (filters: Omit<LogQuery & OperationQuery, "page" | "pageSize">) => void;
   onReset: () => void;
 }) {
+  const { sheet, submit } = useFilterSubmit(onSearch, pending);
   const [range, setRange] = useState<DateRangeValue>({});
   const id = useId();
   const [choice, setChoice] = useState("all");
@@ -80,7 +88,7 @@ export function LogFilters({
   });
   const fields = operations ? operationFields : technicalFields;
   return (
-    <FilterPanel actions={actions}>
+    <FilterPanel sheet={sheet} actions={actions}>
       <form
         aria-label={`筛选${title}`}
         className="min-w-0"
@@ -96,7 +104,7 @@ export function LogFilters({
           const value = (key: string) => draft[key]?.trim() ?? "";
           const org = value("organizationKeyword");
           const status = value("httpStatus");
-          onSearch({
+          submit({
             ...Object.fromEntries(
               fields
                 .filter(
@@ -172,8 +180,10 @@ export function LogFilters({
             </div>
           </Field>
           <FilterActions>
-            <Button type="submit">查询</Button>
-            <Button variant="outline" type="reset">
+            <Button disabled={pending} type="submit">
+              查询
+            </Button>
+            <Button disabled={pending} variant="outline" type="reset">
               重置
             </Button>
           </FilterActions>

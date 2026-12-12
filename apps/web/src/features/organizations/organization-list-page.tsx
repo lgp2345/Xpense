@@ -6,8 +6,9 @@ import { SecondaryPageLayout } from "@/components/layout/secondary-page-layout";
 import { Pagination } from "@/components/pagination";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useListSearch } from "@/hooks/use-list-search";
 import { toast } from "@/lib/toast";
-import { organizationsQueryOptions } from "@/services/organizations-query";
+import { organizationsKeys, organizationsQueryOptions } from "@/services/organizations-query";
 import { switchWebOrganization, type WebSessionDependency } from "@/services/web-session";
 import { OrganizationRow } from "./organization-columns";
 import { OrganizationFilters } from "./organization-filters";
@@ -32,6 +33,7 @@ export function OrganizationListPage({
     session.authStore,
     (state) => state.currentUser?.isSuperAdmin ?? false,
   );
+  const applyFilters = useListSearch(onQueryChange, (next) => organizationsKeys.list(userId, next));
   const result = useQuery({
     ...organizationsQueryOptions.list(session.organizationsApi, userId, query),
     enabled: Boolean(userId) && isPlatformAdmin,
@@ -59,7 +61,7 @@ export function OrganizationListPage({
         { key: "organizations", label: "组织管理" },
       ]}
     >
-      <OrganizationFilters query={query} onApply={onQueryChange} />
+      <OrganizationFilters query={query} pending={result.isFetching} onApply={applyFilters} />
       {result.isPending ? (
         <p role="status">正在加载组织…</p>
       ) : result.isError ? (

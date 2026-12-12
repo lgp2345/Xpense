@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { LogCategory, LogQuery, LogSummary } from "@xpense/shared";
 import { useState } from "react";
 import { useStore } from "zustand";
+import { useListSearch } from "@/hooks/use-list-search";
 import type { SystemLogsApi } from "@/services/system-logs-api";
 import type { WebSessionDependency } from "@/services/web-session";
 import { logColumns } from "./log-columns";
@@ -59,8 +60,10 @@ function LogList({
   const initial = { category, ...initialFilters(organization) };
   const [query, setQuery] = useState<LogQuery>(initial);
   const [selected, select] = useState<LogSummary | null>(null);
+  const keyFor = (next: LogQuery) => ["system-logs", owner, next] as const;
+  const applyFilters = useListSearch<LogQuery>(setQuery, keyFor);
   const result = useQuery({
-    queryKey: ["system-logs", owner, query],
+    queryKey: keyFor(query),
     queryFn: ({ signal }) => api.list(query, signal),
     placeholderData: keepPreviousData,
     gcTime: 0,
@@ -77,8 +80,10 @@ function LogList({
       pageSize={query.pageSize}
       onPageChange={(page, pageSize) => setQuery({ ...query, page, pageSize })}
       organization={organization}
-      onSearch={(filters) => setQuery({ category, page: 1, pageSize: query.pageSize, ...filters })}
-      onReset={() => setQuery({ ...initial, pageSize: query.pageSize })}
+      onSearch={(filters) =>
+        applyFilters({ category, page: 1, pageSize: query.pageSize, ...filters })
+      }
+      onReset={() => applyFilters({ ...initial, pageSize: query.pageSize })}
     >
       {selected && (
         <DetailSheet close={() => select(null)}>

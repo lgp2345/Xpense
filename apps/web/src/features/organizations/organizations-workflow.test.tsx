@@ -79,6 +79,8 @@ describe("platform organization workflow", () => {
       />,
     );
     expect(await screen.findByText("美元组织")).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "查询" }));
+    expect(h.session.organizationsApi.list).toHaveBeenCalledTimes(2);
     expect(screen.getByText("USD")).toBeVisible();
     expect(screen.getByText("13800000001")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "详情" }));

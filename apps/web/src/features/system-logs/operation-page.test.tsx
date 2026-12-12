@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { Operations } from "./operation-page";
 
@@ -63,6 +63,7 @@ it("按当前组织初始化，可改名查询、清空和重置", async () => {
     userKeyword: "Alice",
     organizationKeyword: "华北",
   });
+  await waitFor(() => expect(search).toBeEnabled());
   fireEvent.change(org, { target: { value: "" } });
   fireEvent.click(search);
   expect(api.operations.mock.lastCall?.[0]).toEqual({
@@ -70,6 +71,7 @@ it("按当前组织初始化，可改名查询、清空和重置", async () => {
     pageSize: 20,
     userKeyword: "Alice",
   });
+  await waitFor(() => expect(search).toBeEnabled());
   fireEvent.click(screen.getByRole("button", { name: "重置" }));
   expect(org).toHaveProperty("value", "华南");
   expect(api.operations.mock.lastCall?.[0]).toMatchObject({ organizationId: "org" });
@@ -95,4 +97,22 @@ it("使用可折叠筛选和列显隐，列表请求失败可重试并显示空�
   fireEvent.click(screen.getByRole("button", { name: "收起筛选" }));
   expect(screen.getByRole("button", { name: "展开筛选" })).toBeInTheDocument();
   expect(api.operations).toHaveBeenCalledTimes(2);
+});
+
+it("同条件查询和重置各重新请求一次，等待时禁用查询", async () => {
+  const api = { operations: vi.fn().mockResolvedValue({ items: [], total: 0 }) };
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { staleTime: 30000 } } })}
+    >
+      <Operations owner="admin" api={api as never} />
+    </QueryClientProvider>,
+  );
+  await screen.findByText("没有匹配的操作日志。");
+  const button = screen.getByRole("button", { name: "查询" });
+  fireEvent.click(button);
+  expect(api.operations).toHaveBeenCalledTimes(2);
+  await waitFor(() => expect(button).toBeEnabled());
+  fireEvent.click(screen.getByRole("button", { name: "重置" }));
+  expect(api.operations).toHaveBeenCalledTimes(3);
 });

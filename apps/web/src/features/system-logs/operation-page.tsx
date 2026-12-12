@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { OperationQuery } from "@xpense/shared";
 import { useState } from "react";
 import { useStore } from "zustand";
+import { useListSearch } from "@/hooks/use-list-search";
 import type { SystemLogsApi } from "@/services/system-logs-api";
 import type { WebSessionDependency } from "@/services/web-session";
 import { operationColumns } from "./log-columns";
@@ -36,8 +37,10 @@ export function Operations({
 }) {
   const [q, setQuery] = useState<OperationQuery>(initialFilters(organization));
   const [id, select] = useState("");
+  const keyFor = (next: OperationQuery) => ["operations", owner, next] as const;
+  const applyFilters = useListSearch<OperationQuery>(setQuery, keyFor);
   const list = useQuery({
-    queryKey: ["operations", owner, q],
+    queryKey: keyFor(q),
     queryFn: ({ signal }) => api.operations(q, signal),
     placeholderData: keepPreviousData,
     gcTime: 0,
@@ -61,8 +64,8 @@ export function Operations({
       pageSize={q.pageSize}
       onPageChange={(page, pageSize) => setQuery({ ...q, page, pageSize })}
       organization={organization}
-      onSearch={(filters) => setQuery({ page: 1, pageSize: q.pageSize, ...filters })}
-      onReset={() => setQuery({ ...initialFilters(organization), pageSize: q.pageSize })}
+      onSearch={(filters) => applyFilters({ page: 1, pageSize: q.pageSize, ...filters })}
+      onReset={() => applyFilters({ ...initialFilters(organization), pageSize: q.pageSize })}
     >
       {id && (
         <DetailSheet close={() => select("")}>

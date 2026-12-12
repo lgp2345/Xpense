@@ -2,7 +2,12 @@ import { useForm, useStore } from "@tanstack/react-form";
 import type { ListRentalBillsQuery } from "@xpense/shared";
 import { z } from "zod";
 import { DateRangePicker } from "@/components/date-range-picker";
-import { FilterActions, FilterFields, FilterPanel } from "@/components/filter-panel";
+import {
+  FilterActions,
+  FilterFields,
+  FilterPanel,
+  useFilterSubmit,
+} from "@/components/filter-panel";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -34,19 +39,16 @@ const schema = z
     (value) => !value.dueDateFrom || !value.dueDateTo || value.dueDateFrom <= value.dueDateTo,
     { message: "到期日范围无效", path: ["dueDateTo"] },
   );
-export function BillFilters(props: {
+type BillFiltersProps = {
   search: ListRentalBillsQuery;
+  pending?: boolean;
   onChange: (query: ListRentalBillsQuery) => void;
-}) {
+};
+export function BillFilters(props: BillFiltersProps) {
   return <FilterForm key={JSON.stringify(props.search)} {...props} />;
 }
-function FilterForm({
-  search,
-  onChange,
-}: {
-  search: ListRentalBillsQuery;
-  onChange: (query: ListRentalBillsQuery) => void;
-}) {
+function FilterForm({ search, pending, onChange }: BillFiltersProps) {
+  const { sheet, submit } = useFilterSubmit(onChange, pending);
   const form = useForm({
     defaultValues: {
       keyword: search.keyword ?? "",
@@ -59,12 +61,12 @@ function FilterForm({
     },
     validators: { onSubmit: schema },
     onSubmit: ({ value }) =>
-      onChange({ ...validateRentalBillsSearch(value), page: 1, pageSize: search.pageSize ?? 20 }),
+      submit({ ...validateRentalBillsSearch(value), page: 1, pageSize: search.pageSize ?? 20 }),
   });
   const values = useStore(form.store, (state) => state.values);
   const errors = useStore(form.store, (state) => state.errors);
   return (
-    <FilterPanel>
+    <FilterPanel sheet={sheet}>
       <form
         className="space-y-3"
         onSubmit={(event) => {
@@ -134,8 +136,11 @@ function FilterForm({
             />
           </Field>
           <FilterActions>
-            <Button type="submit">查询</Button>
+            <Button disabled={pending} type="submit">
+              查询
+            </Button>
             <Button
+              disabled={pending}
               type="button"
               variant="outline"
               onClick={() => {

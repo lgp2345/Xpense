@@ -1,10 +1,11 @@
 import type { PermissionKey, PermissionTreeNode } from "@xpense/shared";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { DataTableToolbar } from "@/components/data-table/toolbar";
 import { useClientTable } from "@/components/data-table/use-client-table";
 import { ListPageSkeleton } from "@/components/list-loading-state";
 import { Pagination } from "@/components/pagination";
 import { Button } from "@/components/ui/button";
+import { useClientListQuery } from "@/hooks/use-client-list-query";
 import type {
   CreateRoleRequest,
   IamApi,
@@ -28,6 +29,7 @@ type RolesApi = Pick<
 >;
 
 type RolesPageProps = {
+  organizationId?: string;
   api?: RolesApi;
   permissionTreeItems?: PermissionTreeNode[];
   permissions: PermissionKey[];
@@ -43,57 +45,26 @@ function loadRolesData(api: RolesApi, canUpdatePermissions: boolean) {
 
 export function RolesPage({
   api = webIamApi,
+  organizationId,
   permissionTreeItems,
   permissions,
   roleItems,
 }: RolesPageProps) {
   const canEditMetadata = permissions.includes("roles:update");
   const canUpdatePermissions = permissions.includes("roles:permissions:update");
-  const hasInitialData =
-    roleItems !== undefined && (!canUpdatePermissions || permissionTreeItems !== undefined);
-  const [roles, setRoles] = useState(() => roleItems ?? []);
-  const [availablePermissionTree, setAvailablePermissionTree] = useState(() =>
-    canUpdatePermissions ? (permissionTreeItems ?? []) : [],
-  );
-  const [isLoading, setIsLoading] = useState(!hasInitialData);
   const [isMutating, setIsMutating] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  async function refreshRoles() {
-    const [nextRoles, nextPermissionTree] = await loadRolesData(api, canUpdatePermissions);
-    setRoles(nextRoles);
-    setAvailablePermissionTree(nextPermissionTree);
-  }
-
-  useEffect(() => {
-    if (hasInitialData) {
-      return;
-    }
-
-    let isActive = true;
-
-    void loadRolesData(api, canUpdatePermissions)
-      .then(([nextRoles, nextPermissionTree]) => {
-        if (isActive) {
-          setRoles(nextRoles);
-          setAvailablePermissionTree(nextPermissionTree);
-        }
-      })
-      .catch(() => {
-        if (isActive) {
-          setErrorMessage("加载角色和权限失败，请稍后重试。");
-        }
-      })
-      .finally(() => {
-        if (isActive) {
-          setIsLoading(false);
-        }
-      });
-
-    return () => {
-      isActive = false;
-    };
-  }, [api, canUpdatePermissions, hasInitialData]);
+  const [mutationError, setErrorMessage] = useState<string | null>(null);
+  const list = useClientListQuery<[IamRoleWithPermissions[], PermissionTreeNode[]]>({
+    queryKey: ["iam", "roles", organizationId, canUpdatePermissions],
+    queryFn: () => loadRolesData(api, canUpdatePermissions),
+    initialData:
+      roleItems && (!canUpdatePermissions || permissionTreeItems)
+        ? [roleItems, canUpdatePermissions ? (permissionTreeItems ?? []) : []]
+        : undefined,
+    onSearch: () => setErrorMessage(null),
+  });
+  const [roles, availablePermissionTree] = list.data ?? [[], []];
+  const errorMessage = mutationError ?? (list.isError ? "加载角色和权限失败，请稍后重试。" : null);
 
   async function handleCreate(input: RoleEditorInput): Promise<boolean> {
     const request: CreateRoleRequest = input;
@@ -106,7 +77,7 @@ export function RolesPage({
     }
 
     try {
-      await refreshRoles();
+      await list.refresh();
     } catch {
       setErrorMessage("角色已新增，但刷新列表失败，请稍后重试。");
     }
@@ -138,7 +109,7 @@ export function RolesPage({
     }
 
     try {
-      await refreshRoles();
+      await list.refresh();
     } catch {
       setErrorMessage("角色已更新，但刷新列表失败，请稍后重试。");
     }
@@ -160,25 +131,12 @@ export function RolesPage({
     }
 
     try {
-      await refreshRoles();
+      await list.refresh();
     } catch {
       setErrorMessage("角色已删除，但刷新列表失败，请稍后重试。");
     }
 
     return true;
-  }
-
-  async function handleRetry() {
-    setErrorMessage(null);
-    setIsLoading(true);
-
-    try {
-      await refreshRoles();
-    } catch {
-      setErrorMessage("加载角色和权限失败，请稍后重试。");
-    } finally {
-      setIsLoading(false);
-    }
   }
 
   const canCreate = permissions.includes("roles:create");
@@ -219,19 +177,24 @@ export function RolesPage({
           role="alert"
         >
           <span>{errorMessage}</span>
-          <Button size="sm" variant="outline" onClick={() => void handleRetry()}>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={list.isFetching || isMutating}
+            onClick={() => list.search()}
+          >
             重试
           </Button>
         </div>
       ) : null}
 
-      {isLoading ? (
+      {list.isLoading ? (
         <ListPageSkeleton label="正在加载角色和权限..." />
-      ) : roles.length === 0 ? (
-        <p className="py-10 text-center text-sm text-muted-foreground">当前没有角色。</p>
       ) : (
         <>
           <DataTableToolbar
+            pending={list.isFetching || isMutating}
+            onSearch={list.search}
             table={table}
             searchPlaceholder="搜索角色..."
             filters={[
@@ -248,15 +211,21 @@ export function RolesPage({
             ]}
           />
 
-          <RoleTable table={table} />
-          <Pagination
-            page={table.state.pagination.pageIndex + 1}
-            pageSize={table.state.pagination.pageSize}
-            total={table.getFilteredRowModel().rows.length}
-            pending={isMutating}
-            onPageChange={(page) => table.setPageIndex(page - 1)}
-            onPageSizeChange={(pageSize) => table.setPageSize(pageSize)}
-          />
+          {roles.length === 0 ? (
+            <p className="py-10 text-center text-sm text-muted-foreground">当前没有角色。</p>
+          ) : (
+            <>
+              <RoleTable table={table} />
+              <Pagination
+                page={table.state.pagination.pageIndex + 1}
+                pageSize={table.state.pagination.pageSize}
+                total={table.getFilteredRowModel().rows.length}
+                pending={isMutating}
+                onPageChange={(page) => table.setPageIndex(page - 1)}
+                onPageSizeChange={(pageSize) => table.setPageSize(pageSize)}
+              />
+            </>
+          )}
         </>
       )}
     </main>

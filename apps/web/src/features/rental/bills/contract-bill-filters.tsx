@@ -1,7 +1,12 @@
 import { useForm, useStore } from "@tanstack/react-form";
 import { useEffect, useId } from "react";
 import { z } from "zod";
-import { FilterActions, FilterFields, FilterPanel } from "@/components/filter-panel";
+import {
+  FilterActions,
+  FilterFields,
+  FilterPanel,
+  useFilterSubmit,
+} from "@/components/filter-panel";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import {
@@ -20,16 +25,19 @@ export type ContractBillFiltersValue = z.infer<typeof contractBillFiltersSchema>
 
 export function ContractBillFilters({
   values,
+  pending,
   onApply,
 }: {
   values: ContractBillFiltersValue;
+  pending?: boolean;
   onApply: (value: ContractBillFiltersValue) => void;
 }) {
+  const { sheet, submit } = useFilterSubmit(onApply, pending);
   const id = useId();
   const form = useForm({
     defaultValues: values,
     validators: { onSubmit: contractBillFiltersSchema },
-    onSubmit: ({ value }) => onApply(value),
+    onSubmit: ({ value }) => submit(value),
   });
   const draft = useStore(form.store, (state) => state.values);
   useEffect(
@@ -37,7 +45,7 @@ export function ContractBillFilters({
     [form, values.type, values.status],
   );
   return (
-    <FilterPanel>
+    <FilterPanel sheet={sheet}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -81,8 +89,12 @@ export function ContractBillFilters({
             </Select>
           </Field>
           <FilterActions>
-            <Button type="submit">查询</Button>
+            <Button disabled={pending} type="submit">
+              查询
+            </Button>
             <Button
+              type="button"
+              disabled={pending}
               variant="outline"
               onClick={() => {
                 const defaults: ContractBillFiltersValue = { type: "all", status: "active" };

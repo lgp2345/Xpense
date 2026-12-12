@@ -1,7 +1,12 @@
 import { useForm, useStore } from "@tanstack/react-form";
 import { type ReactNode, useEffect } from "react";
 import { DateRangePicker, type DateRangeValue } from "@/components/date-range-picker";
-import { FilterActions, FilterFields, FilterPanel } from "@/components/filter-panel";
+import {
+  FilterActions,
+  FilterFields,
+  FilterPanel,
+  useFilterSubmit,
+} from "@/components/filter-panel";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -18,6 +23,7 @@ export type AuditLogSearch = {
 
 type AuditLogFiltersProps = {
   actions?: ReactNode;
+  pending?: boolean;
   onChange: (search: AuditLogSearch) => void;
   search: AuditLogSearch;
 };
@@ -33,11 +39,12 @@ const fields = [
   label: string;
 }>;
 
-export function AuditLogFilters({ actions, onChange, search }: AuditLogFiltersProps) {
+export function AuditLogFilters({ actions, onChange, search, pending }: AuditLogFiltersProps) {
+  const { sheet, submit } = useFilterSubmit(onChange, pending);
   const form = useForm({
     defaultValues: toDraft(search),
     onSubmit: ({ value }) =>
-      onChange(removeEmptySearchValues({ ...search, ...value, page: undefined })),
+      submit(removeEmptySearchValues({ ...search, ...value, page: undefined })),
   });
   const draft = useStore(form.store, (state) => state.values);
   useEffect(
@@ -60,7 +67,7 @@ export function AuditLogFilters({ actions, onChange, search }: AuditLogFiltersPr
   }
 
   return (
-    <FilterPanel actions={actions}>
+    <FilterPanel sheet={sheet} actions={actions}>
       <form
         aria-label="筛选审计日志"
         className="min-w-0"
@@ -103,8 +110,12 @@ export function AuditLogFilters({ actions, onChange, search }: AuditLogFiltersPr
             </div>
           </Field>
           <FilterActions>
-            <Button type="submit">查询</Button>
+            <Button disabled={pending} type="submit">
+              查询
+            </Button>
             <Button
+              type="button"
+              disabled={pending}
               variant="outline"
               onClick={() => {
                 form.setFieldValue("action", undefined);

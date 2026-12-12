@@ -3,10 +3,12 @@ import type { ListRentalBillsQuery, PermissionKey } from "@xpense/shared";
 import { Pagination } from "@/components/pagination";
 import { Button } from "@/components/ui/button";
 import { useOrganizationCurrency } from "@/features/organizations/organization-currency";
+import { useListSearch } from "@/hooks/use-list-search";
 import { ApiError } from "../../../services/api-client";
 import type { RentalBillsApi } from "../../../services/rental-bills-api";
 import {
   normalizeRentalBillsQuery,
+  rentalBillsKeys,
   rentalBillsQueryOptions,
 } from "../../../services/rental-bills-query";
 import type { RentalFinanceApi } from "../../../services/rental-finance-api";
@@ -34,6 +36,9 @@ export function BillsPage({
 
   const read = permissions.includes("rental_bills:read");
   const normalized = normalizeRentalBillsQuery(search);
+  const applyFilters = useListSearch(onSearchChange, (next) =>
+    rentalBillsKeys.list(organizationId, next),
+  );
   const query = useQuery({
     ...rentalBillsQueryOptions.list(api, organizationId, normalized),
     enabled: read && Boolean(organizationId),
@@ -53,7 +58,12 @@ export function BillsPage({
       <header>
         <h1 className="font-bold text-2xl">租赁账单</h1>
       </header>
-      <BillFilters key={organizationId} search={search} onChange={onSearchChange} />
+      <BillFilters
+        key={organizationId}
+        search={search}
+        pending={query.isFetching}
+        onChange={applyFilters}
+      />
       {query.isPending ? (
         <p role="status">正在读取账单…</p>
       ) : query.isError ? (

@@ -1,5 +1,11 @@
 import { useForm } from "@tanstack/react-form";
-import { FilterActions, FilterFields, FilterPanel } from "@/components/filter-panel";
+import { useEffect } from "react";
+import {
+  FilterActions,
+  FilterFields,
+  FilterPanel,
+  useFilterSubmit,
+} from "@/components/filter-panel";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -12,20 +18,20 @@ const fields = [
 ] as const;
 
 export function MenuFilters({
+  pending,
   search,
   onApply,
 }: {
+  pending: boolean;
   search: MenuSearch;
   onApply: (search: MenuSearch) => void;
 }) {
+  const { sheet, submit } = useFilterSubmit(onApply, pending);
+  const { name = "", destination = "", permission = "" } = search;
   const form = useForm({
-    defaultValues: {
-      name: search.name ?? "",
-      destination: search.destination ?? "",
-      permission: search.permission ?? "",
-    },
+    defaultValues: { name, destination, permission },
     onSubmit: ({ value }) => {
-      onApply(
+      submit(
         Object.fromEntries(
           Object.entries(value)
             .map(([key, input]) => [key, input.trim()])
@@ -35,8 +41,12 @@ export function MenuFilters({
     },
   });
 
+  useEffect(() => {
+    form.reset({ name, destination, permission });
+  }, [form, name, destination, permission]);
+
   return (
-    <FilterPanel>
+    <FilterPanel sheet={sheet}>
       <form
         aria-label="筛选菜单"
         onSubmit={(event) => {
@@ -62,8 +72,12 @@ export function MenuFilters({
             </form.Field>
           ))}
           <FilterActions>
-            <Button type="submit">查询</Button>
+            <Button disabled={pending} type="submit">
+              查询
+            </Button>
             <Button
+              disabled={pending}
+              type="button"
               variant="outline"
               onClick={() => {
                 form.reset({ name: "", destination: "", permission: "" });

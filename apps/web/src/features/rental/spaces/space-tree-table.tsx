@@ -23,6 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useListSearch } from "@/hooks/use-list-search";
 import { toast } from "@/lib/toast";
 import { ApiError } from "../../../services/api-client";
 import type { RentalApi } from "../../../services/rental-api";
@@ -105,24 +106,7 @@ export function SpaceTreeTable({
   const effectiveStatus = activeFilters.effectiveStatus;
   const leaseStatus = activeFilters.leaseStatus;
   const hasStatusFilters = Boolean(effectiveStatus || leaseStatus);
-  const changeFilters = useCallback(
-    (next: SpaceFiltersValue) => {
-      if (onFiltersChange) onFiltersChange(next);
-      else setLocalFilters(next);
-    },
-    [onFiltersChange],
-  );
-  const externalKeyword = filters ? (filters.keyword ?? "") : undefined;
-  const lastExternalKeyword = useRef(externalKeyword);
-  useEffect(() => {
-    if (lastExternalKeyword.current === externalKeyword) return;
-    lastExternalKeyword.current = externalKeyword;
-    if (externalKeyword !== undefined) {
-      setDraftKeyword(externalKeyword);
-      setKeyword(externalKeyword);
-    }
-  }, [externalKeyword]);
-  const [keyword, setKeyword] = useState(filters?.keyword ?? "");
+  const keyword = activeFilters.keyword?.trim() ?? "";
   const [searchItems, setSearchItems] = useState<RentalSpaceSearchResult[]>([]);
   const [searchPage, setSearchPage] = useState(1);
   const [searchLoadingMore, setSearchLoadingMore] = useState(false);
@@ -133,28 +117,32 @@ export function SpaceTreeTable({
   );
   const [mutationError, setMutationError] = useState<string | null>(null);
   const canRead = permissions.includes("rental_spaces:read");
+  const rootParams = { propertyId, parentId: null, page: 1, pageSize: CHILD_PAGE_SIZE };
   const rootQuery = useQuery({
-    ...rentalQueryOptions.children(api as RentalApi, organizationId, {
-      propertyId,
-      parentId: null,
-      page: 1,
-      pageSize: CHILD_PAGE_SIZE,
-    }),
+    ...rentalQueryOptions.children(api, organizationId, rootParams),
     enabled: canRead && Boolean(organizationId && propertyId),
     retry: false,
   });
+  const searchParams = (next: SpaceFiltersValue) => ({
+    propertyId,
+    keyword: next.keyword?.trim() ?? "",
+    ...(next.effectiveStatus ? { isEffectivelyActive: next.effectiveStatus === "active" } : {}),
+    ...(next.leaseStatus ? { leaseStatus: next.leaseStatus } : {}),
+    page: 1,
+    pageSize: 20,
+  });
+  const applyFilters = useListSearch<SpaceFiltersValue>(
+    onFiltersChange ?? setLocalFilters,
+    (next) =>
+      next.keyword || next.effectiveStatus || next.leaseStatus
+        ? rentalKeys.search(organizationId, searchParams(next))
+        : rentalKeys.children(organizationId, rootParams),
+  );
   const searchScope = JSON.stringify([keyword, effectiveStatus, leaseStatus]);
   const searchScopeRef = useRef(searchScope);
   searchScopeRef.current = searchScope;
   const searchQuery = useQuery({
-    ...rentalQueryOptions.search(api as RentalApi, organizationId, {
-      propertyId,
-      keyword,
-      ...(effectiveStatus ? { isEffectivelyActive: effectiveStatus === "active" } : {}),
-      ...(leaseStatus ? { leaseStatus } : {}),
-      page: 1,
-      pageSize: 20,
-    }),
+    ...rentalQueryOptions.search(api, organizationId, searchParams(activeFilters)),
     enabled: canRead && (keyword.length > 0 || hasStatusFilters),
     retry: false,
   });
@@ -203,12 +191,8 @@ export function SpaceTreeTable({
       const nextPage = searchPage + 1;
       const page = await queryClient.fetchQuery({
         ...rentalQueryOptions.search(api, organizationId, {
-          propertyId,
-          keyword,
-          ...(effectiveStatus ? { isEffectivelyActive: effectiveStatus === "active" } : {}),
-          ...(leaseStatus ? { leaseStatus } : {}),
+          ...searchParams(activeFilters),
           page: nextPage,
-          pageSize: 20,
         }),
         retry: false,
       });
@@ -268,7 +252,7 @@ export function SpaceTreeTable({
 
   useEffect(() => {
     if (canRead && rootQuery.data)
-      updateTree((current) => mergeChildPage(current, null, rootQuery.data));
+      updateTree((current) => replaceChildPage(current, null, rootQuery.data));
   }, [canRead, rootQuery.data, updateTree]);
 
   useEffect(() => {
@@ -547,13 +531,13 @@ export function SpaceTreeTable({
       ) : null}
       <div className="space-y-2">
         <SpaceFilters
+          pending={keyword || hasStatusFilters ? searchQuery.isFetching : rootQuery.isFetching}
           keyword={keyword}
           effectiveStatus={effectiveStatus}
           leaseStatus={leaseStatus}
           onChange={(next) => {
             setDraftKeyword(next.keyword ?? "");
-            setKeyword(next.keyword?.trim() ?? "");
-            changeFilters(next);
+            applyFilters(next);
             setLocationStatus("idle");
           }}
         />

@@ -2,7 +2,12 @@ import { useForm, useStore } from "@tanstack/react-form";
 import type { RentalContractDisplayStatus } from "@xpense/shared";
 import { useCallback, useEffect } from "react";
 import { DateRangePicker } from "@/components/date-range-picker";
-import { FilterActions, FilterFields, FilterPanel } from "@/components/filter-panel";
+import {
+  FilterActions,
+  FilterFields,
+  FilterPanel,
+  useFilterSubmit,
+} from "@/components/filter-panel";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -28,13 +33,16 @@ const statuses: RentalContractDisplayStatus[] = [
 
 export function ContractFilters({
   search,
+  pending,
   onApply,
   propertyScoped = false,
 }: {
   propertyScoped?: boolean;
   search: ListRentalContractsQuery;
+  pending?: boolean;
   onApply: (search: ListRentalContractsQuery) => void;
 }) {
+  const { sheet, submit } = useFilterSubmit(onApply, pending);
   const form = useForm({ defaultValues: { draft: toDraft(search) } });
   const draft = useStore(form.store, (state) => state.values.draft);
   const setDraft = useCallback(
@@ -63,11 +71,11 @@ export function ContractFilters({
     search.endDateTo,
   ]);
   return (
-    <FilterPanel>
+    <FilterPanel sheet={sheet}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          onApply({ ...compact(draft), page: 1, pageSize: search.pageSize ?? 20 });
+          submit({ ...compact(draft), page: 1, pageSize: search.pageSize ?? 20 });
         }}
       >
         <FilterFields>
@@ -153,8 +161,11 @@ export function ContractFilters({
             />
           </Field>
           <FilterActions>
-            <Button type="submit">查询</Button>
+            <Button disabled={pending} type="submit">
+              查询
+            </Button>
             <Button
+              disabled={pending}
               type="button"
               variant="outline"
               onClick={() => {

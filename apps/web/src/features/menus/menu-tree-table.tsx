@@ -18,6 +18,7 @@ import { getMatchingMenuIds, type MenuSearch } from "./menu-search";
 
 type MenuTreeTableProps = Omit<MenuRowActionsProps, "node" | "index" | "siblingCount"> & {
   nodes: readonly MenuConfigurationNode[];
+  onSearch: () => void;
   search?: MenuSearch;
   onSearchChange?: (search: MenuSearch) => void;
 };
@@ -28,7 +29,7 @@ type VisibilityContext = {
   hasMenuAncestor: boolean;
 };
 
-export function MenuTreeTable({ search, onSearchChange, ...props }: MenuTreeTableProps) {
+export function MenuTreeTable({ search, onSearch, onSearchChange, ...props }: MenuTreeTableProps) {
   const [localSearch, setLocalSearch] = useState(EMPTY_SEARCH);
   const activeSearch = search ?? localSearch;
   const searchKey = JSON.stringify([
@@ -41,9 +42,12 @@ export function MenuTreeTable({ search, onSearchChange, ...props }: MenuTreeTabl
   return (
     <>
       <MenuFilters
-        key={`filters-${searchKey}`}
         search={activeSearch}
-        onApply={onSearchChange ?? setLocalSearch}
+        pending={props.isMutating}
+        onApply={(next) => {
+          onSearch();
+          (onSearchChange ?? setLocalSearch)(next);
+        }}
       />
       <MenuTreeContent key={`tree-${searchKey}`} {...props} matchingIds={matchingIds} />
     </>
@@ -61,7 +65,7 @@ function MenuTreeContent({
   onDelete,
   onEdit,
   onMove,
-}: Omit<MenuTreeTableProps, "search" | "onSearchChange"> & {
+}: Omit<MenuTreeTableProps, "search" | "onSearch" | "onSearchChange"> & {
   matchingIds: ReadonlySet<number> | null;
 }) {
   const [collapsedIds, setCollapsedIds] = useState<ReadonlySet<number>>(() => new Set());

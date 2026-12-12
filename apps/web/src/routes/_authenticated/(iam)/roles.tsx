@@ -30,7 +30,10 @@ export const Route = createFileRoute("/_authenticated/(iam)/roles")({
 });
 
 function RolesRoutePage({ session }: { session: WebSessionDependency }) {
+  const organizationId = useStore(session.authStore, (state) => state.currentOrganization?.id);
   const permissions = useStore(session.authStore, (state) => state.permissions);
 
-  return <RolesPage api={session.iamApi} permissions={permissions} />;
+  return (
+    <RolesPage api={session.iamApi} organizationId={organizationId} permissions={permissions} />
+  );
 }

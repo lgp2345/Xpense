@@ -9,6 +9,7 @@ import type {
 import { rentalPropertyBillingPermissions } from "@xpense/shared";
 import { ListPageSkeleton, ListRefreshIndicator } from "@/components/list-loading-state";
 import { Pagination } from "@/components/pagination";
+import { useListSearch } from "@/hooks/use-list-search";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { toast } from "@/lib/toast";
 import { ApiError } from "../../../services/api-client";
@@ -18,6 +19,7 @@ import {
   invalidatePropertyMutation,
   invalidatePropertyStatusMutation,
   normalizeRentalPropertiesQuery,
+  rentalKeys,
   rentalQueryOptions,
 } from "../../../services/rental-query";
 import { PropertyCards } from "./property-cards";
@@ -50,6 +52,9 @@ export function PropertiesPage({
   const queryClient = useQueryClient();
   const isMobile = useIsMobile();
   const normalizedSearch = normalizeRentalPropertiesQuery(search);
+  const applyFilters = useListSearch(onSearchChange, (next) =>
+    rentalKeys.properties(organizationId, next),
+  );
   const propertiesQuery = useQuery({
     ...rentalQueryOptions.properties(api, organizationId, normalizedSearch),
     placeholderData: keepPreviousData,
@@ -128,7 +133,11 @@ export function PropertiesPage({
         </div>
         {canCreate ? <PropertyFormDialog onCreate={handleCreate} /> : null}
       </header>
-      <PropertyFilters search={search} onApply={onSearchChange} />
+      <PropertyFilters
+        search={search}
+        pending={propertiesQuery.isFetching}
+        onApply={applyFilters}
+      />
       <ListRefreshIndicator
         active={propertiesQuery.isFetching && Boolean(propertiesQuery.data)}
         label="正在更新房产列表..."

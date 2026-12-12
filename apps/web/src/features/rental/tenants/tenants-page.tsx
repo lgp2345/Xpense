@@ -10,6 +10,7 @@ import { useState } from "react";
 import { ListPageSkeleton, ListRefreshIndicator } from "@/components/list-loading-state";
 import { Pagination } from "@/components/pagination";
 import { Button } from "@/components/ui/button";
+import { useListSearch } from "@/hooks/use-list-search";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ApiError } from "../../../services/api-client";
 import type { ListRentalTenantsQuery, RentalApi } from "../../../services/rental-api";
@@ -17,6 +18,7 @@ import {
   invalidateDeletedTenantMutation,
   invalidateTenantMutation,
   normalizeRentalTenantsQuery,
+  rentalKeys,
   rentalQueryOptions,
 } from "../../../services/rental-query";
 import { TenantCards } from "./tenant-cards";
@@ -49,6 +51,9 @@ export function TenantsPage({
   const canDelete = permissions.includes("rental_tenants:delete");
   const normalizedSearch = normalizeRentalTenantsQuery(search);
   const [editingTenant, setEditingTenant] = useState<RentalTenantSummary | null>(null);
+  const applyFilters = useListSearch(onSearchChange, (next) =>
+    rentalKeys.tenants(organizationId, next),
+  );
   const tenantsQuery = useQuery({
     ...rentalQueryOptions.tenants(api, organizationId, normalizedSearch),
     enabled: canRead && Boolean(organizationId),
@@ -138,7 +143,11 @@ export function TenantsPage({
         </div>
         {canCreate ? <TenantFormDialog onCreate={handleCreate} /> : null}
       </header>
-      <TenantFilters search={normalizedSearch} onApply={onSearchChange} />
+      <TenantFilters
+        search={normalizedSearch}
+        pending={tenantsQuery.isFetching}
+        onApply={applyFilters}
+      />
       {forbiddenError ? (
         <p
           role="alert"

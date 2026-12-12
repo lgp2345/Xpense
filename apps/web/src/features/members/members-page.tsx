@@ -1,10 +1,11 @@
 import type { PermissionKey } from "@xpense/shared";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { DataTableToolbar } from "@/components/data-table/toolbar";
 import { useClientTable } from "@/components/data-table/use-client-table";
 import { ListPageSkeleton } from "@/components/list-loading-state";
 import { Pagination } from "@/components/pagination";
 import { Button } from "@/components/ui/button";
+import { useClientListQuery } from "@/hooks/use-client-list-query";
 import { toast } from "@/lib/toast";
 import type { IamApi, IamMember, IamRole } from "../../services/iam-api";
 import { webIamApi } from "../../services/web-session";
@@ -19,6 +20,7 @@ type MembersApi = Pick<
 >;
 
 type MembersPageProps = {
+  organizationId?: string;
   api?: MembersApi;
   actorRoleKey?: string;
   isSuperAdmin?: boolean;
@@ -37,6 +39,7 @@ function loadMembersData(api: MembersApi, canReadRoles: boolean) {
 
 export function MembersPage({
   api = webIamApi,
+  organizationId,
   members,
   permissions,
   roles,
@@ -46,48 +49,19 @@ export function MembersPage({
 }: MembersPageProps) {
   const canManageOwners = isSuperAdmin || actorRoleKey === "owner";
   const canReadRoles = permissions.includes("roles:read");
-  const hasInitialData = members !== undefined && (!canReadRoles || roles !== undefined);
-  const [memberItems, setMemberItems] = useState(() => members ?? []);
-  const [roleItems, setRoleItems] = useState(() => roles ?? []);
-  const [isLoading, setIsLoading] = useState(!hasInitialData);
   const [isMutating, setIsMutating] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  async function refreshMembers() {
-    const [nextMembers, nextRoles] = await loadMembersData(api, canReadRoles);
-    setMemberItems(nextMembers);
-    setRoleItems(nextRoles);
-  }
-
-  useEffect(() => {
-    if (hasInitialData) {
-      return;
-    }
-
-    let isActive = true;
-
-    void loadMembersData(api, canReadRoles)
-      .then(([nextMembers, nextRoles]) => {
-        if (isActive) {
-          setMemberItems(nextMembers);
-          setRoleItems(nextRoles);
-        }
-      })
-      .catch(() => {
-        if (isActive) {
-          setErrorMessage("加载成员列表失败，请稍后重试。");
-        }
-      })
-      .finally(() => {
-        if (isActive) {
-          setIsLoading(false);
-        }
-      });
-
-    return () => {
-      isActive = false;
-    };
-  }, [api, canReadRoles, hasInitialData]);
+  const [mutationError, setErrorMessage] = useState<string | null>(null);
+  const list = useClientListQuery<[IamMember[], IamRole[]]>({
+    queryKey: ["iam", "members", organizationId, canReadRoles],
+    queryFn: () => loadMembersData(api, canReadRoles),
+    initialData:
+      members && (!canReadRoles || roles)
+        ? [members, canReadRoles ? (roles ?? []) : []]
+        : undefined,
+    onSearch: () => setErrorMessage(null),
+  });
+  const [memberItems, roleItems] = list.data ?? [[], []];
+  const errorMessage = mutationError ?? (list.isError ? "加载成员列表失败，请稍后重试。" : null);
 
   async function runMutation(operation: () => Promise<unknown>, error: string): Promise<boolean> {
     setErrorMessage(null);
@@ -95,7 +69,7 @@ export function MembersPage({
 
     try {
       await operation();
-      await refreshMembers();
+      await list.refresh();
       await onMembersChanged?.();
       return true;
     } catch {
@@ -112,7 +86,7 @@ export function MembersPage({
     toast.success("成员添加成功");
 
     try {
-      await refreshMembers();
+      await list.refresh();
     } catch {
       setErrorMessage("加载成员列表失败，请稍后重试。");
     }
@@ -127,7 +101,7 @@ export function MembersPage({
     toast.success("成员已更新");
 
     try {
-      await refreshMembers();
+      await list.refresh();
       await onMembersChanged?.();
     } catch {
       setErrorMessage("加载成员列表失败，请稍后重试。");
@@ -142,16 +116,6 @@ export function MembersPage({
 
     if (succeeded) {
       toast.success(status === "active" ? "成员已启用" : "成员已禁用");
-    }
-  }
-
-  async function handleRetry() {
-    setErrorMessage(null);
-
-    try {
-      await refreshMembers();
-    } catch {
-      setErrorMessage("加载成员列表失败，请稍后重试。");
     }
   }
 
@@ -194,19 +158,24 @@ export function MembersPage({
           role="alert"
         >
           <span>{errorMessage}</span>
-          <Button size="sm" variant="outline" onClick={() => void handleRetry()}>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={list.isFetching || isMutating}
+            onClick={() => list.search()}
+          >
             重试
           </Button>
         </div>
       ) : null}
 
-      {isLoading ? (
+      {list.isLoading ? (
         <ListPageSkeleton label="正在加载成员..." />
-      ) : memberItems.length === 0 ? (
-        <p className="py-10 text-center text-sm text-muted-foreground">当前没有成员。</p>
       ) : (
         <>
           <DataTableToolbar
+            pending={list.isFetching || isMutating}
+            onSearch={list.search}
             table={table}
             searchKey="account"
             searchPlaceholder="搜索邮箱、手机号或用户名..."
@@ -234,15 +203,21 @@ export function MembersPage({
             ]}
           />
 
-          <MemberTable table={table} />
-          <Pagination
-            page={table.state.pagination.pageIndex + 1}
-            pageSize={table.state.pagination.pageSize}
-            total={table.getFilteredRowModel().rows.length}
-            pending={isMutating}
-            onPageChange={(page) => table.setPageIndex(page - 1)}
-            onPageSizeChange={(pageSize) => table.setPageSize(pageSize)}
-          />
+          {memberItems.length === 0 ? (
+            <p className="py-10 text-center text-sm text-muted-foreground">当前没有成员。</p>
+          ) : (
+            <>
+              <MemberTable table={table} />
+              <Pagination
+                page={table.state.pagination.pageIndex + 1}
+                pageSize={table.state.pagination.pageSize}
+                total={table.getFilteredRowModel().rows.length}
+                pending={isMutating}
+                onPageChange={(page) => table.setPageIndex(page - 1)}
+                onPageSizeChange={(pageSize) => table.setPageSize(pageSize)}
+              />
+            </>
+          )}
         </>
       )}
     </main>

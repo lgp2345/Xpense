@@ -1,7 +1,12 @@
 import { useForm, useStore } from "@tanstack/react-form";
 import type { RentalIdentityDocumentType, RentalTenantType } from "@xpense/shared";
 import { useCallback, useEffect } from "react";
-import { FilterActions, FilterFields, FilterPanel } from "@/components/filter-panel";
+import {
+  FilterActions,
+  FilterFields,
+  FilterPanel,
+  useFilterSubmit,
+} from "@/components/filter-panel";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -26,11 +31,14 @@ type Draft = {
 
 export function TenantFilters({
   search,
+  pending,
   onApply,
 }: {
   search: ListRentalTenantsQuery;
+  pending?: boolean;
   onApply: (search: ListRentalTenantsQuery) => void;
 }) {
+  const { sheet, submit } = useFilterSubmit(onApply, pending);
   const normalized = normalizeRentalTenantsQuery(search);
   const normalizedKeyword = normalized.keyword;
   const normalizedType = normalized.type;
@@ -74,7 +82,7 @@ export function TenantFilters({
   const update = (key: keyof Draft, value: string) =>
     setDraft((current) => ({ ...current, [key]: value }));
   return (
-    <FilterPanel>
+    <FilterPanel sheet={sheet}>
       <FilterFields>
         <Text label="关键词" value={draft.keyword} onChange={(value) => update("keyword", value)} />
         <FilterSelect
@@ -121,8 +129,12 @@ export function TenantFilters({
           onChange={(value) => update("documentNumber", value)}
         />
         <FilterActions>
-          <Button onClick={() => onApply(toSearch(draft, normalized.pageSize))}>查询</Button>
+          <Button disabled={pending} onClick={() => submit(toSearch(draft, normalized.pageSize))}>
+            查询
+          </Button>
           <Button
+            type="button"
+            disabled={pending}
             variant="outline"
             onClick={() => {
               setDraft(toDraft(normalizeRentalTenantsQuery({})));

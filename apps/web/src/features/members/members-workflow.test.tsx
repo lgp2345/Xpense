@@ -1,7 +1,8 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { PermissionKey } from "@xpense/shared";
 import { describe, expect, it, vi } from "vitest";
+import { renderWithQueryClient as render } from "@/test/render-with-query-client";
 
 import type { IamApi, IamMember, IamRole } from "../../services/iam-api";
 import { MembersPage } from "./members-page";
@@ -91,7 +92,13 @@ function renderMembersPage(
   render(
     <MembersPage
       actorRoleKey={options.actorRoleKey}
-      api={options.api}
+      api={
+        options.api ??
+        createIamApi({
+          listMembers: vi.fn().mockResolvedValue(options.members ?? [member]),
+          listRoles: vi.fn().mockResolvedValue(options.pageRoles ?? roles),
+        })
+      }
       members={options.members ?? [member]}
       permissions={["roles:read", ...permissions]}
       roles={options.pageRoles ?? roles}
@@ -854,4 +861,25 @@ it("成员角色可多选，按任一所选角色匹配，修改选择后需再�
   expect(screen.getByText("budget@example.com")).toBeVisible();
   await user.click(screen.getByRole("button", { name: "重置" }));
   expect(screen.getByText("owner@example.com")).toBeVisible();
+});
+
+it("成员查询和重置重新取数，按原条件筛选新数据且不越权读取角色", async () => {
+  const user = userEvent.setup();
+  const api = createIamApi({
+    listMembers: vi
+      .fn()
+      .mockResolvedValueOnce([member])
+      .mockResolvedValue([member, disabledMember]),
+  });
+  render(<MembersPage api={api} permissions={["members:read"]} />);
+  await screen.findByText("member@example.com");
+  await user.type(screen.getByLabelText("关键词"), "disabled{Enter}");
+  expect(await screen.findByText("disabled@example.com")).toBeVisible();
+  expect(screen.queryByText("member@example.com")).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "查询" }));
+  await waitFor(() => expect(screen.getByRole("button", { name: "重置" })).toBeEnabled());
+  await user.click(screen.getByRole("button", { name: "重置" }));
+  expect(api.listMembers).toHaveBeenCalledTimes(4);
+  expect(api.listRoles).not.toHaveBeenCalled();
+  expect(screen.getByText("member@example.com")).toBeVisible();
 });

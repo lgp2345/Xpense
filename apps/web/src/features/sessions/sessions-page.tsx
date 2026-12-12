@@ -1,5 +1,5 @@
 import type { PermissionKey } from "@xpense/shared";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { DataTableToolbar } from "@/components/data-table/toolbar";
 import { useClientTable } from "@/components/data-table/use-client-table";
 import { ListPageSkeleton } from "@/components/list-loading-state";
@@ -16,6 +16,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { useClientListQuery } from "@/hooks/use-client-list-query";
 import type { AuthApi } from "../../services/auth-api";
 import { webAuthApi } from "../../services/web-session";
 import { createSessionColumns } from "./session-columns";
@@ -43,46 +44,18 @@ export function SessionsPage({
   permissions,
   sessions,
 }: SessionsPageProps) {
-  const hasInitialSessions = sessions !== undefined;
-  const [sessionItems, setSessionItems] = useState(() => sessions ?? []);
-  const [isLoading, setIsLoading] = useState(!hasInitialSessions);
   const [isMutating, setIsMutating] = useState(false);
-  const [error, setError] = useState<PageError | null>(null);
-
-  async function refreshSessions() {
-    const nextSessions = await api.listSessions();
-    setSessionItems(nextSessions);
-  }
-
-  useEffect(() => {
-    if (hasInitialSessions) {
-      return;
-    }
-
-    let isActive = true;
-
-    void api
-      .listSessions()
-      .then((nextSessions) => {
-        if (isActive) {
-          setSessionItems(nextSessions);
-        }
-      })
-      .catch(() => {
-        if (isActive) {
-          setError({ message: "加载会话列表失败，请稍后重试。", retryLabel: "重试" });
-        }
-      })
-      .finally(() => {
-        if (isActive) {
-          setIsLoading(false);
-        }
-      });
-
-    return () => {
-      isActive = false;
-    };
-  }, [api, hasInitialSessions]);
+  const [operationError, setError] = useState<PageError | null>(null);
+  const list = useClientListQuery<SessionListItem[]>({
+    queryKey: ["iam", "sessions", currentSessionId],
+    queryFn: () => api.listSessions(),
+    initialData: sessions,
+    onSearch: () => setError(null),
+  });
+  const sessionItems = list.data ?? [];
+  const error =
+    operationError ??
+    (list.isError ? { message: "加载会话列表失败，请稍后重试。", retryLabel: "重试" } : null);
 
   async function runMutation(
     operation: () => Promise<void>,
@@ -107,7 +80,7 @@ export function SessionsPage({
       }
 
       try {
-        await refreshSessions();
+        await list.refresh();
       } catch {
         setError({ message: refreshError, retryLabel: "刷新列表" });
       }
@@ -132,19 +105,6 @@ export function SessionsPage({
       "全部会话已撤销，但列表刷新失败，请稍后刷新。",
       true,
     );
-  }
-
-  async function handleRetry() {
-    setError(null);
-    setIsLoading(true);
-
-    try {
-      await refreshSessions();
-    } catch {
-      setError({ message: "加载会话列表失败，请稍后重试。", retryLabel: "重试" });
-    } finally {
-      setIsLoading(false);
-    }
   }
 
   const canRevoke = permissions.includes("sessions:revoke");
@@ -188,19 +148,24 @@ export function SessionsPage({
           role="alert"
         >
           <span>{error.message}</span>
-          <Button size="sm" variant="outline" onClick={() => void handleRetry()}>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={list.isFetching || isMutating}
+            onClick={() => list.search()}
+          >
             {error.retryLabel}
           </Button>
         </div>
       ) : null}
 
-      {isLoading ? (
+      {list.isLoading ? (
         <ListPageSkeleton label="正在加载会话..." />
-      ) : sessionItems.length === 0 ? (
-        <p className="py-10 text-center text-sm text-muted-foreground">当前没有可管理的会话。</p>
       ) : (
         <>
           <DataTableToolbar
+            pending={list.isFetching || isMutating}
+            onSearch={list.search}
             table={table}
             searchPlaceholder="搜索..."
             filters={[
@@ -217,15 +182,23 @@ export function SessionsPage({
             ]}
           />
 
-          <SessionTable table={table} />
-          <Pagination
-            page={table.state.pagination.pageIndex + 1}
-            pageSize={table.state.pagination.pageSize}
-            total={table.getFilteredRowModel().rows.length}
-            pending={isMutating}
-            onPageChange={(page) => table.setPageIndex(page - 1)}
-            onPageSizeChange={(pageSize) => table.setPageSize(pageSize)}
-          />
+          {sessionItems.length === 0 ? (
+            <p className="py-10 text-center text-sm text-muted-foreground">
+              当前没有可管理的会话。
+            </p>
+          ) : (
+            <>
+              <SessionTable table={table} />
+              <Pagination
+                page={table.state.pagination.pageIndex + 1}
+                pageSize={table.state.pagination.pageSize}
+                total={table.getFilteredRowModel().rows.length}
+                pending={isMutating}
+                onPageChange={(page) => table.setPageIndex(page - 1)}
+                onPageSizeChange={(pageSize) => table.setPageSize(pageSize)}
+              />
+            </>
+          )}
         </>
       )}
     </main>

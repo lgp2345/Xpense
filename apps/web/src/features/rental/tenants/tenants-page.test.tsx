@@ -242,3 +242,11 @@ describe("TenantsPage", () => {
     status.resolve();
   });
 });
+
+it("租客列表重复提交规范化后的条件会重新读取", async () => {
+  const api = createApi();
+  renderPage({ api });
+  await screen.findByRole("link", { name: "张三" });
+  await userEvent.click(screen.getByRole("button", { name: "查询" }));
+  expect(api.listTenants).toHaveBeenCalledTimes(2);
+});
