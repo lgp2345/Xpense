@@ -552,3 +552,21 @@ it("引用历史行不执行操作，发送追问仅携带快照和序号", asyn
   await waitFor(() => expect(api.send).toHaveBeenCalledOnce());
   expect(api.send.mock.calls[0]?.[0].reference).toEqual({ snapshotId, ordinal: 2 });
 });
+it("复制可见文字，重新生成只提交来源消息标识", async () => {
+  const { api, panel, page } = historyPanel();
+  const record = page("已完成的回答");
+  api.history.mockResolvedValueOnce({
+    ...record,
+    items: [{ ...record.items[0], canRegenerate: true }],
+  });
+  const user = userEvent.setup();
+  render(panel(true));
+  await user.click(await screen.findByRole("button", { name: "复制消息" }));
+  expect(await navigator.clipboard.readText()).toBe("已完成的回答");
+  await user.click(screen.getByRole("button", { name: "重新生成" }));
+  await waitFor(() => expect(api.send).toHaveBeenCalledOnce());
+  const payload = api.send.mock.calls[0]?.[0];
+  expect(payload.regenerateMessageId).toBe(record.items[0]?.id);
+  expect(payload).not.toHaveProperty("text");
+  expect(payload).not.toHaveProperty("retryMessageId");
+});

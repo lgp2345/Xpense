@@ -35,6 +35,7 @@ export const sendSchema = z.union([
       .strictObject({ snapshotId: z.uuid(), ordinal: z.int().min(1).max(500) })
       .optional(),
   }),
+  z.strictObject({ ...sendBase, protocolVersion: z.literal(2), regenerateMessageId: z.uuid() }),
   z.strictObject({ ...sendBase, retryMessageId: z.uuid() }),
 ]);
 export type SendDto = z.output<typeof sendSchema>;

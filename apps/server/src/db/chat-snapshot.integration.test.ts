@@ -89,3 +89,63 @@ it.skipIf(!url)("快照按会话、本人和当前权限读取，保留原序号
     });
   });
 });
+
+it.skipIf(!url)("重新生成只追加回复，保留来源，幂等且不允许跨会话或重放预览", async () => {
+  if (!url) throw Error();
+  await withRentalPostgres(url, async (pg) => {
+    await pg.applyMigrations();
+    const userId = randomUUID(),
+      conversationId = randomUUID();
+    await pg.client`INSERT INTO users(id,username,password_hash) VALUES (${userId},'replay-test','unused')`;
+    const owner = {
+      userId,
+      space: "personal" as const,
+      organizationId: null,
+      viewer: { isSuperAdmin: true, permissions: [] },
+    };
+    const history = new AiChatRepository(pg.db),
+      repo = new ChatGenerationRepository(pg.db);
+    await history.create(owner, conversationId);
+    const base = {
+      conversationId,
+      space: owner.space,
+      protocolVersion: 2 as const,
+      clientRequestId: randomUUID(),
+    };
+    const first = await pg.db.transaction((tx) =>
+      repo.reserve(tx, owner, { ...base, text: "本月支出" }),
+    );
+    const queries = [{ name: "personal_monthly", input: { month: "2026-11" } }];
+    await repo.recordReads(first.message.id, queries);
+    await repo.save(first.message.id, "原月报", "completed");
+    const input = { ...base, regenerateMessageId: first.message.id, clientRequestId: randomUUID() };
+    const run = await pg.db.transaction((tx) => repo.reserve(tx, owner, input));
+    expect(run).toMatchObject({ question: "本月支出", replay: queries });
+    await repo.save(run.message.id, "新月报", "completed");
+    expect((await pg.db.transaction((tx) => repo.reserve(tx, owner, input))).kind).toBe("replay");
+    const page = await history.history(
+      owner,
+      { space: owner.space, conversationId, pageSize: 10 },
+      owner.viewer,
+    );
+    expect(page.items.map((m) => m.content)).toEqual(["本月支出", "原月报", "新月报"]);
+    expect(page.items[2]).toMatchObject({
+      sourceMessageId: first.message.id,
+      originQuestionId: page.items[0]?.id,
+    });
+    await expect(
+      pg.db.transaction((tx) =>
+        repo.reserve(tx, owner, {
+          ...input,
+          regenerateMessageId: run.message.id,
+          clientRequestId: randomUUID(),
+        }),
+      ),
+    ).rejects.toMatchObject({ status: 404 });
+    const other = randomUUID();
+    await history.create(owner, other);
+    await expect(
+      pg.db.transaction((tx) => repo.reserve(tx, owner, { ...input, conversationId: other })),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+});

@@ -28,6 +28,9 @@ export function mockChatGenerationStorage(repo: ChatGenerationRepository) {
         containsContact: false,
         selection: null,
         terminationReason: null,
+        originQuestionId: null,
+        sourceMessageId: null,
+        readQueries: null,
         createdAt: new Date(),
         updatedAt: new Date(),
       };

@@ -26,6 +26,7 @@ import { Spinner } from "@/components/ui/spinner";
 import type { AiChatApi } from "@/services/ai-chat-api";
 import { ChatBlockView, type ChatReference } from "./chat-block";
 import { ChatComposer } from "./chat-composer";
+import { ChatMessageActions } from "./chat-message-actions";
 import type { ChatStreams } from "./chat-streams";
 
 type Props = {
@@ -132,7 +133,10 @@ function ChatThreadContent({ visible, identity, space, conversationId, api, stre
   const busy = run?.running || last?.status === "generating";
   const canSend = !busy && history.isSuccess;
   function send(
-    value: { text: string; reference?: ChatReference } | { retryMessageId: string },
+    value:
+      | { text: string; reference?: ChatReference }
+      | { retryMessageId: string }
+      | { regenerateMessageId: string },
     requestId: string = crypto.randomUUID(),
   ) {
     if (!canSend) return;
@@ -226,6 +230,11 @@ function ChatThreadContent({ visible, identity, space, conversationId, api, stre
                       onSelect={setReference}
                     />
                   ))}
+                  <ChatMessageActions
+                    message={message}
+                    disabled={!canSend}
+                    onRegenerate={() => send({ regenerateMessageId: message.id })}
+                  />
                 </MessageScrollerItem>
               );
             })}
@@ -236,18 +245,21 @@ function ChatThreadContent({ visible, identity, space, conversationId, api, stre
                 </Alert>
               </MessageScrollerItem>
             )}
-            {!busy && last && (last.status === "failed" || last.status === "interrupted") && (
-              <MessageScrollerItem>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => send({ retryMessageId: last.id })}
-                >
-                  <RotateCcw />
-                  重试回复
-                </Button>
-              </MessageScrollerItem>
-            )}
+            {!busy &&
+              last &&
+              !last.sourceMessageId &&
+              (last.status === "failed" || last.status === "interrupted") && (
+                <MessageScrollerItem>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => send({ retryMessageId: last.id })}
+                  >
+                    <RotateCcw />
+                    重试回复
+                  </Button>
+                </MessageScrollerItem>
+              )}
             {!busy && showRun && run.question && !run.messageId && (
               <MessageScrollerItem>
                 <Button

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import type { ChatMessageStatus, ChatSend, PermissionKey } from "@xpense/shared";
 import { and, desc, eq, sql } from "drizzle-orm";
@@ -8,6 +9,7 @@ import { chatMessages as messages, chatConversations as threads } from "../../db
 import { owned, turnPermissions } from "./ai-chat.repository.js";
 import { interruptExpired } from "./chat-expiry.js";
 import { type ObjectRef, referenceAt } from "./chat-references.js";
+import { type ReadQuery, replaySource } from "./chat-replay.js";
 import { type ChatReplyAccess, canReadReply } from "./chat-reply-access.js";
 import { readSnapshot } from "./chat-snapshot.repository.js";
 import type { ChatOwner } from "./chat-space.js";
@@ -22,6 +24,7 @@ export type NewChatRun = {
   history: ChatMessageRow[];
   reference?: ObjectRef;
   permissions?: PermissionKey[];
+  replay?: ReadQuery[];
 };
 
 type ChatGenerationReservation =
@@ -77,7 +80,19 @@ export class ChatGenerationRepository {
     let question: string;
     let reference: ObjectRef | undefined;
     let permissions: PermissionKey[] = [];
-    if ("text" in input) {
+    let originQuestionId: string | undefined,
+      sourceMessageId: string | undefined,
+      replay: ReadQuery[] | undefined;
+    if ("regenerateMessageId" in input) {
+      const original = await replaySource(tx, owner, conversationId, input.regenerateMessageId);
+      originQuestionId = original.question.id;
+      sourceMessageId = original.source.id;
+      question = original.question.content;
+      permissions = original.source.requiredPermissions;
+      replay = original.queries;
+      history = rows.filter((row) => row.sequence < original.question.sequence);
+    } else if ("text" in input) {
+      originQuestionId = randomUUID();
       if (input.reference) {
         const result = await readSnapshot(tx, owner, {
           conversationId,
@@ -92,6 +107,7 @@ export class ChatGenerationRepository {
         clientRequestId,
         sequence: ++sequence,
         role: "user",
+        id: originQuestionId,
         content: question,
         selection: input.reference,
         requiredPermissions: permissions,
@@ -101,12 +117,14 @@ export class ChatGenerationRepository {
       if (
         !last ||
         last.id !== input.retryMessageId ||
+        last.sourceMessageId ||
         last.terminationReason === "disconnect" ||
         !(last.status === "failed" || last.status === "interrupted")
       )
         throw new ConflictException("仅可重试最近一条中断或失败的回复");
       const [user] = await tx
         .select({
+          id: messages.id,
           selection: messages.selection,
           sequence: messages.sequence,
           content: messages.content,
@@ -128,6 +146,7 @@ export class ChatGenerationRepository {
         reference = referenceAt(result.snapshot.rows, selected.ordinal);
         permissions = result.permissions;
       }
+      originQuestionId = user.id;
       question = user.content;
       history = rows.filter((row) => row.sequence < user.sequence);
     }
@@ -138,6 +157,8 @@ export class ChatGenerationRepository {
         clientRequestId,
         sequence: ++sequence,
         role: "assistant",
+        originQuestionId,
+        sourceMessageId,
         requiredPermissions: permissions,
         status: "generating",
       })
@@ -156,6 +177,7 @@ export class ChatGenerationRepository {
       question,
       history,
       ...(reference ? { reference, permissions } : {}),
+      ...(replay ? { replay, permissions } : {}),
     };
   }
   /** 在访问租赁服务前通过同一条条件更新固定组织，禁止并发换绑。 */
@@ -173,6 +195,18 @@ export class ChatGenerationRepository {
       )
       .returning({ id: threads.id });
     if (!bound) throw new NotFoundException("会话不存在");
+  }
+  async recordReads(id: string, readQueries: ReadQuery[]) {
+    await this.db
+      .update(messages)
+      .set({ readQueries })
+      .where(
+        and(
+          eq(messages.id, id),
+          eq(messages.status, "generating"),
+          eq(messages.containsContact, false),
+        ),
+      );
   }
   async requestStop(owner: ChatOwner, conversationId: string, requestId: string) {
     const [reply] = await this.db

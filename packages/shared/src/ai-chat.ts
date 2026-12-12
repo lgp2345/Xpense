@@ -49,6 +49,7 @@ export type ChatMessage = {
   blocks?: ChatBlock[];
   originQuestionId?: string;
   sourceMessageId?: string;
+  canRegenerate?: boolean;
   sequence: number;
   role: "user" | "assistant";
   content: string;
@@ -64,6 +65,7 @@ export type ChatSend = {
 } & (
   | { text: string; reference?: { snapshotId: string; ordinal: number } }
   | { retryMessageId: string }
+  | { regenerateMessageId: string }
 );
 export type ChatEvent =
   | { type: "start"; conversationId: string; messageId: string; clientRequestId: string }

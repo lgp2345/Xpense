@@ -37,8 +37,8 @@ export function owned(owner: ChatOwner, id?: string) {
 // 跨页读取提问时，一并校验该问题所有回复（含重试）的权限。
 export const turnPermissions = sql<PermissionKey[]>`CASE WHEN ${messages.role}='user' THEN ARRAY(
 SELECT DISTINCT unnest(r.required_permissions) FROM chat_messages r
-WHERE r.conversation_id=chat_messages.conversation_id AND r.sequence>=chat_messages.sequence
-AND r.sequence<COALESCE((SELECT min(q.sequence) FROM chat_messages q WHERE q.conversation_id=chat_messages.conversation_id AND q.role='user' AND q.sequence>chat_messages.sequence),2147483647)
+WHERE r.conversation_id=chat_messages.conversation_id AND (r.origin_question_id=chat_messages.id OR (r.origin_question_id IS NULL AND r.sequence>=chat_messages.sequence
+AND r.sequence<COALESCE((SELECT min(q.sequence) FROM chat_messages q WHERE q.conversation_id=chat_messages.conversation_id AND q.role='user' AND q.sequence>chat_messages.sequence),2147483647)))
 ) ELSE ${messages.requiredPermissions} END`;
 function visibleTitle(owner: ChatOwner) {
   return owner.viewer?.isSuperAdmin
@@ -103,6 +103,9 @@ export class AiChatRepository {
     const rows = await this.db
       .select({
         id: messages.id,
+        originQuestionId: messages.originQuestionId,
+        sourceMessageId: messages.sourceMessageId,
+        canRegenerate: sql<boolean>`(${messages.readQueries} IS NOT NULL AND ${messages.status}='completed' AND NOT ${messages.containsContact})`,
         sequence: messages.sequence,
         clientRequestId: messages.clientRequestId,
         role: messages.role,
@@ -130,11 +133,27 @@ export class AiChatRepository {
     const more = rows.length > input.pageSize;
     if (more) rows.pop();
     rows.reverse();
-    const items = rows.map(({ requiredPermissions, blocks, ...message }) => ({
-      ...(blocks && canReadReply(authContext, requiredPermissions) ? { blocks } : {}),
-      ...message,
-      content: visibleReplyContent(authContext, requiredPermissions, message.content),
-    }));
+    const items = rows.map(
+      ({
+        requiredPermissions,
+        blocks,
+        originQuestionId,
+        sourceMessageId,
+        canRegenerate,
+        ...message
+      }) => ({
+        ...(canReadReply(authContext, requiredPermissions)
+          ? {
+              ...(originQuestionId ? { originQuestionId } : {}),
+              ...(sourceMessageId ? { sourceMessageId } : {}),
+              ...(canRegenerate ? { canRegenerate } : {}),
+            }
+          : {}),
+        ...(blocks && canReadReply(authContext, requiredPermissions) ? { blocks } : {}),
+        ...message,
+        content: visibleReplyContent(authContext, requiredPermissions, message.content),
+      }),
+    );
     return { items, beforeSequence: more ? (items[0]?.sequence ?? null) : null };
   }
 }

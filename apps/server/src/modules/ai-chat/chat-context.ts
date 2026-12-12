@@ -10,7 +10,12 @@ import {
 import { isExplicitContactFollowUp } from "./rental-contact-access.js";
 
 type ContextRow = Pick<ChatMessage, "role" | "content" | "status"> &
-  ChatReplyAccess & { selection: unknown };
+  ChatReplyAccess & {
+    selection: unknown;
+    id?: string;
+    originQuestionId?: string | null;
+    sourceMessageId?: string | null;
+  };
 
 /** 按完整问答裁剪，权限随入选的答复传递。只有紧邻的上一轮能提供消歧候选。 */
 export function selectChatContext(
@@ -21,7 +26,12 @@ export function selectChatContext(
   const turns: { question: string; reply: ContextRow }[] = [];
   let pending: string | undefined;
   let latest: ContextRow | undefined;
+  const questions = new Map(
+    rows.filter((row) => row.role === "user" && row.id).map((row) => [row.id, row.content]),
+  );
   for (const row of rows) {
+    if (row.sourceMessageId)
+      pending = row.originQuestionId ? questions.get(row.originQuestionId) : undefined;
     if (row.role === "user") {
       pending = row.content;
     } else if (pending !== undefined && row.status === "completed") {

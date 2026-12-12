@@ -7,6 +7,8 @@ import { fileURLToPath } from "node:url";
 const firstMigration = "20260704154322_pink_sauron";
 const firstHash = "ddb4761829e97154667c6f07f4a0e2183b0194e33545a73d86949ae8234d41c0";
 const reviewedHashes: Record<string, string> = {
+  "20261212210048_chat_read_replay":
+    "6fdc92481277da955457432ce2750a917232647801da2c0e01301314fa680a99",
   "20261212205713_chat_stop_reason":
     "89d790f31eb34a37069da2943cbe059915e33b2ba1126474ee2b9179bbeb07f0",
   "20261212204746_chat_snapshots":
@@ -118,9 +120,9 @@ export async function copyRentalMigrationCorpus(
   const root = fileURLToPath(new URL("../db/migrations/", import.meta.url));
   const names = (await readdir(root)).filter((name) => /^\d{14}_/.test(name)).sort();
   if (
-    names.length !== 34 ||
+    names.length !== 35 ||
     names[0] !== firstMigration ||
-    names.at(-1) !== "20261212205713_chat_stop_reason"
+    names.at(-1) !== "20261212210048_chat_read_replay"
   ) {
     throw new Error("迁移目录已变化，须重新核对演练范围");
   }
