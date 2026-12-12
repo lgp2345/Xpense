@@ -52,3 +52,17 @@ it("空间快照只保存白名单投影，不保留联系人和任意输入", (
   });
   expect(JSON.stringify(data)).not.toContain("隐藏");
 });
+it("租客卡片不包含证件和联系方式", () => {
+  const data = projectRentalSnapshot(
+    "list_tenants",
+    {},
+    {
+      items: [{ id: "a", name: "同名", contractCount: 2, phone: "隐藏", documentNumber: "隐藏" }],
+      total: 1,
+      page: 1,
+      pageSize: 20,
+    },
+  );
+  expect(data?.rows[0]?.cells).toEqual(["同名", "2"]);
+  expect(JSON.stringify(data)).not.toContain("隐藏");
+});

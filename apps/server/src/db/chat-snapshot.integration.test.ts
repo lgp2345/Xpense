@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, it } from "vitest";
 import { AiChatRepository } from "../modules/ai-chat/ai-chat.repository.js";
+import { ChatGenerationRepository } from "../modules/ai-chat/chat-generation.repository.js";
 import { ChatSnapshotRepository } from "../modules/ai-chat/chat-snapshot.repository.js";
 import { rentalTestDatabaseUrl } from "../test/rental-postgres-corpus.js";
 import { withRentalPostgres } from "../test/rental-postgres-harness.js";
@@ -29,7 +30,7 @@ it.skipIf(!url)("快照按会话、本人和当前权限读取，保留原序号
       id: messageId,
       sequence: 1,
       role: "assistant",
-      status: "generating",
+      status: "completed",
       clientRequestId: randomUUID(),
       requiredPermissions: ["rental_spaces:read"],
     });
@@ -63,5 +64,28 @@ it.skipIf(!url)("快照按会话、本人和当前权限读取，保留原序号
     await expect(
       repo.page({ ...owner, viewer: { isSuperAdmin: false, permissions: [] } }, input),
     ).rejects.toThrow();
+    const generation = new ChatGenerationRepository(pg.db);
+    const send = {
+      space: owner.space,
+      clientRequestId: randomUUID(),
+      conversationId,
+      text: "查看这一项",
+      reference: { snapshotId: id, ordinal: 2 },
+    };
+    await expect(
+      pg.db.transaction((tx) =>
+        generation.reserve(
+          tx,
+          { ...owner, viewer: { permissions: [], isSuperAdmin: false } },
+          send,
+        ),
+      ),
+    ).rejects.toMatchObject({ status: 404 });
+    const run = await pg.db.transaction((tx) => generation.reserve(tx, owner, send));
+    expect(run).toMatchObject({
+      kind: "new",
+      reference: rows[1]?.ref,
+      permissions: ["rental_spaces:read"],
+    });
   });
 });

@@ -61,7 +61,10 @@ export type ChatSend = {
   space: ChatSpace;
   conversationId: string;
   clientRequestId: string;
-} & ({ text: string } | { retryMessageId: string });
+} & (
+  | { text: string; reference?: { snapshotId: string; ordinal: number } }
+  | { retryMessageId: string }
+);
 export type ChatEvent =
   | { type: "start"; conversationId: string; messageId: string; clientRequestId: string }
   | { type: "block"; messageId: string; block: ChatBlock }

@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/message-scroller";
 import { Spinner } from "@/components/ui/spinner";
 import type { AiChatApi } from "@/services/ai-chat-api";
+import { ChatBlockView, type ChatReference } from "./chat-block";
 import { ChatComposer } from "./chat-composer";
 import type { ChatStreams } from "./chat-streams";
 
@@ -53,9 +54,12 @@ function ChatThreadContent({ visible, identity, space, conversationId, api, stre
   const requiresRecheck = space !== "platform";
   const mount = useId();
   // 在渲染历史前切换查询键，避免重开首帧读取旧缓存。输入框保持挂载以保留草稿。
+  const [reference, setReference] = useState<ChatReference>();
   const [view, setView] = useState({ visible, cycle: 0, requestId: "" });
-  if (requiresRecheck && view.visible !== visible)
+  if (requiresRecheck && view.visible !== visible) {
+    setReference(undefined);
     setView({ visible, cycle: view.cycle + 1, requestId: "" });
+  }
   const local = !requiresRecheck || run?.requestId === view.requestId;
   const history = useInfiniteQuery({
     queryKey: [
@@ -123,7 +127,7 @@ function ChatThreadContent({ visible, identity, space, conversationId, api, stre
   const busy = run?.running || last?.status === "generating";
   const canSend = !busy && history.isSuccess;
   function send(
-    value: { text: string } | { retryMessageId: string },
+    value: { text: string; reference?: ChatReference } | { retryMessageId: string },
     requestId: string = crypto.randomUUID(),
   ) {
     if (!canSend) return;
@@ -205,6 +209,17 @@ function ChatThreadContent({ visible, identity, space, conversationId, api, stre
                     content={message.content}
                     status={message.status}
                   />
+                  {message.blocks?.map((block, i) => (
+                    <ChatBlockView
+                      key={
+                        "snapshotId" in block && block.snapshotId
+                          ? block.snapshotId
+                          : `${message.id}-${i}`
+                      }
+                      block={block}
+                      onSelect={setReference}
+                    />
+                  ))}
                 </MessageScrollerItem>
               );
             })}
@@ -248,6 +263,11 @@ function ChatThreadContent({ visible, identity, space, conversationId, api, stre
           title="回到最新消息"
         />
       </MessageScroller>
+      {reference && (
+        <Button variant="ghost" size="sm" onClick={() => setReference(undefined)}>
+          已引用第 {reference.ordinal} 项 · 取消引用
+        </Button>
+      )}
       <ChatComposer
         disabledReason={
           busy
@@ -259,7 +279,10 @@ function ChatThreadContent({ visible, identity, space, conversationId, api, stre
                 : undefined
         }
         running={Boolean(run?.running)}
-        onSend={(text) => send({ text })}
+        onSend={(text) => {
+          send({ text, ...(reference ? { reference } : {}) });
+          setReference(undefined);
+        }}
         onStop={() => streams.stop(key)}
       />
     </>

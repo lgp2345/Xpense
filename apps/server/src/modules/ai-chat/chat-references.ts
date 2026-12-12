@@ -60,6 +60,24 @@ export function projectRentalSnapshot(
   input: unknown,
   content: unknown,
 ): SnapshotInput | undefined {
+  if (Object.hasOwn(projections, source)) {
+    const projection = projections[source];
+    if (!projection) return;
+    const { page, pageSize, total, items } = projectedPage.parse(content);
+    const selected = queryFields.parse(input);
+    const dates = resolvedDates.parse(content);
+
+    return {
+      source,
+      total,
+      filters: { ...selected, ...dates, page, pageSize },
+      columns: Object.values(projection.columns),
+      rows: items.map((item) => ({
+        ref: { kind: projection.kind, id: item.id },
+        cells: Object.keys(projection.columns).map((key) => displayCell(key, item[key])),
+      })),
+    };
+  }
   if (!["list_properties", "search_spaces", "list_available_spaces"].includes(source)) return;
   const selected = filters.parse(input);
   const { page, pageSize, total } = pageInfo.parse(content);
@@ -81,4 +99,54 @@ export function projectRentalSnapshot(
       cells: [[s.propertyName, ...s.path.map((node) => node.name)].filter(Boolean).join(" / ")],
     })),
   };
+}
+
+const queryFields = filters.extend({
+  id: z.string().optional(),
+  kind: z.string().optional(),
+  categoryKey: z.string().optional(),
+  dateFrom: z.string().optional(),
+  dateTo: z.string().optional(),
+  originalEntryId: z.string().optional(),
+  billId: z.string().optional(),
+  settlementId: z.string().optional(),
+  contractId: z.string().optional(),
+  spaceId: z.string().optional(),
+  status: z.string().optional(),
+});
+const resolvedDates = z.object({ dateFrom: z.string().optional(), dateTo: z.string().optional() });
+const projectedPage = pageInfo.extend({ items: z.array(z.looseObject({ id: z.string() })) });
+const cash = {
+  kind: "cash",
+  columns: { occurredOn: "日期", kind: "类型", amountMinor: "原币最小单位", revoked: "已撤销" },
+};
+const projections: Record<string, { kind: string; columns: Record<string, string> }> = {
+  list_tenants: { kind: "tenant", columns: { name: "租客", contractCount: "合同数" } },
+  list_bills: {
+    kind: "bill",
+    columns: { billNumber: "账单号", currencyCode: "币种", amountMinor: "金额（最小单位）" },
+  },
+  list_contracts: {
+    kind: "contract",
+    columns: { contractNumber: "合同号", propertyName: "房产", startDate: "开始", endDate: "结束" },
+  },
+  list_personal_entries: {
+    kind: "entry",
+    columns: { occurredOn: "日期", kind: "类型", currencyCode: "币种", amountMinor: "金额（分）" },
+  },
+  list_bill_cash: cash,
+  list_settlement_cash: cash,
+};
+function displayCell(key: string, value: unknown) {
+  if (key === "kind" && typeof value === "string") {
+    const labels: Record<string, string> = {
+      receipt: "收款",
+      refund: "退款",
+      income: "收入",
+      expense: "支出",
+    };
+    return labels[value] ?? "—";
+  }
+  if (typeof value === "boolean") return value ? "是" : "否";
+  return typeof value === "string" || typeof value === "number" ? String(value) : "—";
 }

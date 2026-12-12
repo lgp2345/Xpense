@@ -95,6 +95,12 @@ export class ChatGenerationService {
     signal: AbortSignal,
   ) {
     const context = selectChatContext(run.history, run.question, auth);
+    if (run.reference) {
+      context.access.requiredPermissions = [
+        ...new Set([...context.access.requiredPermissions, ...(run.permissions ?? [])]),
+      ];
+      context.selection = null;
+    }
     if (context.access.requiredPermissions.length) {
       await this.repository.recordReplyAccess(run.message.id, context.access);
     }
@@ -119,6 +125,11 @@ export class ChatGenerationService {
         : undefined,
       input.protocolVersion === 2,
     );
+    if (run.reference)
+      options.systemGuidance +=
+        "\n本次明确引用的历史对象为 " +
+        JSON.stringify(run.reference) +
+        "。只用于重新查询该对象的最新状态，不沿用旧筛选，不显示内部标识。";
     yield* this.model.streamWithTools(context.messages, options, signal);
   }
 }

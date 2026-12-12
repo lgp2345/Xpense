@@ -28,7 +28,13 @@ const sendBase = {
   clientRequestId: z.uuid(),
 };
 export const sendSchema = z.union([
-  z.strictObject({ ...sendBase, text: z.string().trim().min(1).max(8000) }),
+  z.strictObject({
+    ...sendBase,
+    text: z.string().trim().min(1).max(8000),
+    reference: z
+      .strictObject({ snapshotId: z.uuid(), ordinal: z.int().min(1).max(500) })
+      .optional(),
+  }),
   z.strictObject({ ...sendBase, retryMessageId: z.uuid() }),
 ]);
 export type SendDto = z.output<typeof sendSchema>;

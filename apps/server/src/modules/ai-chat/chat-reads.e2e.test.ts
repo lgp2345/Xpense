@@ -8,6 +8,7 @@ import { ContractReferenceService } from "../rental/contract-reference.service.j
 import { RentalCashService } from "../rental/rental-cash.service.js";
 import { TenantsService } from "../rental/tenants.service.js";
 import { ChatGenerationRepository } from "./chat-generation.repository.js";
+import { ChatSnapshotRepository } from "./chat-snapshot.repository.js";
 import { scopeNotice } from "./chat-tool-scope.js";
 import { RentalChatToolsService } from "./rental-chat-tools.service.js";
 
@@ -16,6 +17,7 @@ it("口径不明先澄清", () => expect(scopeNotice("上个月收了多少？")
 it("本人退款与组织租客分开，查询前重鉴权，拒绝模型传入用户，租客不含联系方式证件", async () => {
   const { app } = await createTestApp();
   try {
+    vi.spyOn(app.get(ChatSnapshotRepository), "save").mockResolvedValue(randomUUID());
     const auth: SessionAuthContext = {
       accessScope: "organization",
       userId: randomUUID(),
@@ -102,6 +104,7 @@ it("本人退款与组织租客分开，查询前重鉴权，拒绝模型传入�
 it("账单读取权限只能查询账单流水，隐藏撤销原因和操作人", async () => {
   const { app } = await createTestApp();
   try {
+    vi.spyOn(app.get(ChatSnapshotRepository), "save").mockResolvedValue(randomUUID());
     const auth: SessionAuthContext = {
       userId: randomUUID(),
       sessionId: randomUUID(),

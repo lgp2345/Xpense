@@ -1,14 +1,18 @@
 import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import type { ChatMessageStatus, ChatSend, PermissionKey } from "@xpense/shared";
 import { and, desc, eq, sql } from "drizzle-orm";
+import { z } from "zod";
 import type { AppDb, AppDbTransaction } from "../../db/db.module.js";
 import { DB } from "../../db/db.tokens.js";
 import { chatMessages as messages, chatConversations as threads } from "../../db/schema/ai-chat.js";
 import { owned, turnPermissions } from "./ai-chat.repository.js";
 import { interruptExpired } from "./chat-expiry.js";
+import { type ObjectRef, referenceAt } from "./chat-references.js";
 import { type ChatReplyAccess, canReadReply } from "./chat-reply-access.js";
+import { readSnapshot } from "./chat-snapshot.repository.js";
 import type { ChatOwner } from "./chat-space.js";
 
+const storedReference = z.strictObject({ snapshotId: z.uuid(), ordinal: z.int().positive() });
 type ChatMessageRow = typeof messages.$inferSelect;
 
 export type NewChatRun = {
@@ -16,6 +20,8 @@ export type NewChatRun = {
   message: Pick<ChatMessageRow, "id">;
   question: string;
   history: ChatMessageRow[];
+  reference?: ObjectRef;
+  permissions?: PermissionKey[];
 };
 
 type ChatGenerationReservation =
@@ -69,7 +75,17 @@ export class ChatGenerationRepository {
     let history = rows;
     let sequence = last?.sequence ?? 0;
     let question: string;
+    let reference: ObjectRef | undefined;
+    let permissions: PermissionKey[] = [];
     if ("text" in input) {
+      if (input.reference) {
+        const result = await readSnapshot(tx, owner, {
+          conversationId,
+          snapshotId: input.reference.snapshotId,
+        });
+        reference = referenceAt(result.snapshot.rows, input.reference.ordinal);
+        permissions = result.permissions;
+      }
       question = input.text;
       await tx.insert(messages).values({
         conversationId,
@@ -77,6 +93,8 @@ export class ChatGenerationRepository {
         sequence: ++sequence,
         role: "user",
         content: question,
+        selection: input.reference,
+        requiredPermissions: permissions,
         status: "completed",
       });
     } else {
@@ -88,6 +106,7 @@ export class ChatGenerationRepository {
         throw new ConflictException("仅可重试最近一条中断或失败的回复");
       const [user] = await tx
         .select({
+          selection: messages.selection,
           sequence: messages.sequence,
           content: messages.content,
           requiredPermissions: turnPermissions,
@@ -99,6 +118,15 @@ export class ChatGenerationRepository {
       if (!user) throw new ConflictException("原问题不存在");
       if (owner.viewer && !canReadReply(owner.viewer, user.requiredPermissions))
         throw new NotFoundException("原问题不存在");
+      if (user.selection) {
+        const selected = storedReference.parse(user.selection);
+        const result = await readSnapshot(tx, owner, {
+          conversationId,
+          snapshotId: selected.snapshotId,
+        });
+        reference = referenceAt(result.snapshot.rows, selected.ordinal);
+        permissions = result.permissions;
+      }
       question = user.content;
       history = rows.filter((row) => row.sequence < user.sequence);
     }
@@ -109,6 +137,7 @@ export class ChatGenerationRepository {
         clientRequestId,
         sequence: ++sequence,
         role: "assistant",
+        requiredPermissions: permissions,
         status: "generating",
       })
       .returning({ id: messages.id });
@@ -120,7 +149,13 @@ export class ChatGenerationRepository {
         ...(!last ? { title: Array.from(question).slice(0, 24).join("") } : {}),
       })
       .where(eq(threads.id, conversationId));
-    return { kind: "new", message: reply, question, history };
+    return {
+      kind: "new",
+      message: reply,
+      question,
+      history,
+      ...(reference ? { reference, permissions } : {}),
+    };
   }
   /** 在访问租赁服务前通过同一条条件更新固定组织，禁止并发换绑。 */
   async bindOrganization(owner: ChatOwner, conversationId: string, replyId: string) {

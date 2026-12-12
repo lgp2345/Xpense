@@ -521,3 +521,25 @@ it("个人混合会话重开时先隐藏旧标题，等待服务端重新鉴权"
   pending.resolve(list("已隐藏标题"));
   await screen.findByText("已隐藏标题");
 });
+
+it("引用历史行不执行操作，发送追问仅携带快照和序号", async () => {
+  const { api, panel, page } = historyPanel("personal");
+  const snapshotId = crypto.randomUUID();
+  const record = page("当前可租房间");
+  api.history.mockResolvedValueOnce({
+    ...record,
+    items: [
+      {
+        ...record.items[0],
+        blocks: [{ type: "table", snapshotId, columns: ["房间"], rows: [["甲"], ["乙"]] }],
+      },
+    ],
+  });
+  render(panel(true));
+  fireEvent.click(await screen.findByText("第2项"));
+  expect(api.send).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "查看详情" } });
+  fireEvent.click(screen.getByRole("button", { name: "发送" }));
+  await waitFor(() => expect(api.send).toHaveBeenCalledOnce());
+  expect(api.send.mock.calls[0]?.[0].reference).toEqual({ snapshotId, ordinal: 2 });
+});

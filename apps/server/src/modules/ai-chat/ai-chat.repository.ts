@@ -112,7 +112,7 @@ export class AiChatRepository {
         blocks: sql<ChatBlock[] | null>`(SELECT jsonb_agg(jsonb_build_object(
          'type','table','snapshotId',s.id,'columns',s.columns,'total',s.total,'truncated',s.truncated,
          'queriedAt',to_char(s.queried_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
-         'rows',coalesce((select jsonb_agg(e.value->'cells' order by e.ordinality) from jsonb_array_elements(s.rows) with ordinality e where e.ordinality<=5),'[]'::jsonb)
+         'rows',coalesce((select jsonb_agg(e.value->'cells' order by e.ordinality) from jsonb_array_elements(s.rows) with ordinality e where e.ordinality<=500),'[]'::jsonb)
         ) ORDER BY s.queried_at,s.id) FROM chat_snapshots s WHERE s.message_id=chat_messages.id AND NOT chat_messages.contains_contact)`,
       })
       .from(messages)

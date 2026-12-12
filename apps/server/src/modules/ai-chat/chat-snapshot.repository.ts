@@ -1,6 +1,6 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { and, eq } from "drizzle-orm";
-import type { AppDb } from "../../db/db.module.js";
+import type { AppDb, AppDbExecutor } from "../../db/db.module.js";
 import { DB } from "../../db/db.tokens.js";
 import {
   chatMessages as messages,
@@ -34,25 +34,8 @@ export class ChatSnapshotRepository {
     if (!row) throw new Error("保存查询快照失败");
     return row.id;
   }
-  private async read(owner: ChatOwner, input: Lookup) {
-    const [result] = await this.db
-      .select({ snapshot: snapshots, permissions: messages.requiredPermissions })
-      .from(snapshots)
-      .innerJoin(messages, eq(messages.id, snapshots.messageId))
-      .innerJoin(threads, eq(threads.id, messages.conversationId))
-      .where(
-        and(
-          eq(snapshots.id, input.snapshotId),
-          owned(owner, input.conversationId),
-          eq(messages.containsContact, false),
-        ),
-      );
-    if (!result || !owner.viewer || !canReadReply(owner.viewer, result.permissions))
-      throw new NotFoundException("历史查询不存在");
-    return result.snapshot;
-  }
   async page(owner: ChatOwner, input: Lookup & { page: number; pageSize: number }) {
-    const data = await this.read(owner, input);
+    const { snapshot: data } = await readSnapshot(this.db, owner, input);
     const start = (input.page - 1) * input.pageSize;
     return {
       snapshotId: data.id,
@@ -68,6 +51,23 @@ export class ChatSnapshotRepository {
     };
   }
   async resolveReference(owner: ChatOwner, input: Lookup, ordinal: number) {
-    return referenceAt((await this.read(owner, input)).rows, ordinal);
+    return referenceAt((await readSnapshot(this.db, owner, input)).snapshot.rows, ordinal);
   }
+}
+export async function readSnapshot(db: AppDbExecutor, owner: ChatOwner, input: Lookup) {
+  const [result] = await db
+    .select({ snapshot: snapshots, permissions: messages.requiredPermissions })
+    .from(snapshots)
+    .innerJoin(messages, eq(messages.id, snapshots.messageId))
+    .innerJoin(threads, eq(threads.id, messages.conversationId))
+    .where(
+      and(
+        eq(snapshots.id, input.snapshotId),
+        owned(owner, input.conversationId),
+        eq(messages.containsContact, false),
+      ),
+    );
+  if (!result || !owner.viewer || !canReadReply(owner.viewer, result.permissions))
+    throw new NotFoundException("历史查询不存在");
+  return result;
 }

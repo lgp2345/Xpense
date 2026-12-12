@@ -149,6 +149,10 @@ export class RentalChatToolsService {
         if (personal?.definitions.some((t) => t.name === name)) {
           const result = await personal.execute(context.authContext, name, input);
           signal.throwIfAborted();
+          if ("items" in result && !dependencies.containsContact) {
+            const snapshot = projectRentalSnapshot(name, input, result);
+            if (snapshot) await this.snapshots.save(replyId, snapshot);
+          }
           return result;
         }
         if (needsRoomChoice(context, name, input))
