@@ -74,8 +74,11 @@ export class OpenAiChatModel implements ChatModel {
       configuration: {
         baseURL: this.config.env.OPEN_API_BASE_URL,
         fetch: (input, init) =>
-          observeOutbound(this.config.env.logging, init?.signal ?? undefined, () =>
-            fetch(input, init),
+          observeOutbound(
+            this.config.env.logging,
+            init?.signal ?? undefined,
+            () => fetch(input, init),
+            init?.body,
           ),
       },
     });

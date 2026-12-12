@@ -1,13 +1,23 @@
+import { Logger } from "@nestjs/common";
 import { afterEach, expect, it, vi } from "vitest";
 import { createTestApp } from "../../test/create-test-app.js";
 import { CHAT_MODEL, type ChatModel } from "./chat-model.js";
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
 
-it("streams from the configured API base path with thinking disabled", async () => {
+it.each([
+  "true",
+  "false",
+])("streams from the configured API base path with thinking disabled, redaction %s", async (redact) => {
+  vi.stubEnv("LOG_REDACTION_ENABLED", redact);
+  vi.stubEnv("LOG_PAYLOAD_MODE", "detail");
+  vi.stubEnv("LOG_AI_CONTENT_ENABLED", "true");
+  vi.stubEnv("LOG_REQUEST_BODY_ENABLED", "true");
+  vi.stubEnv("LOG_RESPONSE_BODY_ENABLED", "true");
   vi.stubEnv("OPEN_API_KEY", "test-only");
   vi.stubEnv("OPEN_API_BASE_URL", "https://chat.example.test/custom/v1");
   vi.stubEnv("OPEN_API_MODEL", "custom-chat");
@@ -23,6 +33,7 @@ it("streams from the configured API base path with thinking disabled", async () 
   });
   const { app } = await createTestApp();
   try {
+    const log = vi.spyOn(Logger.prototype, "log").mockImplementation(() => {});
     const model = app.get<ChatModel>(CHAT_MODEL);
     model.ready();
     const chunks = [];
@@ -32,6 +43,26 @@ it("streams from the configured API base path with thinking disabled", async () 
     ))
       chunks.push(chunk);
     expect(chunks.join("")).toBe("你好");
+    const events = log.mock.calls.map(([value]) => value);
+    if (redact === "false") {
+      expect(events).toContainEqual(
+        expect.objectContaining({
+          kind: "http",
+          request: expect.objectContaining({
+            value: expect.objectContaining({ messages: [{ role: "user", content: "测试" }] }),
+          }),
+          response: expect.objectContaining({ value: "你好" }),
+        }),
+      );
+      expect(events).toContainEqual(
+        expect.objectContaining({
+          kind: "ai",
+          request: expect.objectContaining({ value: "测试" }),
+          response: expect.objectContaining({ value: "你好" }),
+        }),
+      );
+    } else expect(JSON.stringify(events)).not.toContain("测试");
+    expect(JSON.stringify(events)).not.toContain("test-only");
     expect(requests).toHaveLength(1);
     expect(requests[0]?.url).toBe("https://chat.example.test/custom/v1/chat/completions");
     expect(await requests[0]?.json()).toMatchObject({

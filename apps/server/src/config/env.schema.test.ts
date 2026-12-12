@@ -252,6 +252,11 @@ describe("日志配置", () => {
       LOG_REQUEST_BODY_ENABLED: true,
     });
   });
+  it("所有环境默认开启脱敏，仅显式 false 关闭", () => {
+    expect(parse({}).LOG_REDACTION_ENABLED).toBe(true);
+    expect(parse({ NODE_ENV: "development" }).LOG_REDACTION_ENABLED).toBe(true);
+    expect(parse({ LOG_REDACTION_ENABLED: "false" }).LOG_REDACTION_ENABLED).toBe(false);
+  });
   it("摘要覆盖正文开关，排除路径跟随前缀", () => {
     expect(
       parse({ NODE_ENV: "development", LOG_PAYLOAD_MODE: "summary", VITE_API_PREFIX: "v2" }),
@@ -267,6 +272,7 @@ describe("日志配置", () => {
     ["LOG_QUEUE_MAX_SIZE", "99"],
     ["LOG_LEVEL", "sentinel"],
     ["LOG_PAYLOAD_MODE", "sentinel"],
+    ["LOG_REDACTION_ENABLED", "sentinel"],
     ["LOG_SQL_ENABLED", "1"],
     ["LOG_WRITE_RETRY_COUNT", "-1"],
     ["LOG_SQL_MAX_KB", "1.5"],

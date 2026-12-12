@@ -2,6 +2,7 @@ import { Logger } from "@nestjs/common";
 import type { LoggingConfig } from "../../config/logging-config.js";
 import { requestContext } from "../request-context/request-context.js";
 import type { Outcome, RawEvent } from "./log-event.js";
+import { modelRequest, observeModelResponse } from "./model-http-body.js";
 import { sanitizeEvent } from "./sanitize-event.js";
 
 const logger = new Logger("Outbound");
@@ -20,36 +21,71 @@ export function observeOutbound(
   policy: LoggingConfig,
   signal: AbortSignal | undefined,
   work: () => Promise<Response>,
+  body?: unknown,
 ) {
-  return observeCall("http", "model-api", policy, signal, work, (value) => value.status);
+  return requestContext.withChildSpan("http", async (span) => {
+    const startedAt = Date.now(),
+      start = performance.now();
+    const capture =
+      policy.LOG_REDACTION_ENABLED === false &&
+      policy.LOG_PAYLOAD_MODE === "detail" &&
+      policy.LOG_AI_CONTENT_ENABLED;
+    let response: Response | undefined, error: unknown;
+    try {
+      response = await work();
+    } catch (reason) {
+      error = reason;
+      throw reason;
+    } finally {
+      const durationMs = performance.now() - start;
+      const statusCode = response?.status;
+      const outcome = response
+        ? response.status >= 400
+          ? "failed"
+          : "completed"
+        : failure(signal);
+      const request = capture && policy.LOG_REQUEST_BODY_ENABLED ? modelRequest(body) : undefined;
+      const finish = (value?: unknown, truncated?: boolean) =>
+        publish(
+          {
+            ...span,
+            service: "model-api",
+            startedAt,
+            durationMs,
+            statusCode,
+            outcome,
+            error,
+            exceptional: outcome === "failed",
+            slow: durationMs > policy.LOG_SLOW_HTTP_MS,
+            request,
+            response: value,
+            responseTruncated: truncated,
+          },
+          policy,
+        );
+      if (response && capture && policy.LOG_RESPONSE_BODY_ENABLED)
+        response = observeModelResponse(response, policy.LOG_HTTP_MAX_KB, finish);
+      else finish();
+    }
+    return response;
+  });
 }
 export function observeTool<T>(
   name: string,
   policy: LoggingConfig,
   signal: AbortSignal,
   work: () => Promise<T>,
+  input?: unknown,
 ) {
-  return observeCall("tool", name, policy, signal, work, () => undefined);
-}
-function observeCall<T>(
-  kind: "http" | "tool",
-  service: string,
-  policy: LoggingConfig,
-  signal: AbortSignal | undefined,
-  work: () => Promise<T>,
-  status: (value: T) => number | undefined,
-) {
-  return requestContext.withChildSpan(kind, async (span) => {
+  return requestContext.withChildSpan("tool", async (span) => {
     const startedAt = Date.now(),
       start = performance.now();
-    let statusCode: number | undefined,
-      error: unknown,
-      outcome: Outcome = "completed";
+    let error: unknown,
+      outcome: Outcome = "completed",
+      result: T | undefined;
     try {
-      const value = await work();
-      statusCode = status(value);
-      if (statusCode !== undefined && statusCode >= 400) outcome = "failed";
-      return value;
+      result = await work();
+      return result;
     } catch (reason) {
       error = reason;
       outcome = failure(signal);
@@ -59,14 +95,14 @@ function observeCall<T>(
       publish(
         {
           ...span,
-          service,
+          service: name,
           startedAt,
           durationMs,
-          statusCode,
           outcome,
           error,
           exceptional: outcome === "failed",
           slow: durationMs > policy.LOG_SLOW_HTTP_MS,
+          ...(policy.LOG_REDACTION_ENABLED === false ? { request: input, response: result } : {}),
         },
         policy,
       );
@@ -143,7 +179,10 @@ export async function* observeModel<T extends Chunk>(
                 (text, item) =>
                   text.length >= limit
                     ? text
-                    : (text + " " + item.slice(0, limit - text.length)).slice(0, limit),
+                    : (text + (text ? " " : "") + item.slice(0, limit - text.length)).slice(
+                        0,
+                        limit,
+                      ),
                 "",
               )
             : undefined,

@@ -102,8 +102,12 @@ export async function* streamChatModelWithTools(
         continue;
       }
 
-      const result = await observeTool(call.name, policy, signal, () =>
-        options.executeTool(call.name, call.input, call.id, signal),
+      const result = await observeTool(
+        call.name,
+        policy,
+        signal,
+        () => options.executeTool(call.name, call.input, call.id, signal),
+        call.input,
       );
       executedToolCount += 1;
       conversation.push(

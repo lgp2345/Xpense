@@ -29,7 +29,12 @@ type EventMetadata = SpanContext & {
   exceptional: boolean;
   slow: boolean;
 };
-export type RawEvent = EventMetadata & { request?: unknown; response?: unknown; error?: unknown };
+export type RawEvent = EventMetadata & {
+  request?: unknown;
+  response?: unknown;
+  responseTruncated?: boolean;
+  error?: unknown;
+};
 export type SafeEvent = EventMetadata & {
   request: Preview;
   response: Preview;

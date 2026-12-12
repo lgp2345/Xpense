@@ -76,7 +76,7 @@ export class AuditService {
 
     const writer = this.operations;
     if (writer && input.action === "auth.logout.succeeded")
-      writer.enqueueOutcome({ ...platformOperation(input), result: "succeeded" });
+      writer.enqueueOutcome({ ...platformOperation(sanitizedInput), result: "succeeded" });
     await (executor
       ? this.repository.append(sanitizedInput, executor)
       : this.repository.append(sanitizedInput));
@@ -88,7 +88,11 @@ export class AuditService {
     )
       return;
     const tx = executor;
-    const event = { ...platformOperation(input), ...changes, result: "succeeded" as const };
+    const event = {
+      ...platformOperation(sanitizedInput),
+      ...changes,
+      result: "succeeded" as const,
+    };
     if (input.action === "auth.login.succeeded")
       afterCommit(tx, () => writer.enqueueOutcome(event));
     else await writer.appendRequired(tx, event);

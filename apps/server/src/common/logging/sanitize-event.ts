@@ -1,5 +1,6 @@
 import { types } from "node:util";
 import type { LoggingConfig } from "../../config/logging-config.js";
+import { businessPayload } from "./business-payload.js";
 import type { Preview, RawEvent, SafeEvent } from "./log-event.js";
 import { safeError } from "./safe-error.js";
 import { sqlTemplate } from "./sql-template.js";
@@ -99,12 +100,19 @@ export function sanitizeEvent(raw: RawEvent, policy: LoggingConfig): SafeEvent {
         : { state: "missing" };
     }
     const ai = kind === "ai" || kind === "tool";
+    const chat =
+      ai ||
+      (kind === "http" && raw.service === "model-api") ||
+      (kind === "request" && /(?:^|\/)ai-chat(?:\/|$)/.test(raw.route ?? ""));
     const enabled =
       direction === "request" ? policy.LOG_REQUEST_BODY_ENABLED : policy.LOG_RESPONSE_BODY_ENABLED;
     if (
       policy.LOG_PAYLOAD_MODE !== "detail" ||
       !enabled ||
-      (ai && !policy.LOG_AI_CONTENT_ENABLED) ||
+      (chat && !policy.LOG_AI_CONTENT_ENABLED) ||
+      (kind === "request" &&
+        policy.LOG_REDACTION_ENABLED === false &&
+        /(?:^|\/)(?:auth|platform\/logs)(?:\/|$)|^\[unmatched\]$/.test(raw.route ?? "")) ||
       (kind === "sql" && !policy.LOG_SQL_PARAMS)
     )
       return { state: "disabled" };
@@ -117,6 +125,17 @@ export function sanitizeEvent(raw: RawEvent, policy: LoggingConfig): SafeEvent {
           : direction === "request"
             ? policy.LOG_REQUEST_MAX_KB
             : policy.LOG_RESPONSE_MAX_KB;
+    if (policy.LOG_REDACTION_ENABLED === false && kind !== "sql") {
+      const value = preview(businessPayload(raw[direction]), kb);
+      if (direction === "response" && raw.responseTruncated)
+        return {
+          state: "captured",
+          value: value.state === "captured" ? value.value : null,
+          truncated: true,
+          originalBytes: null,
+        };
+      return value;
+    }
     if (kind === "ai" && typeof raw[direction] === "string") {
       const text = raw[direction] as string;
       // 只展示已许可的业务词，其余连续自由文本统一遮盖。

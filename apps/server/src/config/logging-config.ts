@@ -32,6 +32,7 @@ export function parseLoggingConfig(env: NodeJS.ProcessEnv, prefix: string) {
         .enum(["single", "block", "mixed", "json"])
         .default(development ? "mixed" : "json"),
       LOG_PAYLOAD_MODE: z.enum(["detail", "summary"]).default(development ? "detail" : "summary"),
+      LOG_REDACTION_ENABLED: flag(true),
       LOG_REQUEST_BODY_ENABLED: flag(development),
       LOG_RESPONSE_BODY_ENABLED: flag(development),
       LOG_AI_CONTENT_ENABLED: flag(development),

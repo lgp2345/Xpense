@@ -1,4 +1,22 @@
 import type { AppendAuditLogInput } from "./audit.types.js";
+
+// 角色使用 From/To，菜单按字段提供 before/after。仅转发业务已记录的变更。
+function fieldChanges(input: AppendAuditLogInput, side: "before" | "after") {
+  const metadata = input.metadata ?? {};
+  if (input.action === "role.updated")
+    return side === "before"
+      ? { name: metadata.nameFrom, description: metadata.descriptionFrom }
+      : { name: metadata.nameTo, description: metadata.descriptionTo };
+  if (input.action !== "menu.updated") return {};
+  return Object.fromEntries(
+    Object.entries(metadata).flatMap(([key, change]) =>
+      change && typeof change === "object" && Object.hasOwn(change, side)
+        ? [[key, Object.getOwnPropertyDescriptor(change, side)?.value]]
+        : [],
+    ),
+  );
+}
+
 export function platformOperation(input: AppendAuditLogInput) {
   const m = input.metadata ?? {};
   const removed = input.action.endsWith(".deleted");
@@ -16,6 +34,7 @@ export function platformOperation(input: AppendAuditLogInput) {
     space,
     requestId: input.requestId,
     before: {
+      ...fieldChanges(input, "before"),
       roleIds: m.rolesFrom,
       permissionKeys: m.manageableBefore,
       status: disabled ? "active" : enabled ? "disabled" : m.statusFrom,
@@ -25,6 +44,7 @@ export function platformOperation(input: AppendAuditLogInput) {
     after: removed
       ? undefined
       : {
+          ...fieldChanges(input, "after"),
           roleIds: m.rolesTo,
           ownerUserIds: m.ownerUserIds,
           permissionKeys: m.manageableAfter ?? m.permissionKeys,
