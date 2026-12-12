@@ -4,6 +4,7 @@ import type {
   ChatHistory,
   ChatSend,
   ChatSpace,
+  ChatTaskPreview,
   PageResult,
 } from "@xpense/shared";
 import { chatBlockSchema } from "@xpense/shared";
@@ -62,6 +63,18 @@ export async function* readChatStream(
 }
 export function createAiChatApi(client: ApiClient) {
   return {
+    tasks: {
+      list: () => client.get<ChatTaskPreview[]>("/ai-chat/tasks/list"),
+      confirm: (input: { id: string; revision: number; requestId: string; selected: string[] }) =>
+        client.post<{ resultId: string; executionId: string }>("/ai-chat/tasks/confirm", input, {
+          retry: false,
+          authRefresh: "ignore",
+        }),
+      update: (input: { id: string; revision: number; values: Record<string, unknown> }) =>
+        client.post<ChatTaskPreview>("/ai-chat/tasks/update", input, { retry: false }),
+      restore: (id: string) =>
+        client.post<ChatTaskPreview>("/ai-chat/tasks/restore", { id }, { retry: false }),
+    },
     list: (space: ChatSpace, page: number, signal?: AbortSignal) =>
       client.get<PageResult<ChatConversation>>(
         `/ai-chat/conversations/list?space=${space}&page=${page}`,

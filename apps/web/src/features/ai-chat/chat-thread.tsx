@@ -28,6 +28,7 @@ import { ChatBlockView, type ChatReference } from "./chat-block";
 import { ChatComposer } from "./chat-composer";
 import { ChatMessageActions } from "./chat-message-actions";
 import type { ChatStreams } from "./chat-streams";
+import { ConversationTasks } from "./conversation-tasks";
 
 type Props = {
   visible: boolean;
@@ -270,6 +271,9 @@ function ChatThreadContent({ visible, identity, space, conversationId, api, stre
                   重新发送
                 </Button>
               </MessageScrollerItem>
+            )}
+            {visible && history.isSuccess && space !== "platform" && (
+              <ConversationTasks api={api.tasks} prefix={prefix} conversationId={conversationId} />
             )}
           </MessageScrollerContent>
         </MessageScrollerViewport>

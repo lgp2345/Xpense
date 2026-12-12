@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "e751fa85-9a7e-43d6-b9b6-25c2cce77084",
+  "prevIds": [
+    "64c6ac3d-8e21-4a62-9d83-7f6a68bc64fb"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_tasks",
+        "previous_values"
+      ],
+      "writes": [
+        "s|col|public.chat_tasks.previous_values",
+        "n|col|public.chat_tasks.previous_values",
+        "e|col|public.chat_tasks.previous_values"
+      ],
+      "reads": [
+        "n|tbl|public.chat_tasks",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_tasks",
+        "name": "previous_values",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

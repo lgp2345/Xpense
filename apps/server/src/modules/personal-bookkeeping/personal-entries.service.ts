@@ -65,49 +65,63 @@ export class PersonalEntriesService {
   }
   update(context: SessionAuthContext, input: UpdatePersonalEntryInput) {
     return withPersonalBookkeepingErrors(() =>
-      this.transactions.run(async (tx) => {
-        const { row, original, refunded } = await this.lock(context.userId, input.id, tx);
-        if ((row.kind === "refund") !== (input.kind === "refund"))
-          throw invalid("退款不能与收入或支出互相转换");
-        if (row.kind === "refund") {
-          if (
-            BigInt(refunded) - BigInt(row.amountMinor) + BigInt(input.amountMinor) >
-            BigInt(original.amountMinor)
-          )
-            throw invalid("退款金额超过可退金额");
-        } else if (refunded > 0) {
-          if (input.kind !== row.kind || input.categoryKey !== row.categoryKey)
-            throw invalid("存在有效退款，不能修改类型或分类");
-          if (input.amountMinor < refunded) throw invalid("消费金额不能低于累计退款");
-        }
-        const updated = await this.entries.update(
-          context.userId,
-          input.id,
-          {
-            kind: input.kind,
-            amountMinor: input.amountMinor,
-            occurredOn: input.occurredOn,
-            note: input.note?.trim() || null,
-            categoryKey: input.kind === "refund" ? row.categoryKey : input.categoryKey,
-            originalEntryId: row.originalEntryId,
-          },
-          tx,
-        );
-        if (!updated) throw missing();
-        return presentPersonalEntry(updated, refunded);
-      }),
+      this.transactions.run((tx) => this.updateInTransaction(context, input, tx)),
     );
+  }
+  async updateInTransaction(
+    context: SessionAuthContext,
+    input: UpdatePersonalEntryInput,
+    tx: AppDbTransaction,
+  ) {
+    const { row, original, refunded } = await this.lock(context.userId, input.id, tx);
+    if ((row.kind === "refund") !== (input.kind === "refund"))
+      throw invalid("退款不能与收入或支出互相转换");
+    if (row.kind === "refund") {
+      if (
+        BigInt(refunded) - BigInt(row.amountMinor) + BigInt(input.amountMinor) >
+        BigInt(original.amountMinor)
+      )
+        throw invalid("退款金额超过可退金额");
+    } else if (refunded > 0) {
+      if (input.kind !== row.kind || input.categoryKey !== row.categoryKey)
+        throw invalid("存在有效退款，不能修改类型或分类");
+      if (input.amountMinor < refunded) throw invalid("消费金额不能低于累计退款");
+    }
+    const updated = await this.entries.update(
+      context.userId,
+      input.id,
+      {
+        kind: input.kind,
+        amountMinor: input.amountMinor,
+        occurredOn: input.occurredOn,
+        note: input.note?.trim() || null,
+        categoryKey: input.kind === "refund" ? row.categoryKey : input.categoryKey,
+        originalEntryId: row.originalEntryId,
+      },
+      tx,
+    );
+    if (!updated) throw missing();
+    return presentPersonalEntry(updated, refunded);
   }
   delete(context: SessionAuthContext, input: DeletePersonalEntryInput) {
     return withPersonalBookkeepingErrors(() =>
-      this.transactions.run(async (tx) => {
-        const { row, refunded } = await this.lock(context.userId, input.id, tx);
-        if (row.kind === "expense" && refunded > 0) throw invalid("存在有效退款，不能删除原消费");
-        const result = await this.entries.softDelete(context.userId, input.id, tx);
-        if (!result) throw missing();
-        return result;
-      }),
+      this.transactions.run((tx) => this.deleteInTransaction(context, input, tx)),
     );
+  }
+  async deleteInTransaction(
+    context: SessionAuthContext,
+    input: DeletePersonalEntryInput,
+    tx: AppDbTransaction,
+  ) {
+    const { row, refunded } = await this.lock(context.userId, input.id, tx);
+    if (row.kind === "expense" && refunded > 0) throw invalid("存在有效退款，不能删除原消费");
+    const result = await this.entries.softDelete(context.userId, input.id, tx);
+    if (!result) throw missing();
+    return result;
+  }
+  async lockForEdit(context: SessionAuthContext, id: string, tx: AppDbTransaction) {
+    const { row, refunded } = await this.lock(context.userId, id, tx);
+    return presentPersonalEntry(row, refunded);
   }
   /** 退款先查不可变关联，再锁原消费，再重读并锁退款；所有写入使用相同顺序。 */
   private async lock(

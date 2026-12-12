@@ -32,8 +32,9 @@ it.skipIf(!url)("确认按任务版本幂等，撤销失败事务，拒绝跨用
     };
     const repo = new ChatTaskRepository(pg.db),
       transactions = new DatabaseTransactionService(pg.db);
-    const tasks = new ChatTaskService(repo, transactions);
+
     const entries = new PersonalEntriesService(new PersonalEntriesRepository(pg.db), transactions);
+    const tasks = new ChatTaskService(repo, transactions, entries);
     const executions = new ChatExecutionRepository();
     const service = new ChatConfirmationService(repo, transactions, entries, executions);
     const task = await tasks.prepare(
@@ -72,5 +73,71 @@ it.skipIf(!url)("确认按任务版本幂等，撤销失败事务，拒绝跨用
     expect(await pg.db.select().from(personalEntries)).toMatchObject([
       { amountMinor: 1500, id: a.resultId },
     ]);
+    const edit = await tasks.prepare(
+      {
+        conversationId,
+        space: "personal",
+        action: "entry.update",
+        values: { id: a.resultId, adjustment: { mode: "delta", value: 100 } },
+      },
+      auth,
+    );
+    expect(edit.values.amountMinor).toBe(1600);
+    await entries.update(auth, {
+      id: a.resultId,
+      kind: "expense",
+      categoryKey: "food",
+      amountMinor: 1800,
+      occurredOn: "2026-12-13",
+      note: "保留",
+    });
+    const confirm = (id: string) =>
+      service.confirm(auth, { id, revision: 1, requestId: randomUUID(), selected: [id] });
+    await confirm(edit.id);
+    expect(await pg.db.select().from(personalEntries)).toMatchObject([
+      { amountMinor: 1600, note: "保留" },
+    ]);
+    const restore = await tasks.restore(auth, edit.id);
+    expect(restore.values.amountMinor).toBe(1800);
+    expect(restore.id).not.toBe(edit.id);
+    await confirm(restore.id);
+    expect(await pg.db.select().from(personalEntries)).toMatchObject([
+      { amountMinor: 1800, note: "保留" },
+    ]);
+    await expect(tasks.restore(auth, task.id)).rejects.toThrow();
+    const create = async (values: Record<string, unknown>) =>
+      tasks.prepare({ conversationId, space: "personal", action: "entry.create", values }, auth);
+    const refund = await create({
+      kind: "refund",
+      amountMinor: 1700,
+      originalEntryId: a.resultId,
+      occurredOn: "2026-12-14",
+    });
+    const refunded = await confirm(refund.id);
+    const excess = await create({
+      kind: "refund",
+      amountMinor: 101,
+      originalEntryId: a.resultId,
+      occurredOn: "2026-12-14",
+    });
+    await expect(confirm(excess.id)).rejects.toMatchObject({ status: 400 });
+    const remove = await tasks.prepare(
+      {
+        conversationId,
+        space: "personal",
+        action: "entry.delete",
+        values: { id: refunded.resultId },
+      },
+      auth,
+    );
+    await confirm(remove.id);
+    await expect(tasks.restore(auth, remove.id)).rejects.toMatchObject({ status: 409 });
+    const income = await create({
+      kind: "income",
+      categoryKey: "salary",
+      amountMinor: 2000,
+      occurredOn: "2026-12-14",
+    });
+    expect((await confirm(income.id)).resultId).toBeTruthy();
   });
 });

@@ -3,6 +3,8 @@ import { expect, it } from "vitest";
 import type { SessionAuthContext } from "../common/auth/session-auth-context.js";
 import { ChatTaskRepository } from "../modules/ai-chat/chat-task.repository.js";
 import { ChatTaskService } from "../modules/ai-chat/chat-task.service.js";
+import { PersonalEntriesRepository } from "../modules/personal-bookkeeping/personal-entries.repository.js";
+import { PersonalEntriesService } from "../modules/personal-bookkeeping/personal-entries.service.js";
 import { rentalTestDatabaseUrl } from "../test/rental-postgres-corpus.js";
 import { withRentalPostgres } from "../test/rental-postgres-harness.js";
 import { DatabaseTransactionService } from "./database-transaction.service.js";
@@ -29,6 +31,10 @@ it.skipIf(!url)("多草稿支持跨设备恢复，拒绝跨用户以及过期版
     const service = new ChatTaskService(
       new ChatTaskRepository(pg.db),
       new DatabaseTransactionService(pg.db),
+      new PersonalEntriesService(
+        new PersonalEntriesRepository(pg.db),
+        new DatabaseTransactionService(pg.db),
+      ),
     );
     const input = {
       space: "personal" as const,

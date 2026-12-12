@@ -8,6 +8,7 @@ import type { ChatParameterOrigin, ChatTaskAction, ChatTaskPreview } from "@xpen
 import { z } from "zod";
 import type { SessionAuthContext } from "../../common/auth/session-auth-context.js";
 import { DatabaseTransactionService } from "../../db/database-transaction.service.js";
+import type { AppDbTransaction } from "../../db/db.module.js";
 import {
   createPersonalEntrySchema,
   deletePersonalEntrySchema,
@@ -15,9 +16,11 @@ import {
   personalDateSchema,
   updatePersonalEntrySchema,
 } from "../personal-bookkeeping/dto/personal-entry.dto.js";
+import { PersonalEntriesService } from "../personal-bookkeeping/personal-entries.service.js";
 import { ChatTaskRepository, type TaskRow } from "./chat-task.repository.js";
 import { scopedOwner } from "./chat-tool-scope.js";
 import type { PrepareInput, TaskPatch } from "./dto/chat-task.dto.js";
+import { adjustedPatch, editableFields } from "./personal-entry-actions.js";
 
 const amount = z.int().positive().max(Number.MAX_SAFE_INTEGER);
 const entry = z
@@ -92,6 +95,7 @@ export class ChatTaskService {
   constructor(
     private readonly repo: ChatTaskRepository,
     private readonly transactions: DatabaseTransactionService,
+    private readonly entries: PersonalEntriesService,
   ) {}
   prepare(input: PrepareInput, auth: SessionAuthContext, source: ChatParameterOrigin = "user") {
     const owner = scopedOwner(auth, input.space);
@@ -109,7 +113,54 @@ export class ChatTaskService {
           organizationId: thread.organizationId ?? thread.boundOrganizationId,
           conversationId: thread.id,
           action: input.action,
-          ...buildDraft(input.action, input.values, undefined, source),
+          ...(await this.createPreview(tx, auth, input.action, input.values, source)),
+        }),
+      );
+    });
+  }
+  private async createPreview(
+    tx: AppDbTransaction,
+    auth: SessionAuthContext,
+    action: ChatTaskAction,
+    values: Record<string, unknown>,
+    source: ChatParameterOrigin,
+  ) {
+    if (action !== "entry.update" && action !== "entry.delete")
+      return buildDraft(action, values, undefined, source);
+    const id = z.uuid().safeParse(values.id);
+    if (!id.success) throw new BadRequestException("请先选择原流水");
+    const row = await this.entries.lockForEdit(auth, id.data, tx);
+    const linked: Draft = { status: "pending", values: editableFields(row), origins: {} };
+    for (const key of Object.keys(linked.values)) linked.origins[key] = "linked";
+    if (action === "entry.delete") return linked;
+    const patch = adjustedPatch(values, row.amountMinor);
+    if (Object.keys(patch).length === 1) throw new BadRequestException("请选择需要修改的字段");
+    return buildDraft(action, patch, linked, source);
+  }
+  restore(auth: SessionAuthContext, id: string) {
+    return this.transactions.run(async (tx) => {
+      const original = await this.repo.find(auth, id, tx);
+      if (
+        original.status !== "completed" ||
+        original.action !== "entry.update" ||
+        !original.conversationId ||
+        !original.previousValues
+      )
+        throw new ConflictException("无可恢复的普通字段");
+      const draft = await this.createPreview(
+        tx,
+        auth,
+        "entry.update",
+        { id: original.values.id, ...original.previousValues },
+        "computed",
+      );
+      return preview(
+        await this.repo.insert(tx, {
+          ownerId: original.ownerId,
+          organizationId: original.organizationId,
+          conversationId: original.conversationId,
+          action: "entry.update",
+          ...draft,
         }),
       );
     });
@@ -129,7 +180,18 @@ export class ChatTaskService {
         !["draft", "pending"].includes(row.status)
       )
         throw new ConflictException("任务已变更或失效");
-      const draft = buildDraft(row.action, patch.values, row);
+      if (
+        row.action === "entry.delete" ||
+        ("id" in patch.values && patch.values.id !== row.values.id)
+      )
+        throw new ConflictException("请重新选择操作对象");
+      const draft = buildDraft(
+        row.action,
+        row.action === "entry.update"
+          ? adjustedPatch(patch.values, Number(row.values.amountMinor))
+          : patch.values,
+        row,
+      );
       return preview(
         await this.repo.update(tx, row, {
           ...draft,

@@ -27,6 +27,7 @@ export const chatTasks = snakeCase.table(
     revision: integer().notNull().default(1),
     values: jsonb().$type<Record<string, unknown>>().notNull(),
     origins: jsonb().$type<Record<string, ChatParameterOrigin>>().notNull(),
+    previousValues: jsonb().$type<Record<string, unknown>>(),
     lastEditedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
     finishedAt: timestamp({ withTimezone: true }),
   },

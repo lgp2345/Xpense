@@ -1,0 +1,1 @@
+ALTER TABLE "chat_tasks" ADD COLUMN "previous_values" jsonb;

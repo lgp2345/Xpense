@@ -57,7 +57,16 @@ export class ChatTaskRepository {
     tx: AppDbTransaction,
     row: TaskRow,
     data: Partial<
-      Pick<TaskRow, "status" | "revision" | "values" | "origins" | "lastEditedAt" | "finishedAt">
+      Pick<
+        TaskRow,
+        | "previousValues"
+        | "status"
+        | "revision"
+        | "values"
+        | "origins"
+        | "lastEditedAt"
+        | "finishedAt"
+      >
     >,
   ) {
     const [updated] = await tx

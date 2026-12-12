@@ -38,6 +38,12 @@ export class ChatTaskController {
   ) {
     return this.confirmations.confirm(auth, input);
   }
+  @Post("restore") @HttpCode(200) restore(
+    @CurrentSessionContext() auth: SessionAuthContext,
+    @Body({ schema: taskIdSchema }) input: TaskId,
+  ) {
+    return this.tasks.restore(auth, input.id);
+  }
   @Get("list") list(@CurrentSessionContext() auth: SessionAuthContext) {
     return this.tasks.list(auth);
   }

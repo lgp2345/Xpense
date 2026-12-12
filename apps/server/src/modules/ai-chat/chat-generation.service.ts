@@ -150,6 +150,7 @@ export class ChatGenerationService {
         ? () => this.repository.bindOrganization(owner, input.conversationId, run.message.id)
         : undefined,
       input.protocolVersion === 2,
+      run.replay ? undefined : { space: input.space, conversationId: input.conversationId },
     );
     if (run.reference)
       options.systemGuidance +=
