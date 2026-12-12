@@ -86,6 +86,7 @@ function createHarness() {
   const property = propertyRecord();
   const root = spaceRecord();
   const repository = {
+    listAvailable: vi.fn().mockResolvedValue({ items: [], total: 0 }),
     listChildren: vi.fn().mockResolvedValue({
       items: [nodeRecord({ internalState: "private" })],
       total: 1,
@@ -181,6 +182,24 @@ function createHarness() {
 }
 
 describe("SpacesService", () => {
+  it("跨房产查询使用组织时间和组织范围，时区查询失败时不读取空间", async () => {
+    const { service, repository, contractReference } = createHarness();
+    const input = { page: 2, pageSize: 10 };
+    await expect(service.listAvailable(authContext, input)).resolves.toEqual({
+      ...input,
+      items: [],
+      total: 0,
+      asOf: "2026-08-31T14:05:06",
+    });
+    expect(repository.listAvailable).toHaveBeenCalledWith(
+      authContext.organizationId,
+      input,
+      "2026-08-31T14:05:06",
+    );
+    contractReference.organizationNow.mockRejectedValueOnce(new Error("无效时区"));
+    await expect(service.listAvailable(authContext, input)).rejects.toThrow("无效时区");
+    expect(repository.listAvailable).toHaveBeenCalledOnce();
+  });
   it("returns an exact source subtree depth only after verifying the property and space scope", async () => {
     const { repository, service } = createHarness();
     repository.getSubtreeRelativeDepth.mockResolvedValue(1);

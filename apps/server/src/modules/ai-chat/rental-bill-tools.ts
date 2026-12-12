@@ -16,11 +16,12 @@ import {
   projectPeriodBillPreview,
 } from "./rental-bill-tool-projections.js";
 import { defineRentalTool, requireOrganizationAuthContext } from "./rental-tool-access.js";
+import { normalizeRentalListInput, rentalListKeyword } from "./rental-tool-input.js";
 
 const listBillsInput = z.strictObject({
   contractId: z.string().uuid().optional(),
   propertyId: z.string().uuid().optional(),
-  keyword: z.string().trim().min(1).max(200).optional(),
+  keyword: rentalListKeyword,
   type: listBillsSchema.shape.type,
   status: listBillsSchema.shape.status,
   dueDateFrom: contractCalendarDateSchema.optional(),
@@ -68,7 +69,7 @@ export function createRentalBillTools({ reads, deposits, periods }: RentalBillTo
       inputSchema: listBillsInput,
       requiredPermissions: ["rental_bills:read"],
       execute: async (context, input) => {
-        const dto = listBillsSchema.parse(input);
+        const dto = listBillsSchema.parse(normalizeRentalListInput(input));
         return projectBillPage(await reads.list(requireOrganizationAuthContext(context), dto));
       },
     }),

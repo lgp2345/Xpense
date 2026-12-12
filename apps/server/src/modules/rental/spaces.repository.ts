@@ -4,6 +4,11 @@ import { and, asc, eq, isNull } from "drizzle-orm";
 import type { AppDb, AppDbExecutor } from "../../db/db.module.js";
 import { DB } from "../../db/db.tokens.js";
 import { rentalSpaces } from "../../db/schema.js";
+import {
+  type AvailableSpacesInput,
+  type AvailableSpacesResult,
+  buildAvailableSpacesQuery,
+} from "./available-spaces.queries.js";
 import { querySpaceLeaseStates } from "./space-lease-status.queries.js";
 import {
   buildActiveOwnedSpaceCondition,
@@ -60,6 +65,15 @@ export class SpacesRepository {
       page: input.page,
       pageSize: input.pageSize,
     };
+  }
+
+  /** 同一语句返回当前页和完整匹配数，避免按房产逐一查询。 */
+  async listAvailable(organizationId: string, input: AvailableSpacesInput, asOf: string) {
+    const [result] = await this.db.execute<AvailableSpacesResult>(
+      buildAvailableSpacesQuery(organizationId, input, asOf),
+    );
+    if (!result) throw new Error("未取得可租空间汇总");
+    return result;
   }
 
   /** 在四层空间树内搜索，并返回可从根节点逐级定位的路径。 */

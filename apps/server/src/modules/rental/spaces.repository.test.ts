@@ -609,3 +609,33 @@ describe("space status search filters", () => {
     }
   });
 });
+
+it("跨房产查询先排除自身、上级及下级约占，再统一排序分页和计数", async () => {
+  const execute = vi.fn().mockResolvedValue([{ items: [], total: 25 }]);
+  const repo = new SpacesRepository({ execute } as never);
+  const page = await repo.listAvailable(
+    "org",
+    { page: 4, pageSize: 10, type: "room", keyword: "a_%" },
+    "2026-12-12T16:00:00",
+  );
+  expect(page).toEqual({ items: [], total: 25 });
+  expect(execute).toHaveBeenCalledOnce();
+  const query = new PgDialect().sqlToQuery(execute.mock.calls[0]?.[0]);
+  const sql = normalizeSql(query.sql);
+  expect(sql).toContain('"child"."property_id" = "tree"."property_id"');
+  expect(sql).toContain('"space"."property_id" = "property"."id"');
+  expect(sql).toContain('"contract"."organization_id" = $');
+  expect(sql).toContain('"contract"."deleted_at" is null');
+  expect(sql).toContain("in ('confirmed', 'terminated')");
+  expect(sql).toContain("time '23:59:59'");
+  expect(sql).toContain('unnest("occupied"."path_ids")');
+  expect(sql).toContain('unnest("tree"."path_ids")');
+  expect(sql).toContain('"tree"."is_effectively_active"');
+  expect(sql).toContain('"tree"."is_rentable"');
+  expect(sql).toContain("count(*)");
+  expect(sql).toContain("order by");
+  expect(sql).toContain("limit $");
+  expect(query.params).toEqual(
+    expect.arrayContaining(["org", "room", "%a\\_\\%%", "2026-12-12T16:00:00", 10, 30]),
+  );
+});

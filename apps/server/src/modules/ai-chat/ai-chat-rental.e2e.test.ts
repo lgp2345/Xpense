@@ -8,6 +8,8 @@ import { rentalTestIds } from "../../test/rental-test-state.js";
 import { BillsReadService } from "../rental/bills-read.service.js";
 import { ContractReferenceService } from "../rental/contract-reference.service.js";
 import { ContractsService } from "../rental/contracts.service.js";
+import { PropertiesService } from "../rental/properties.service.js";
+import { SpacesService } from "../rental/spaces.service.js";
 import { AiChatRepository } from "./ai-chat.repository.js";
 import { ChatGenerationRepository, type NewChatRun } from "./chat-generation.repository.js";
 
@@ -392,6 +394,103 @@ it.each(["会话失效", "切换组织"])("工具往返期间%s立即中止，�
     expect(await h.send("查合同和账单")).toContain('"status":"failed"');
     expect(h.prompts).toHaveLength(2);
     expect(h.bills).not.toHaveBeenCalled();
+  } finally {
+    await h.app.close();
+  }
+});
+
+it("跨房产查可租房间，每页数量超限可修正，后续按候选房间查指定日期", async () => {
+  const h = await setup();
+  try {
+    const { property: propertyId, childSpace: id } = rentalTestIds;
+    const list = vi.spyOn(h.app.get(SpacesService), "listAvailable").mockResolvedValue({
+      items: [
+        {
+          id,
+          name: "302",
+          code: null,
+          type: "room",
+          propertyId,
+          propertyName: "甲公寓",
+          path: [{ id, name: "302" }],
+        },
+      ],
+      page: 1,
+      pageSize: 20,
+      total: 1,
+      asOf: "2026-12-03T08:00:00",
+    });
+    const check = vi
+      .spyOn(h.app.get(ContractsService), "checkAvailability")
+      .mockResolvedValue({ available: true, conflicts: [] });
+    h.steps.push(
+      { name: "list_available_spaces", input: { pageSize: 21 } },
+      { name: "list_available_spaces", input: { type: "room", pageSize: 20 } },
+      "甲公寓302空置",
+    );
+    expect(await h.send("帮我查看下有哪些房间可以出租")).toContain("甲公寓302空置");
+    const prompt = h.prompts[0];
+    expect(prompt?.tools?.map((t) => t.function.name)).toContain("list_available_spaces");
+    expect(prompt?.messages[0]?.content).toContain("list_available_spaces");
+    const results = h.prompts
+      .at(-1)
+      ?.messages.filter((m) => m.role === "tool")
+      .map((m) => JSON.parse(m.content));
+    expect(results).toMatchObject([
+      {
+        status: "invalid_input",
+        errors: [{ field: "pageSize", message: expect.stringContaining("20") }],
+      },
+      { total: 1, items: [{ propertyName: "甲公寓", id }] },
+    ]);
+    expect(list).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ organizationId: testIds.organization }),
+      expect.objectContaining({ page: 1, pageSize: 20, type: "room" }),
+    );
+    expect(check).not.toHaveBeenCalled();
+    expect(h.rows.at(-1)?.requiredPermissions.sort()).toEqual([
+      "rental_properties:read",
+      "rental_spaces:read",
+    ]);
+    h.steps.push({ name: "check_availability", input: { propertyId, spaceId: id } }, "下月可租");
+    await h.send("第一个下个月可以租吗");
+    expect(check).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        spaceIds: [id],
+        startDate: "2027-01-01T00:00:00",
+        endDate: "2027-01-31T23:59:59",
+      }),
+    );
+  } finally {
+    await h.app.close();
+  }
+});
+
+it("三个列表将空关键词当作不筛选，空间搜索接受启用与租赁状态", async () => {
+  const h = await setup();
+  try {
+    const page = { items: [], total: 0, page: 1, pageSize: 20 };
+    const properties = vi.spyOn(h.app.get(PropertiesService), "list").mockResolvedValue(page);
+    const spaces = vi.spyOn(h.app.get(SpacesService), "search").mockResolvedValue(page);
+    const filters = {
+      propertyId: rentalTestIds.property,
+      leaseStatus: "vacant",
+      isEffectivelyActive: true,
+    };
+    h.steps.push(
+      { name: "list_properties", input: { keyword: "", page: 1, pageSize: 20 } },
+      { name: "list_contracts", input: { keyword: "   " } },
+      { name: "list_bills", input: { keyword: "" } },
+      { name: "search_spaces", input: filters },
+      "完成",
+    );
+    expect(await h.send("查房产、合同、账单及空置空间")).toContain("完成");
+    for (const mock of [properties, vi.mocked(h.app.get(ContractsService).list), h.bills]) {
+      expect(mock).toHaveBeenCalledOnce();
+      expect(mock.mock.calls[0]?.[1].keyword).toBeUndefined();
+    }
+    expect(spaces).toHaveBeenCalledWith(expect.anything(), expect.objectContaining(filters));
   } finally {
     await h.app.close();
   }

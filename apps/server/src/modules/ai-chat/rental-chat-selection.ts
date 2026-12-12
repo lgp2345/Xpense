@@ -104,7 +104,7 @@ export function initializeRentalChatSelection(value: unknown, userMessage: strin
 export function needsRoomChoice(context: RentalToolContext, name: string, input: unknown): boolean {
   if (
     !context.pendingSpaceCandidates ||
-    ["list_properties", "get_property", "search_spaces"].includes(name)
+    ["list_properties", "get_property", "search_spaces", "list_available_spaces"].includes(name)
   )
     return false;
   if (name === "get_bill") {
@@ -132,7 +132,7 @@ export function saveSelection(
   containsContact = hasReturnedContactData(content),
 ) {
   const fields = context.requestedFields ?? explicitContactFields(context.userMessage);
-  if (name === "search_spaces") context.nextContact = undefined;
+  if (name === "search_spaces" || name === "list_available_spaces") context.nextContact = undefined;
   if (name === "list_contracts" || name === "get_contract") {
     const page = contractPage.safeParse(content);
     const detail = contract.safeParse(content);

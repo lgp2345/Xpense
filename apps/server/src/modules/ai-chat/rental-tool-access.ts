@@ -1,12 +1,13 @@
 import { BadRequestException, ForbiddenException } from "@nestjs/common";
 import type { ChatSpace, PermissionKey } from "@xpense/shared";
-import type { z } from "zod";
+import { z } from "zod";
 
 import type { AuthContext } from "../../common/auth/auth-context.js";
 import type { SessionAuthContext } from "../../common/auth/session-auth-context.js";
 import { apiErrorCodes } from "../../common/errors/api-error.js";
 import type { ChatReplyAccess } from "./chat-reply-access.js";
 import { contactFieldsForRequest } from "./rental-contact-access.js";
+import { RentalToolInputError } from "./rental-tool-input.js";
 
 export {
   contactFieldsForRequest,
@@ -238,12 +239,7 @@ export function createRentalToolRegistry(definitions: readonly RentalToolDefinit
           },
         };
       } catch (error) {
-        if (error instanceof Error && error.name === "ZodError") {
-          throw new BadRequestException({
-            code: apiErrorCodes.validationFailed,
-            message: "参数校验失败",
-          });
-        }
+        if (error instanceof z.ZodError) throw new RentalToolInputError(error);
         throw error;
       }
     },

@@ -150,8 +150,8 @@ function toLangChainTool(definition: ChatModelTool) {
     {
       name: definition.name,
       description: definition.description,
-      // LangChain 将 Zod 输入 schema 转成模型参数；实际解析只在执行端做一次。
-      schema: definition.inputSchema,
+      // 按输入声明参数，避免把后端补齐的默认值（如分页）标成模型必填项。
+      schema: definition.inputSchema.toJSONSchema({ io: "input" }),
     },
   );
 }

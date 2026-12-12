@@ -5,7 +5,6 @@ import {
   rentalContractDisplayStatuses,
 } from "@xpense/shared";
 import { z } from "zod";
-
 import type { ContractReferenceService } from "../rental/contract-reference.service.js";
 import type { ContractsService } from "../rental/contracts.service.js";
 import { checkContractAvailabilitySchema } from "../rental/dto/check-contract-availability.dto.js";
@@ -17,9 +16,10 @@ import {
   requireOrganizationAuthContext,
   resolvePendingSpaceCandidate,
 } from "./rental-tool-access.js";
+import { normalizeRentalListInput, rentalListKeyword } from "./rental-tool-input.js";
 
 const listContractsInput = z.strictObject({
-  keyword: z.string().trim().min(1).max(200).optional(),
+  keyword: rentalListKeyword,
   propertyId: z.string().uuid().optional(),
   spaceId: z.string().uuid().optional(),
   status: z.enum(rentalContractDisplayStatuses).optional(),
@@ -61,7 +61,10 @@ export function createRentalContractTools({ contracts, reference }: RentalContra
       inputSchema: listContractsInput,
       requiredPermissions: ["rental_contracts:read"],
       execute: async (context, input) => {
-        const page = await contracts.list(requireOrganizationAuthContext(context), input);
+        const page = await contracts.list(
+          requireOrganizationAuthContext(context),
+          normalizeRentalListInput(input),
+        );
         return projectContractPage(page);
       },
     }),

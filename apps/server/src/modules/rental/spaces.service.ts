@@ -11,6 +11,7 @@ import type { AuthContext } from "../../common/auth/auth-context.js";
 import { DatabaseTransactionService } from "../../db/database-transaction.service.js";
 import type { AppDbExecutor } from "../../db/db.module.js";
 import { AuditService } from "../audit/audit.service.js";
+import type { AvailableSpacesInput } from "./available-spaces.queries.js";
 import { ContractReferenceService } from "./contract-reference.service.js";
 import type { BatchCreateSpacesDto } from "./dto/batch-create-spaces.dto.js";
 import type { CreateSpaceDto } from "./dto/create-space.dto.js";
@@ -72,6 +73,13 @@ export class SpacesService {
       page,
       toChildrenPage,
     ) as Promise<RentalSpaceChildrenPage>;
+  }
+
+  /** 以组织本地时刻查询可租空间，不推断指定租期是否可租。 */
+  async listAvailable(auth: AuthContext, input: AvailableSpacesInput) {
+    const asOf = await this.contractReference.organizationNow(auth.organizationId);
+    const result = await this.repository.listAvailable(auth.organizationId, input, asOf);
+    return { ...result, page: input.page, pageSize: input.pageSize, asOf };
   }
 
   /** 返回当前组织指定房产内可定位路径的空间搜索分页。 */

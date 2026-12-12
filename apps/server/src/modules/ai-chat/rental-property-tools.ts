@@ -3,8 +3,9 @@ import type {
   RentalPropertyPage,
   RentalSpaceSearchPage,
 } from "@xpense/shared";
+import { rentalSpaceTypes } from "@xpense/shared";
 import { z } from "zod";
-
+import { searchSpacesSchema } from "../rental/dto/search-spaces.dto.js";
 import type { PropertiesService } from "../rental/properties.service.js";
 import type { SpacesService } from "../rental/spaces.service.js";
 import {
@@ -12,19 +13,22 @@ import {
   type PendingSpaceCandidate,
   requireOrganizationAuthContext,
 } from "./rental-tool-access.js";
+import { normalizeRentalListInput, rentalListKeyword } from "./rental-tool-input.js";
 
 const pageSchema = z.number().int().min(1).default(1);
 const pageSizeSchema = z.number().int().min(1).max(20).default(10);
 
 const listPropertiesInput = z.strictObject({
-  keyword: z.string().trim().min(1).max(200).optional(),
+  keyword: rentalListKeyword,
   page: pageSchema,
   pageSize: pageSizeSchema,
 });
 const propertyInput = z.strictObject({ id: z.string().uuid() });
 const searchSpacesInput = z.strictObject({
   propertyId: z.string().uuid(),
-  keyword: z.string().trim().max(200).default(""),
+  keyword: searchSpacesSchema.shape.keyword,
+  isEffectivelyActive: z.boolean().optional(),
+  leaseStatus: searchSpacesSchema.shape.leaseStatus,
   page: pageSchema,
   pageSize: pageSizeSchema,
 });
@@ -39,11 +43,16 @@ export function createRentalPropertyTools({ properties, spaces }: RentalProperty
   return [
     defineRentalTool({
       name: "list_properties",
-      description: "按名称或地区查找当前组织的房产，返回分页房产摘要。",
+      description: "分页列出当前组织房产，可按名称或地区搜索。查询全部时省略 keyword。",
       inputSchema: listPropertiesInput,
       requiredPermissions: ["rental_properties:read"],
       execute: async (context, input) =>
-        projectPropertyPage(await properties.list(requireOrganizationAuthContext(context), input)),
+        projectPropertyPage(
+          await properties.list(
+            requireOrganizationAuthContext(context),
+            normalizeRentalListInput(input),
+          ),
+        ),
     }),
     defineRentalTool({
       name: "get_property",
@@ -57,7 +66,8 @@ export function createRentalPropertyTools({ properties, spaces }: RentalProperty
     }),
     defineRentalTool({
       name: "search_spaces",
-      description: "在指定房产内搜索空间，并返回可用于消歧的房间路径候选。",
+      description:
+        "在指定房产内按名称、编码、有效启用状态或租赁状态搜索空间。vacant 只代表自身空置，查当前可租请用 list_available_spaces。",
       inputSchema: searchSpacesInput,
       requiredPermissions: ["rental_spaces:read"],
       execute: async (context, input) => {
@@ -83,6 +93,42 @@ export function createRentalPropertyTools({ properties, spaces }: RentalProperty
       },
     }),
   ];
+}
+
+/** 未指定房产时一次查询组织内全部可租空间，完整结果可供下一轮按路径或序号选择。 */
+export function createAvailableSpacesTool(spaces: Pick<SpacesService, "listAvailable">) {
+  return defineRentalTool({
+    name: "list_available_spaces",
+    description:
+      "查询当前可出租的空间。默认跨全部房产，无需先查询房产、提供关键词或日期。仅查房间可传 type=room，可按房产ID、房产名或空间名称和编码筛选。已排除停用、不可出租和上下级合同占用。不能用于判断指定租期。",
+    inputSchema: z.strictObject({
+      propertyId: z.string().uuid().optional(),
+      type: z.enum(rentalSpaceTypes).optional(),
+      keyword: rentalListKeyword,
+      page: pageSchema,
+      pageSize: pageSizeSchema,
+    }),
+    requiredPermissions: ["rental_properties:read", "rental_spaces:read"],
+    execute: async (context, input) => {
+      const page = await spaces.listAvailable(
+        requireOrganizationAuthContext(context),
+        normalizeRentalListInput(input),
+      );
+      const complete = page.total === page.items.length;
+      const candidates = complete
+        ? page.items.map((space) => ({
+            propertyId: space.propertyId,
+            spaceId: space.id,
+            path: [space.propertyName, ...space.path.map((node) => node.name)],
+          }))
+        : [];
+      context.currentTurnSpaceTargets = undefined;
+      context.currentSpaceSearchCandidates = candidates;
+      context.currentSpaceSearchComplete = complete;
+      context.pendingSpaceCandidates = candidates;
+      return { ...page, hasMore: page.page * page.pageSize < page.total };
+    },
+  });
 }
 
 function mergeSpaceCandidates(
@@ -150,6 +196,7 @@ function projectSpacePage(page: RentalSpaceSearchPage) {
       isActive: space.isActive,
       isEffectivelyActive: space.isEffectivelyActive,
       leaseStatus: space.leaseStatus,
+      ...(space.leaseBlockedReason ? { leaseBlockedReason: space.leaseBlockedReason } : {}),
       hasUpcomingContract: space.hasUpcomingContract,
       path: space.path.map(({ id, name }) => ({ id, name })),
     })),

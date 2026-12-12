@@ -358,12 +358,14 @@ export function buildSpaceDescendantIdsQuery(
 }
 
 /** 构建四层空间树；路径和有效状态均在递归过程中一次累积。 */
-function buildSpaceTreeCte(organizationId: string, propertyId: string): SQL {
+export function buildSpaceTreeCte(organizationId: string, propertyId?: string): SQL {
   return sql`
     WITH RECURSIVE "space_tree" AS (
       SELECT
         "space"."id",
         "space"."property_id",
+        "property"."name" AS "property_name",
+        ARRAY["space"."id"] AS "path_ids",
         "space"."parent_id",
         "space"."name",
         "space"."code",
@@ -383,10 +385,10 @@ function buildSpaceTreeCte(organizationId: string, propertyId: string): SQL {
       FROM ${rentalSpaces} AS "space"
       INNER JOIN ${rentalProperties} AS "property"
         ON "property"."organization_id" = ${organizationId}
-        AND "property"."id" = ${propertyId}
+        AND "space"."property_id" = "property"."id"
         AND "property"."deleted_at" IS NULL
       WHERE "space"."organization_id" = ${organizationId}
-        AND "space"."property_id" = ${propertyId}
+        ${propertyId ? sql`AND "space"."property_id" = ${propertyId}` : sql``}
         AND "space"."parent_id" IS NULL
         AND "space"."deleted_at" IS NULL
 
@@ -395,6 +397,8 @@ function buildSpaceTreeCte(organizationId: string, propertyId: string): SQL {
       SELECT
         "child"."id",
         "child"."property_id",
+        "tree"."property_name",
+        "tree"."path_ids" || "child"."id",
         "child"."parent_id",
         "child"."name",
         "child"."code",
@@ -417,7 +421,7 @@ function buildSpaceTreeCte(organizationId: string, propertyId: string): SQL {
       INNER JOIN "space_tree" AS "tree"
         ON "child"."parent_id" = "tree"."id"
         AND "child"."organization_id" = ${organizationId}
-        AND "child"."property_id" = ${propertyId}
+        AND "child"."property_id" = "tree"."property_id"
       WHERE "child"."deleted_at" IS NULL
         AND "tree"."depth" < ${MAX_SPACE_RECURSIVE_DEPTH}
     )

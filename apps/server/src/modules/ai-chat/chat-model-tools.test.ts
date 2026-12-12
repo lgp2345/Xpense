@@ -700,9 +700,24 @@ it("真实租赁工具声明可序列化为模型输入且不包含认证字段"
     );
     expect(output).toEqual(["请提供合同号"]);
     const body = await requests[0]?.json();
-    expect(body.tools).toHaveLength(12);
+    expect(body.tools).toHaveLength(13);
+    expect(body.tools).toContainEqual(
+      expect.objectContaining({
+        function: expect.objectContaining({ name: "list_available_spaces" }),
+      }),
+    );
     for (const item of body.tools) {
       expect(item.function.parameters.type).toBe("object");
+      if (
+        ["list_available_spaces", "list_properties", "list_contracts", "list_bills"].includes(
+          item.function.name,
+        )
+      ) {
+        expect(item.function.parameters.required ?? []).toEqual([]);
+      }
+      if (item.function.name === "search_spaces") {
+        expect(item.function.parameters.required).toEqual(["propertyId"]);
+      }
       expect(JSON.stringify(item.function.parameters)).not.toMatch(
         /organizationId|userId|sessionId|isSuperAdmin|permissions/,
       );

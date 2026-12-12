@@ -1,5 +1,5 @@
 import { Reflector } from "@nestjs/core";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SessionAuthContext } from "../../common/auth/session-auth-context.js";
 import { REQUIRE_PERMISSION_KEY } from "../iam/decorators/require-permission.decorator.js";
@@ -7,7 +7,7 @@ import { PropertiesController } from "../rental/properties.controller.js";
 import type { PropertiesService } from "../rental/properties.service.js";
 import { SpacesController } from "../rental/spaces.controller.js";
 import type { SpacesService } from "../rental/spaces.service.js";
-import { createRentalPropertyTools } from "./rental-property-tools.js";
+import { createAvailableSpacesTool, createRentalPropertyTools } from "./rental-property-tools.js";
 import { createRentalToolRegistry, type RentalToolContext } from "./rental-tool-access.js";
 
 const propertyId = "00000000-0000-4000-8000-000000000001";
@@ -311,5 +311,82 @@ describe("rental property tools", () => {
     for (const tool of tools) {
       expect(tool.inputSchema.toJSONSchema()).toMatchObject({ type: "object" });
     }
+  });
+});
+
+describe("list_available_spaces", () => {
+  const listAvailable = vi.fn();
+  const registry = createRentalToolRegistry([createAvailableSpacesTool({ listAvailable })]);
+  beforeEach(() => {
+    listAvailable.mockReset();
+  });
+
+  it("空参数默认从组织内全部房产查询第一页", async () => {
+    listAvailable.mockResolvedValueOnce({
+      items: [],
+      page: 1,
+      pageSize: 10,
+      total: 0,
+      asOf: "2026-12-12T12:00:00",
+    });
+    const result = await registry.execute({ ...context }, "list_available_spaces", {});
+    expect(listAvailable).toHaveBeenCalledExactlyOnceWith(auth, { page: 1, pageSize: 10 });
+    expect(result.content).toMatchObject({ items: [], total: 0, hasMore: false });
+  });
+
+  it.each([
+    ["rental_properties:read"],
+    ["rental_spaces:read"],
+  ] as const)("只有 %s 时不声明也不执行跨房产查询", async (permission) => {
+    const scoped: RentalToolContext = {
+      ...context,
+      authContext: { ...auth, permissions: [permission] },
+    };
+    expect(registry.listAvailable(scoped)).toEqual([]);
+    await expect(registry.execute(scoped, "list_available_spaces", {})).rejects.toMatchObject({
+      status: 403,
+    });
+    expect(listAvailable).not.toHaveBeenCalled();
+  });
+
+  it("不能注入组织标识，错误不回显模型传入的键和值", async () => {
+    await expect(
+      registry.execute(context, "list_available_spaces", { organizationId: "foreign" }),
+    ).rejects.toMatchObject({
+      status: 400,
+      errors: [{ field: "input", message: "请移除工具声明以外的参数。" }],
+    });
+    expect(listAvailable).not.toHaveBeenCalled();
+  });
+
+  it("不指定房产和关键词也能调用，分页不完整时不能据首条记录自动选房", async () => {
+    const scoped: RentalToolContext = {
+      authContext: auth,
+      chatSpace: "organization",
+      userMessage: "有哪些可租房间",
+    };
+    const item = {
+      id: spaceId,
+      propertyId,
+      propertyName: "公寓",
+      name: "302",
+      code: null,
+      type: "room",
+      path: [{ id: spaceId, name: "302" }],
+    };
+    listAvailable.mockResolvedValueOnce({
+      items: [item],
+      page: 1,
+      pageSize: 1,
+      total: 2,
+      asOf: "2026-12-12T12:00:00",
+    });
+    const result = await registry.execute(scoped, "list_available_spaces", {
+      pageSize: 1,
+      keyword: " ",
+    });
+    expect(listAvailable).toHaveBeenCalledWith(auth, { page: 1, pageSize: 1 });
+    expect(result.content).toMatchObject({ total: 2, hasMore: true });
+    expect(scoped.pendingSpaceCandidates).toEqual([]);
   });
 });
