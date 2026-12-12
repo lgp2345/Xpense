@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { requireLogAccess } from "./log-list";
+import { requirePlatformRouteAccess } from "@/routes/-shared/access";
 
-it("切换到组织后禁止直达平台日志", () => {
+it("超级管理员可在两种空间直达日志，普通账号均被拒绝", () => {
   const context = (accessScope: string, isSuperAdmin: boolean) =>
     ({
       session: {
@@ -10,10 +10,11 @@ it("切换到组织后禁止直达平台日志", () => {
         },
       },
     }) as never;
-  const location = { href: "/platform/logs/requests", pathname: "/platform/logs/requests" };
-  expect(() => requireLogAccess(context("organization", true), location)).toThrow();
-  expect(() => requireLogAccess(context("platform", false), location)).toThrow();
-  expect(() => requireLogAccess(context("platform", true), location)).not.toThrow();
+  const location = { href: "/platform/logs/request", pathname: "/platform/logs/request" };
+  expect(() => requirePlatformRouteAccess(context("organization", true), location)).not.toThrow();
+  expect(() => requirePlatformRouteAccess(context("organization", false), location)).toThrow();
+  expect(() => requirePlatformRouteAccess(context("platform", false), location)).toThrow();
+  expect(() => requirePlatformRouteAccess(context("platform", true), location)).not.toThrow();
 });
 
 it("SQL 页面使用独立分类，慢查询筛选和详情编号传给平台接口", async () => {

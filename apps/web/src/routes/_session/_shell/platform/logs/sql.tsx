@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LogPage, requireLogAccess } from "@/features/system-logs/log-list";
+import { LogPage } from "@/features/system-logs/log-list";
+import { requirePlatformRouteAccess } from "@/routes/-shared/access";
 export const Route = createFileRoute("/_session/_shell/platform/logs/sql")({
-  beforeLoad: ({ context, location }) => requireLogAccess(context, location),
+  beforeLoad: ({ context, location }) => requirePlatformRouteAccess(context, location),
   component: Page,
 });
 function Page() {

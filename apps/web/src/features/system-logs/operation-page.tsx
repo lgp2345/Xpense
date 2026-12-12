@@ -20,9 +20,7 @@ import { DetailSheet, JsonDetail, LogDetailPanel } from "./log-detail";
 
 export function OperationPage({ session }: { session: WebSessionDependency }) {
   const owner = useStore(session.authStore, (s) =>
-    s.status === "authenticated" && s.accessScope === "platform" && s.currentUser?.isSuperAdmin
-      ? s.currentUser.id
-      : null,
+    s.status === "authenticated" && s.currentUser?.isSuperAdmin ? s.currentUser.id : null,
   );
   return owner ? (
     <Operations key={owner} owner={owner} api={session.systemLogsApi} />

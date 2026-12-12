@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { redirect } from "@tanstack/react-router";
 import type { LogCategory, LogQuery, LogSummary } from "@xpense/shared";
 import { useState } from "react";
 import { useStore } from "zustand";
@@ -15,7 +14,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { requirePlatformRouteAccess } from "@/routes/-shared/access";
 import type { SystemLogsApi } from "@/services/system-logs-api";
 import type { WebSessionDependency } from "@/services/web-session";
 import { DetailSheet, LogDetailPanel } from "./log-detail";
@@ -27,11 +25,6 @@ export const logTitles = {
   sql: "SQL 日志",
   error: "异常日志",
 };
-export function requireLogAccess(...args: Parameters<typeof requirePlatformRouteAccess>) {
-  requirePlatformRouteAccess(...args);
-  if (args[0].session.authStore.getState().accessScope !== "platform")
-    throw redirect({ to: "/forbidden" });
-}
 export function LogPage({
   session,
   category,
@@ -40,11 +33,9 @@ export function LogPage({
   category: LogCategory;
 }) {
   const owner = useStore(session.authStore, (s) =>
-    s.status === "authenticated" && s.accessScope === "platform" && s.currentUser?.isSuperAdmin
-      ? s.currentUser.id
-      : null,
+    s.status === "authenticated" && s.currentUser?.isSuperAdmin ? s.currentUser.id : null,
   );
-  if (!owner) return <p>请切换至有权限的平台账号。</p>;
+  if (!owner) return <p>需要平台超级管理员权限。</p>;
   return (
     <LogList key={owner + category} owner={owner} api={session.systemLogsApi} category={category} />
   );

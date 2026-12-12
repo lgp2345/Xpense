@@ -20,8 +20,7 @@ export class PlatformLogsGuard implements CanActivate {
     const { sessionContext: auth } = context
       .switchToHttp()
       .getRequest<{ sessionContext: SessionAuthContext }>();
-    if (auth.accessScope !== "platform" || !auth.isSuperAdmin)
-      throw new ForbiddenException("仅平台超级管理员可查看日志");
+    if (!auth.isSuperAdmin) throw new ForbiddenException("仅平台超级管理员可查看日志");
     return true;
   }
 }

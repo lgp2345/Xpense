@@ -105,6 +105,15 @@ describe("统一侧栏导航", () => {
     const h = await setup();
     h.show();
     const properties = await screen.findByRole("link", { name: "房产管理" });
+    for (const name of [
+      "接口日志",
+      "第三方日志",
+      "AI 调用日志",
+      "SQL 日志",
+      "异常日志",
+      "操作日志",
+    ])
+      expect(screen.getByRole("link", { name })).toBeVisible();
     const organizations = screen.getByRole("link", { name: "组织管理" });
     const reset = screen.getByRole("link", { name: "菜单恢复" });
     expect(
@@ -137,6 +146,7 @@ describe("统一侧栏导航", () => {
     });
     h.show();
     expect(await screen.findByRole("link", { name: "房产管理" })).toBeVisible();
+    expect(screen.queryByText("日志管理")).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "组织管理" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "菜单恢复" })).not.toBeInTheDocument();
   });

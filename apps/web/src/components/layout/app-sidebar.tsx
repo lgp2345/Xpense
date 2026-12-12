@@ -147,7 +147,7 @@ export function AppSidebar({ session }: { session: WebSessionDependency }) {
                 </SidebarMenu>
               </SidebarGroup>
             ))}
-        {platform && superAdmin && (
+        {superAdmin && (
           <SidebarGroup>
             <SidebarGroupLabel>日志管理</SidebarGroupLabel>
             <SidebarMenu>

@@ -12,8 +12,10 @@ import { LogsService } from "./logs.service.js";
 
 const repository = {
   list: vi.fn(() => ({ items: [] })),
-  detail: vi.fn(() => null),
-  trace: vi.fn(() => []),
+  detail: vi.fn<() => object | null>(() => ({ id: randomUUID() })),
+  trace: vi.fn(() => [{ id: randomUUID() }]),
+  operations: vi.fn(() => ({ items: [] })),
+  operation: vi.fn(() => ({ id: randomUUID() })),
 };
 let app: NestNodeApplication;
 beforeAll(async () => {
@@ -32,8 +34,8 @@ beforeAll(async () => {
         const role = req.headers.authorization;
         if (!role) throw new UnauthorizedException();
         req.sessionContext = {
-          accessScope: role === "org" ? "organization" : "platform",
-          isSuperAdmin: role !== "member",
+          accessScope: role.startsWith("org") ? "organization" : "platform",
+          isSuperAdmin: role === "admin" || role === "org-admin",
         };
         return true;
       },
@@ -57,11 +59,14 @@ it.each([
   vi.clearAllMocks();
   for (const [role, status] of [
     ["", 401],
-    ["org", 403],
+    ["org-member", 403],
     ["member", 403],
   ] as const)
     expect((await get(path, role)).statusCode).toBe(status);
   for (const fn of Object.values(repository)) expect(fn).not.toHaveBeenCalled();
+  for (const role of ["admin", "org-admin"]) {
+    expect((await get(path, role)).statusCode).toBe(200);
+  }
 });
 it("校验时间范围、分页和编号，缺失详情返回 404", async () => {
   expect((await get("list")).statusCode).toBe(200);
@@ -72,5 +77,6 @@ it("校验时间范围、分页和编号，缺失详情返回 404", async () => 
     "detail?id=x",
   ])
     expect((await get(path)).statusCode).toBe(400);
+  repository.detail.mockReturnValueOnce(null);
   expect((await get("detail?id=" + randomUUID())).statusCode).toBe(404);
 });
