@@ -22,6 +22,11 @@ export function resolveToolScope(auth: SessionAuthContext, owner: ChatOwner) {
   };
 }
 export function scopeNotice(question: string) {
+  if (
+    /收了多少|收了多少钱|收入多少|收了几多/.test(question) &&
+    !/实际收款|实收|租金|扣除退款|净额|个人|记账|工资/.test(question)
+  )
+    return "请确认统计口径，您要查实际收款、仅租金，还是扣除退款后的净额？";
   if (/定时|每(?:天|周|月|年).*自动|自动按月/.test(question))
     return "暂不支持定时任务，未执行任何操作。";
   if (

@@ -11,6 +11,7 @@ import { PersonalStatisticsService } from "./personal-statistics.service.js";
 @Module({
   imports: [DbModule, AuthModule, IamModule],
   controllers: [PersonalEntriesController, PersonalStatisticsController],
+  exports: [PersonalEntriesService, PersonalStatisticsService],
   providers: [
     PersonalEntriesRepository,
     PersonalEntriesService,

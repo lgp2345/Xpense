@@ -104,10 +104,7 @@ export class ChatGenerationService {
       return;
     }
     const owner = scopedOwner(auth, input.space);
-    if (
-      !owner.activeOrganizationId ||
-      (input.space === "personal" && input.protocolVersion !== 2)
-    ) {
+    if (input.space === "platform" || (input.space === "personal" && input.protocolVersion !== 2)) {
       yield* this.model.stream(context.messages, signal);
       return;
     }
