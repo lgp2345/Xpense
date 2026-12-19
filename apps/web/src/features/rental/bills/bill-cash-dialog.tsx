@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 type BillCashDialogFrameProps = {
   title: string;
@@ -69,7 +70,7 @@ export function BillCashFormFields({
   return (
     <div className="grid gap-3">
       <div className="space-y-1 text-sm">
-        <span className="block">发生日期</span>
+        <Label htmlFor="bill-cash-occurred-on">发生日期</Label>
         <DatePickerInput
           id="bill-cash-occurred-on"
           aria-label="收款日期"
@@ -86,15 +87,15 @@ export function BillCashFormFields({
         ) : null}
       </div>
       {children}
-      <label className="block space-y-1 text-sm" htmlFor="bill-cash-note">
-        <span>备注</span>
+      <div className="space-y-1 text-sm">
+        <Label htmlFor="bill-cash-note">备注</Label>
         <Input
           id="bill-cash-note"
           value={note}
           disabled={disabled}
           onChange={(event) => onNoteChange(event.target.value)}
         />
-      </label>
+      </div>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { ApiError } from "../../../services/api-client";
 import {
   createRentalFinanceAttempt,
@@ -139,8 +140,8 @@ function ChargesFormSession({
           changed();
         }}
       />
-      <label className="block space-y-1 text-sm" htmlFor="charge-change-reason">
-        <span>收费标准变更原因</span>
+      <div className="space-y-1 text-sm">
+        <Label htmlFor="charge-change-reason">收费标准变更原因</Label>
         <Input
           aria-label="收费标准变更原因"
           id="charge-change-reason"
@@ -156,7 +157,7 @@ function ChargesFormSession({
             {fieldError("reason", values.reason)}
           </p>
         ) : null}
-      </label>
+      </div>
       {error ? <p role="alert">{error}</p> : null}
       <Button type="submit" disabled={busy || (!valid && !attempt.current)}>
         {busy

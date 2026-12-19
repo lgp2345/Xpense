@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { ApiError } from "../../../services/api-client";
 import {
   createRentalFinanceAttempt,
@@ -212,8 +213,8 @@ export function BillCashHistory({
                     ? validationMessage(field.state.meta.errors[0])
                     : undefined;
                   return (
-                    <label className="space-y-1 text-sm" htmlFor="cash-revoke-reason">
-                      <span>撤销原因</span>
+                    <div className="space-y-1 text-sm">
+                      <Label htmlFor="cash-revoke-reason">撤销原因</Label>
                       <Input
                         aria-label="撤销原因"
                         id="cash-revoke-reason"
@@ -231,7 +232,7 @@ export function BillCashHistory({
                           {fieldError}
                         </p>
                       ) : null}
-                    </label>
+                    </div>
                   );
                 }}
               </form.Field>

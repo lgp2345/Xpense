@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useOrganizationCurrency } from "@/features/organizations/organization-currency";
 import { ApiError } from "../../../services/api-client";
 import {
@@ -279,7 +280,7 @@ function RevokeReasonField({
   const id = useId();
   return (
     <div className="space-y-1 text-sm">
-      <label htmlFor={id}>{label}</label>
+      <Label htmlFor={id}>{label}</Label>
       <Input
         id={id}
         value={value}

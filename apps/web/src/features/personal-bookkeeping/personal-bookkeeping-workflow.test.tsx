@@ -93,6 +93,42 @@ it("流水表保留备注与可退金额，切换至闰年二月重置分页和�
   });
 });
 
+it("统计月份只在选择具体月份时更新，跨年切换后按整月查询", async () => {
+  const { onSearchChange } = setup();
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "选择统计月份" }));
+  expect(await screen.findByRole("button", { name: "11月", pressed: true })).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "下一年" }));
+  expect(onSearchChange).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("button", { name: "2月" }));
+  expect(onSearchChange).toHaveBeenCalledExactlyOnceWith({
+    summaryMonth: "2027-02",
+    dateFrom: "2027-02-01",
+    dateTo: "2027-02-28",
+    originalEntryId: undefined,
+    page: 1,
+  });
+  expect(screen.queryByRole("button", { name: "下一年" })).toBeNull();
+});
+
+it("月份输入不完整或无效时失焦还原，按 Esc 放弃弹层中的年份切换", async () => {
+  const { onSearchChange } = setup();
+  const user = userEvent.setup();
+  const input = screen.getByRole("textbox", { name: "统计月份" });
+  await user.clear(input);
+  await user.type(input, "2026-13");
+  await user.tab();
+  expect(input).toHaveValue("2026-11");
+  await user.click(screen.getByRole("button", { name: "选择统计月份" }));
+  await user.click(await screen.findByRole("button", { name: "上一年" }));
+  await user.keyboard("{Escape}");
+  await user.click(screen.getByRole("button", { name: "选择统计月份" }));
+  expect(await screen.findByRole("button", { name: "11月", pressed: true })).toBeVisible();
+  await user.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("button", { name: "下一年" })).toBeNull());
+  expect(onSearchChange).not.toHaveBeenCalled();
+});
+
 it("opens a draft, preserves failed submission, then saves and invalidates", async () => {
   const { api } = setup();
   api.create.mockRejectedValueOnce(new Error("network"));
@@ -100,7 +136,7 @@ it("opens a draft, preserves failed submission, then saves and invalidates", asy
   await user.click(screen.getByRole("button", { name: "记一笔" }));
   await user.type(screen.getByLabelText("金额（元）"), "12.30");
   await user.click(screen.getByRole("combobox", { name: "分类" }));
-  await user.click(screen.getByRole("option", { name: "餐饮" }));
+  await user.click(await screen.findByRole("option", { name: "餐饮" }));
   await user.click(screen.getByRole("button", { name: "保存" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("保存失败");
   expect(screen.getByLabelText("金额（元）")).toHaveValue("12.30");

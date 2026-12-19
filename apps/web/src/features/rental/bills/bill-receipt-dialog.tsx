@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { ApiError } from "../../../services/api-client";
 import {
   createRentalFinanceAttempt,
@@ -322,8 +323,10 @@ function ReceiptSession({
                               ? validationMessage(field.state.meta.errors[0])
                               : undefined;
                             return (
-                              <label className="space-y-1 text-sm" htmlFor="receipt-amount">
-                                <span>本次收款金额（{bill.currencyCode}）</span>
+                              <div className="space-y-1 text-sm">
+                                <Label htmlFor="receipt-amount">
+                                  本次收款金额（{bill.currencyCode}）
+                                </Label>
                                 <Input
                                   aria-label={`本次收款金额（${bill.currencyCode}）`}
                                   id="receipt-amount"
@@ -345,7 +348,7 @@ function ReceiptSession({
                                     {fieldError}
                                   </p>
                                 ) : null}
-                              </label>
+                              </div>
                             );
                           }}
                         </form.Field>

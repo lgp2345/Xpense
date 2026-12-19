@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   createRentalBillCashBatchAttempt,
   type RentalBillCashBatchResult,
@@ -209,9 +210,9 @@ export function BillCashBatchSession({
                     : undefined;
                   return (
                     <div className="space-y-1 text-sm">
-                      <label htmlFor={`batch-cash-amount-${bill.id}`}>
+                      <Label htmlFor={`batch-cash-amount-${bill.id}`}>
                         本次收款金额（{bill.currencyCode}）
-                      </label>
+                      </Label>
                       <Input
                         id={`batch-cash-amount-${bill.id}`}
                         aria-label={`${bill.billNumber} 本次收款金额`}

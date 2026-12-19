@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useOrganizationCurrency } from "@/features/organizations/organization-currency";
 import type { PeriodBillExtraFeeDraft } from "./period-bill-form";
 
@@ -94,7 +95,7 @@ function FeeInput({
   const errorId = `${id}-error`;
   return (
     <div className={`space-y-1 text-sm ${className ?? ""}`}>
-      <label htmlFor={id}>{label}</label>
+      <Label htmlFor={id}>{label}</Label>
       <Input
         aria-label={label}
         id={id}

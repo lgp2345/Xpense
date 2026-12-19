@@ -56,6 +56,7 @@ export function OrganizationOwnerFields({
         return (
           <fieldset
             key={owner.id}
+            aria-label={`负责人 ${index + 1}`}
             disabled={disabled}
             className="border-b border-border space-y-3 pb-4"
           >
@@ -65,6 +66,7 @@ export function OrganizationOwnerFields({
                 <FieldLabel htmlFor={phoneId}>负责人 手机号</FieldLabel>
                 <Input
                   id={phoneId}
+                  aria-label={`负责人 ${index + 1} 手机号`}
                   inputMode="tel"
                   autoComplete="off"
                   value={owner.phone}
@@ -109,14 +111,14 @@ export function OrganizationOwnerFields({
                 </p>
                 {owner.candidate.status === "active" ? (
                   <Field>
-                    <label htmlFor={`${owner.id}-confirmed`} className="flex gap-2 items-center">
+                    <FieldLabel htmlFor={`${owner.id}-confirmed`}>
                       <Checkbox
                         id={`${owner.id}-confirmed`}
                         checked={owner.confirmed}
                         onCheckedChange={(confirmed) => update(index, { confirmed })}
                       />
                       关联已有账号
-                    </label>
+                    </FieldLabel>
                     <FieldError>{errors[`owners.${index}.confirmed`]}</FieldError>
                   </Field>
                 ) : (

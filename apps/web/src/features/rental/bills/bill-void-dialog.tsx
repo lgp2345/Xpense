@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { ApiError } from "../../../services/api-client";
 import {
   createRentalFinanceAttempt,
@@ -98,8 +99,8 @@ function VoidSession({ organizationId, bill, api, onOpenChange, onVoided }: Prop
         >
           <form.Field name="reason">
             {(field) => (
-              <label htmlFor={reasonId} className="block space-y-1 text-sm">
-                <span>作废原因</span>
+              <div className="space-y-1 text-sm">
+                <Label htmlFor={reasonId}>作废原因</Label>
                 <Input
                   id={reasonId}
                   aria-label="作废原因"
@@ -111,7 +112,7 @@ function VoidSession({ organizationId, bill, api, onOpenChange, onVoided }: Prop
                     attempt.current = null;
                   }}
                 />
-              </label>
+              </div>
             )}
           </form.Field>
           {attempted && !validation.success ? (

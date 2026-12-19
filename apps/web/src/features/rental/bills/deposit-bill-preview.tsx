@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { DatePickerInput } from "@/components/date-picker";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Label } from "@/components/ui/label";
 import { useOrganizationCurrency } from "@/features/organizations/organization-currency";
 import { formatBillAmount } from "./bill-format";
 import type { BillGenerationValues } from "./bill-generation-form";
@@ -72,9 +73,7 @@ export function DepositBillPreview({
           {inputs.length > 1 ? (
             <div className="rounded-lg space-y-3 bg-muted/40 p-3">
               <div className="space-y-1">
-                <label htmlFor="unified-deposit-date" className="font-medium text-sm">
-                  批量填写到期日（可选）
-                </label>
+                <Label htmlFor="unified-deposit-date">批量填写到期日（可选）</Label>
                 <p
                   id="unified-deposit-help"
                   className="text-xs text-muted-foreground leading-relaxed"
@@ -136,12 +135,12 @@ export function DepositBillPreview({
                       )}
                     </div>
                     <div className="space-y-1.5">
-                      <label
+                      <Label
                         htmlFor={`deposit-date-${index}`}
                         className="text-xs text-muted-foreground"
                       >
                         到期日
-                      </label>
+                      </Label>
                       <DatePickerInput
                         id={`deposit-date-${index}`}
                         aria-label={`${label}（${index + 1}）到期日`}

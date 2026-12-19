@@ -2,6 +2,7 @@ import type { RentalChargeTerms } from "@xpense/shared";
 import { PlusIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useOrganizationCurrency } from "@/features/organizations/organization-currency";
 import type { PeriodBillDraft } from "./period-bill-form";
 
@@ -36,7 +37,7 @@ export function PeriodChargeFields({
               <p className="flex font-medium min-h-9 items-center break-words">{name}</p>
             </div>
             <div className="space-y-1 text-sm">
-              <label htmlFor={id}>金额（{currencyCode}/期）</label>
+              <Label htmlFor={id}>金额（{currencyCode}/期）</Label>
               <Input
                 id={id}
                 aria-label={`本期${name}金额（${currencyCode}）`}
@@ -76,9 +77,9 @@ export function PeriodChargeFields({
             const error = errors.get(`extraFees.${index}.${field}`);
             return (
               <div key={field} className="space-y-1 text-sm">
-                <label htmlFor={id}>
+                <Label htmlFor={id}>
                   {field === "name" ? "事项名称" : `金额（${currencyCode}）`}
-                </label>
+                </Label>
                 <Input
                   id={id}
                   aria-label={label}

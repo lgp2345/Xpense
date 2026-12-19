@@ -1,6 +1,7 @@
 import type { RentalPeriodBillContext, RentalPeriodBillPreview } from "@xpense/shared";
 import { useId } from "react";
 import { DatePickerInput } from "@/components/date-picker";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BillingPeriodSelect } from "./billing-period-select";
 import { MeterReadingFields } from "./meter-reading-fields";
@@ -42,7 +43,9 @@ export function PeriodBillFields({
     <fieldset disabled={disabled} className="min-w-0 space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1 text-sm">
-          <label htmlFor="period-start">出账账期</label>
+          <Label htmlFor={context.canSelectBillingStart ? "period-start" : undefined}>
+            出账账期
+          </Label>
           {context.canSelectBillingStart ? (
             <BillingPeriodSelect
               periods={context.selectablePeriods}
@@ -57,7 +60,7 @@ export function PeriodBillFields({
           )}
         </div>
         <div className="space-y-1 text-sm">
-          <label htmlFor="period-due-date">付款截止日</label>
+          <Label htmlFor="period-due-date">付款截止日</Label>
           <DatePickerInput
             id="period-due-date"
             aria-label="付款截止日"
@@ -137,9 +140,7 @@ export function PeriodBillFields({
         }
       />
       <div className="space-y-2 border-t pt-4 text-sm">
-        <label htmlFor={`${fieldId}-note`} className="font-medium">
-          备注
-        </label>
+        <Label htmlFor={`${fieldId}-note`}>备注</Label>
         <Textarea
           id={`${fieldId}-note`}
           aria-label="备注"

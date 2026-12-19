@@ -1,5 +1,6 @@
 import type { RentalMeterKind, RentalMeterReadingInput } from "@xpense/shared";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useOrganizationCurrency } from "@/features/organizations/organization-currency";
 import { formatBillAmount } from "./bill-format";
 import type { MeterCollection, PeriodBillDraft } from "./period-bill-form";
@@ -55,9 +56,9 @@ export function MeterReadingFields({
                   </span>
                 </div>
                 <div className="space-y-1 text-sm">
-                  <label htmlFor={priceId}>
+                  <Label htmlFor={priceId}>
                     本期{feeName}单价（{currencyCode}/{unit}）
-                  </label>
+                  </Label>
                   <Input
                     id={priceId}
                     aria-label={`本期${feeName}单价`}
@@ -75,10 +76,10 @@ export function MeterReadingFields({
                 </div>
               </>
             ) : null}
-            <label className="block space-y-1 text-sm" htmlFor={`meter-reading-${prefix}-${kind}`}>
-              <span>
+            <div className="space-y-1 text-sm">
+              <Label htmlFor={`meter-reading-${prefix}-${kind}`}>
                 {label}读数{billing ? `（${unit}）` : ""}
-              </span>
+              </Label>
               <Input
                 aria-label={`${label}读数`}
                 id={`meter-reading-${prefix}-${kind}`}
@@ -99,7 +100,7 @@ export function MeterReadingFields({
                   {readingError}
                 </p>
               ) : null}
-            </label>
+            </div>
             {billing ? (
               <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
                 <span>本期{feeName}</span>

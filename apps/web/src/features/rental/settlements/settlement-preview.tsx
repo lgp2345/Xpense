@@ -6,6 +6,7 @@ import { useId } from "react";
 import { z } from "zod";
 import { DatePickerInput } from "@/components/date-picker";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useOrganizationCurrency } from "@/features/organizations/organization-currency";
 import { formatBillAmount } from "../bills/bill-format";
 import { parseSignedMoneyMinor } from "../bills/period-bill-form";
@@ -146,7 +147,7 @@ export function FieldInput({
   const inputId = useId();
   return (
     <div className="space-y-1 text-sm">
-      <label htmlFor={inputId}>{label}</label>
+      <Label htmlFor={inputId}>{label}</Label>
       <Input
         id={inputId}
         aria-label={label}
@@ -177,7 +178,7 @@ export function ReadingField({
   const inputId = useId();
   return (
     <div className="block space-y-1 text-sm">
-      <label htmlFor={inputId}>{label}</label>
+      <Label htmlFor={inputId}>{label}</Label>
       <Input
         id={inputId}
         aria-label={label}
@@ -209,7 +210,7 @@ export function MoneyField({
   const inputId = useId();
   return (
     <div className="space-y-1 text-sm">
-      <label htmlFor={inputId}>{label}</label>
+      <Label htmlFor={inputId}>{label}</Label>
       <Input
         id={inputId}
         aria-label={label}
@@ -241,7 +242,7 @@ export function DateField({
   const inputId = useId();
   return (
     <div className="space-y-1 text-sm">
-      <label htmlFor={inputId}>{label}</label>
+      <Label htmlFor={inputId}>{label}</Label>
       <DatePickerInput
         id={inputId}
         aria-label={label}
@@ -272,7 +273,7 @@ export function TextField({
   const inputId = useId();
   return (
     <div className="space-y-1 text-sm">
-      <label htmlFor={inputId}>{label}</label>
+      <Label htmlFor={inputId}>{label}</Label>
       <Input
         id={inputId}
         aria-label={label}

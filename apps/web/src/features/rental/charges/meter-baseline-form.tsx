@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { ApiError } from "../../../services/api-client";
 import {
   createRentalFinanceAttempt,
@@ -175,8 +176,8 @@ function MeterBaselineSession({
           const readingError = fieldError(readingKey, values[readingKey]);
           return (
             <div className="space-y-2" key={kind}>
-              <label className="block space-y-1 text-sm" htmlFor={`meter-${kind}-reading`}>
-                <span>{label}底数</span>
+              <div className="space-y-1 text-sm">
+                <Label htmlFor={`meter-${kind}-reading`}>{label}底数</Label>
                 <Input
                   aria-label={`${label}底数`}
                   id={`meter-${kind}-reading`}
@@ -193,13 +194,13 @@ function MeterBaselineSession({
                     {readingError}
                   </p>
                 ) : null}
-              </label>
+              </div>
             </div>
           );
         })}
       </div>
-      <label className="block space-y-1 text-sm" htmlFor="meter-baseline-reason">
-        <span>底数变更原因</span>
+      <div className="space-y-1 text-sm">
+        <Label htmlFor="meter-baseline-reason">底数变更原因</Label>
         <Input
           aria-label="底数变更原因"
           id="meter-baseline-reason"
@@ -215,7 +216,7 @@ function MeterBaselineSession({
             {fieldError("reason", values.reason)}
           </p>
         ) : null}
-      </label>
+      </div>
       {error ? <p role="alert">{error}</p> : null}
       <Button type="submit" disabled={busy || (!valid && !attempt.current)}>
         {busy
