@@ -479,19 +479,21 @@ function historyPanel(space: "personal" | "organization" = "organization") {
     stop: vi.fn().mockResolvedValue({ stopped: true }),
     send: vi.fn(),
   };
-  const panel = (visible: boolean) => (
+  const onClose = vi.fn();
+  const panel = (visible: boolean, canDebug = false) => (
     <QueryClientProvider client={client}>
       <ChatPanel
         visible={visible}
+        canDebug={canDebug}
         identity="用户"
         space={space}
         api={api}
         streams={streams}
-        onClose={() => {}}
+        onClose={onClose}
       />
     </QueryClientProvider>
   );
-  return { api, panel, page };
+  return { api, panel, page, onClose };
 }
 
 it.each([
@@ -671,4 +673,32 @@ it("复制可见文字，重新生成只提交来源消息标识", async () => {
   expect(payload.regenerateMessageId).toBe(record.items[0]?.id);
   expect(payload).not.toHaveProperty("text");
   expect(payload).not.toHaveProperty("retryMessageId");
+});
+
+it("开发者模式仅对有权限的用户可见，标签与键盘均可切换", async () => {
+  const user = userEvent.setup();
+  const { panel } = historyPanel("personal");
+  const { rerender } = render(panel(true));
+  expect(screen.queryByText("开发者模式")).toBeNull();
+  rerender(panel(true, true));
+  const checkbox = screen.getByRole("checkbox", { name: "开发者模式" });
+  await user.click(screen.getByText("开发者模式"));
+  expect(checkbox).toBeChecked();
+  checkbox.focus();
+  await user.keyboard(" ");
+  expect(checkbox).not.toBeChecked();
+});
+
+it("任务筛选展开时按 Esc 只关闭下拉框，再按 Esc 收起助手", async () => {
+  const user = userEvent.setup();
+  const { panel, onClose } = historyPanel();
+  render(panel(true));
+  await user.click(screen.getByRole("button", { name: "任务" }));
+  await user.click(screen.getByRole("combobox", { name: "任务状态" }));
+  await screen.findByRole("listbox");
+  await user.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+  expect(onClose).not.toHaveBeenCalled();
+  await user.keyboard("{Escape}");
+  expect(onClose).toHaveBeenCalledOnce();
 });

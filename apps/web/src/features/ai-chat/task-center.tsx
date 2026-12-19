@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ChatSpace } from "@xpense/shared";
+import { ChevronRight } from "lucide-react";
 import { useId, useState } from "react";
 import {
   AlertDialog,
@@ -10,6 +11,16 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { AiChatApi } from "@/services/ai-chat-api";
 import { AssetPreview, assetNames } from "./asset-preview";
 import { BatchPanel } from "./batch-panel";
@@ -41,7 +52,7 @@ export function TaskCenter({
   ids: string[];
   open: (id: string) => void;
 }) {
-  const [filter, setFilter] = useState("");
+  const [filter, setFilter] = useState("all");
   const key = useId();
   const query = useQuery({
     queryKey: [...prefix, "center", key],
@@ -50,20 +61,27 @@ export function TaskCenter({
     gcTime: 0,
     refetchOnWindowFocus: false,
   });
-  const tasks = query.data?.filter((t) => !filter || t.status === filter) ?? [];
+  const tasks = query.data?.filter((t) => filter === "all" || t.status === filter) ?? [];
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-3 text-sm">
-      <select aria-label="任务状态" value={filter} onChange={(e) => setFilter(e.target.value)}>
-        <option value="">全部状态</option>
-        {Object.entries(statuses).map(([k, v]) => (
-          <option key={k} value={k}>
-            {v}
-          </option>
-        ))}
-      </select>
-      <Button variant="link" onClick={() => void query.refetch()}>
-        刷新任务
-      </Button>
+      <div className="flex items-center gap-2">
+        <Select value={filter} onValueChange={setFilter}>
+          <SelectTrigger aria-label="任务状态" size="sm" className="min-w-28">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">全部状态</SelectItem>
+            {Object.entries(statuses).map(([k, v]) => (
+              <SelectItem key={k} value={k}>
+                {v}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button variant="link" onClick={() => void query.refetch()}>
+          刷新任务
+        </Button>
+      </div>
       {query.isError
         ? "任务读取失败"
         : query.isPending
@@ -72,21 +90,32 @@ export function TaskCenter({
             ? "暂无任务"
             : null}
       {tasks.map((t) => (
-        <details key={t.id} className="border-b py-2">
-          <summary>
+        <Collapsible key={t.id} className="border-b py-2">
+          <CollapsibleTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-auto w-full justify-start py-2 text-left whitespace-normal aria-expanded:[&>svg]:rotate-90"
+              />
+            }
+          >
+            <ChevronRight aria-hidden />
             {titles[t.action]} · {statuses[t.status]}
-          </summary>
-          <AssetPreview values={t.values} />
-          {!t.conversationId ? (
-            "来源会话已删除"
-          ) : ids.includes(t.conversationId) ? (
-            <Button variant="link" onClick={() => t.conversationId && open(t.conversationId)}>
-              回到会话
-            </Button>
-          ) : (
-            "请在对应空间加载历史会话"
-          )}
-        </details>
+          </CollapsibleTrigger>
+          <CollapsibleContent className="px-2 py-1">
+            <AssetPreview values={t.values} />
+            {!t.conversationId ? (
+              "来源会话已删除"
+            ) : ids.includes(t.conversationId) ? (
+              <Button variant="link" onClick={() => t.conversationId && open(t.conversationId)}>
+                回到会话
+              </Button>
+            ) : (
+              "请在对应空间加载历史会话"
+            )}
+          </CollapsibleContent>
+        </Collapsible>
       ))}
       <BatchPanel
         api={api}
@@ -131,10 +160,10 @@ export function DeleteConversation({
         <AlertDialogDescription>
           会话记录和查询快照将删除，未确认的任务将取消。已确认的批次默认继续，已完成的业务记录不受影响。
         </AlertDialogDescription>
-        <label>
-          <input type="checkbox" checked={cancel} onChange={(e) => setCancel(e.target.checked)} />{" "}
+        <Label>
+          <Checkbox checked={cancel} onCheckedChange={setCancel} />
           同时取消剩余批量操作
-        </label>
+        </Label>
         {error && <p role="alert">删除未核实，请检查会话状态或先停止生成。</p>}
         <AlertDialogCancel disabled={busy}>返回</AlertDialogCancel>
         <Button

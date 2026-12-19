@@ -5,6 +5,7 @@ import {
   parsePersonalAmount,
 } from "@xpense/shared";
 import { useState } from "react";
+import { DatePickerInput } from "@/components/date-picker";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,11 +18,20 @@ import {
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { AiChatApi } from "@/services/ai-chat-api";
 import { ApiError } from "@/services/api-client";
 import { personalAmountText } from "../personal-bookkeeping/personal-entry-form-schema";
 import { AssetPreview, assetNames } from "./asset-preview";
 
+type EntryEdit = { occurredOn: string; categoryKey: string; invalidDate?: boolean };
 type Props = {
   task: ChatTaskPreview;
   api: Pick<AiChatApi["tasks"], "confirm" | "update" | "restore">;
@@ -37,7 +47,7 @@ const names = {
 const kinds: Record<string, string> = { income: "收入", expense: "支出", refund: "退款" };
 export function OperationPreview({ task, api, onChange }: Props) {
   const [checked, setChecked] = useState(false),
-    [editing, setEditing] = useState(false),
+    [editing, setEditing] = useState<EntryEdit | null>(null),
     [dialog, setDialog] = useState(false);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -71,7 +81,7 @@ export function OperationPreview({ task, api, onChange }: Props) {
       else if (operation === "restore") await api.restore(id);
       else await api.update({ id, revision, values: patch ?? {} });
       setChecked(false);
-      setEditing(false);
+      setEditing(null);
       onChange();
     } catch (e) {
       if (operation === "confirm" && (!(e instanceof ApiError) || !e.status || e.status >= 500)) {
@@ -122,6 +132,12 @@ export function OperationPreview({ task, api, onChange }: Props) {
           onSubmit={(e) => {
             e.preventDefault();
             const data = new FormData(e.currentTarget);
+            // 回车提交时尚未失焦，输入框可能仍显示未经日期控件确认的文本。
+            if (data.get("occurredOn") !== editing.occurredOn) {
+              setEditing({ ...editing, invalidDate: true });
+              return;
+            }
+            if (values.kind !== "refund") data.set("categoryKey", editing.categoryKey);
             try {
               const patch: Record<string, unknown> = {};
               const text = String(data.get("amount") ?? "");
@@ -132,7 +148,7 @@ export function OperationPreview({ task, api, onChange }: Props) {
                 if (v !== null && v !== (values[key] ?? "")) patch[key] = v || null;
               }
               if (!Object.keys(patch).length) {
-                setEditing(false);
+                setEditing(null);
                 return;
               }
               void submit("update", patch);
@@ -148,26 +164,41 @@ export function OperationPreview({ task, api, onChange }: Props) {
             placeholder="金额（元）"
             defaultValue={amount === undefined ? "" : personalAmountText(amount)}
           />
-          <Input
+          <DatePickerInput
             name="occurredOn"
             aria-label="记账日期"
-            type="date"
-            defaultValue={String(values.occurredOn ?? "")}
+            aria-invalid={editing.invalidDate}
+            aria-describedby={editing.invalidDate ? `date-error-${id}` : undefined}
+            value={editing.occurredOn}
+            onChange={(date) =>
+              setEditing({ ...editing, occurredOn: date ?? "", invalidDate: false })
+            }
+            onBlur={() => {
+              if (editing.invalidDate) setEditing({ ...editing, invalidDate: false });
+            }}
           />
+          {editing.invalidDate && (
+            <p id={`date-error-${id}`} role="alert" className="text-destructive">
+              请填写有效的记账日期
+            </p>
+          )}
           {values.kind !== "refund" && (
-            <select
-              aria-label="分类"
-              className="w-full rounded-md border bg-background p-2"
-              name="categoryKey"
-              defaultValue={String(values.categoryKey ?? "")}
+            <Select
+              value={editing.categoryKey}
+              onValueChange={(categoryKey) => setEditing({ ...editing, categoryKey })}
             >
-              <option value="">请选择分类</option>
-              {PERSONAL_CATEGORIES.filter((c) => c.kind === values.kind).map((c) => (
-                <option key={c.key} value={c.key}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger aria-label="分类" className="w-full">
+                <SelectValue placeholder="请选择分类" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">请选择分类</SelectItem>
+                {PERSONAL_CATEGORIES.filter((c) => c.kind === values.kind).map((c) => (
+                  <SelectItem key={c.key} value={c.key}>
+                    {c.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           )}
           <Input
             aria-label="备注"
@@ -175,10 +206,10 @@ export function OperationPreview({ task, api, onChange }: Props) {
             placeholder="备注"
             defaultValue={String(values.note ?? "")}
           />
-          <Button size="sm" disabled={busy}>
+          <Button type="submit" size="sm" disabled={busy}>
             更新预览
           </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(false)}>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(null)}>
             取消
           </Button>
         </form>
@@ -195,15 +226,15 @@ export function OperationPreview({ task, api, onChange }: Props) {
         <>
           {status === "draft" && <p>请补齐信息后再确认</p>}
           {status === "pending" && (
-            <label htmlFor={`task-${id}`} className="flex items-center gap-2">
+            <Label htmlFor={`task-${id}`}>
               <Checkbox
                 id={`task-${id}`}
                 checked={checked}
                 disabled={busy || unknown}
-                onCheckedChange={(v) => setChecked(Boolean(v))}
+                onCheckedChange={setChecked}
               />
               已核对本项
-            </label>
+            </Label>
           )}
           <div className="flex gap-2">
             {asset && (
@@ -226,7 +257,10 @@ export function OperationPreview({ task, api, onChange }: Props) {
                 disabled={busy || unknown}
                 onClick={() => {
                   setChecked(false);
-                  setEditing(true);
+                  setEditing({
+                    occurredOn: String(values.occurredOn ?? ""),
+                    categoryKey: String(values.categoryKey ?? ""),
+                  });
                 }}
               >
                 编辑

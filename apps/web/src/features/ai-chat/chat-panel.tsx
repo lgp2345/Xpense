@@ -6,7 +6,9 @@ import { useStore } from "zustand";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Empty, EmptyContent, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Spinner } from "@/components/ui/spinner";
 import type { AiChatApi } from "@/services/ai-chat-api";
@@ -143,10 +145,10 @@ export function ChatPanel({
         </Button>
       </header>
       {canDebug && (
-        <label className="px-3 text-xs">
-          <input type="checkbox" checked={debug} onChange={(e) => setDebug(e.target.checked)} />{" "}
+        <Label className="w-fit px-3 py-2 text-xs">
+          <Checkbox checked={debug} onCheckedChange={setDebug} />
           开发者模式
-        </label>
+        </Label>
       )}
       {create.isError && (
         <Alert variant="destructive" className="mx-3 my-2 w-auto">

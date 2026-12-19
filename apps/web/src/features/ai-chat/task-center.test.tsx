@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { ChatTaskPreview } from "@xpense/shared";
 import { expect, it, vi } from "vitest";
-import { DeleteConversation } from "./task-center";
+import { DeleteConversation, TaskCenter } from "./task-center";
 
 it.each([true, false])("删除会话明确传递取消剩余选择 %s", async (cancelRemaining) => {
   const removeConversation = vi.fn().mockResolvedValue({});
@@ -57,4 +59,73 @@ it("后台批次结束时更新任务和浮标，不刷新业务页", async () =
   client.setQueryData([...prefix, "batches", "chat"], [{ ...row, status: "completed", cursor: 1 }]);
   await waitFor(() => expect(change).toHaveBeenCalledTimes(1));
   expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: [...prefix, "task-count"] });
+});
+
+const pending: ChatTaskPreview = {
+  id: "one",
+  conversationId: "chat",
+  action: "space.create",
+  status: "pending",
+  revision: 2,
+  values: { name: "101室" },
+  origins: {},
+  lastEditedAt: "2026-12-01",
+};
+
+it("任务中心按状态筛选、展开详情并返回来源会话", async () => {
+  const user = userEvent.setup();
+  const open = vi.fn();
+  const list = vi.fn().mockResolvedValue([pending, { ...pending, id: "two", status: "completed" }]);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <TaskCenter
+        api={{ list, batches: async () => [] } as never}
+        prefix={["tasks"]}
+        ids={["chat"]}
+        open={open}
+      />
+    </QueryClientProvider>,
+  );
+  const filter = screen.getByRole("combobox", { name: "任务状态" });
+  expect(await screen.findByRole("button", { name: /新增空间 · 已完成/ })).toBeInTheDocument();
+  await user.click(filter);
+  await user.click(await screen.findByRole("option", { name: "待确认" }));
+  expect(screen.queryByRole("button", { name: /新增空间 · 已完成/ })).toBeNull();
+  const row = screen.getByRole("button", { name: /新增空间 · 待确认/ });
+  expect(row).toHaveAttribute("aria-expanded", "false");
+  await user.click(row);
+  await user.click(await screen.findByRole("button", { name: "回到会话" }));
+  expect(open).toHaveBeenCalledWith("chat");
+  await user.click(filter);
+  await user.click(await screen.findByRole("option", { name: "全部状态" }));
+  expect(screen.getByRole("button", { name: /新增空间 · 已完成/ })).toBeInTheDocument();
+});
+
+it("批量核对只允许同类任务，折叠后保留选项并提交对应版本", async () => {
+  const batch = vi.fn().mockResolvedValue({});
+  const user = userEvent.setup();
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <BatchPanel
+        api={{ batch, batches: async () => [] } as never}
+        tasks={[pending, { ...pending, id: "two", action: "bill.period" }]}
+        prefix={["tasks"]}
+        conversationId="chat"
+        onChange={vi.fn()}
+      />
+    </QueryClientProvider>,
+  );
+  const toggle = screen.getByRole("button", { name: /批量核对/ });
+  await user.click(toggle);
+  await user.click(await screen.findByRole("checkbox", { name: /新增空间/ }));
+  await user.click(toggle);
+  await user.click(toggle);
+  expect(await screen.findByRole("checkbox", { name: /新增空间/ })).toBeChecked();
+  await user.click(screen.getByRole("checkbox", { name: /生成周期账单/ }));
+  expect(screen.getByRole("checkbox", { name: /生成周期账单/ })).not.toBeChecked();
+  await user.click(screen.getByRole("button", { name: "确认执行所选 1 项" }));
+  expect(batch).toHaveBeenCalledExactlyOnceWith({
+    conversationId: "chat",
+    items: [{ id: "one", revision: 2 }],
+  });
 });

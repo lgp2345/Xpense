@@ -1,7 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ChatTaskPreview } from "@xpense/shared";
+import { ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Label } from "@/components/ui/label";
 import type { AiChatApi } from "@/services/ai-chat-api";
 import { AssetPreview, assetNames } from "./asset-preview";
 
@@ -78,39 +82,53 @@ export function BatchPanel({
   return (
     <>
       {conversationId && eligible.length > 1 && (
-        <details className="rounded-md border p-2 text-sm">
-          <summary>批量核对同类任务（已选 {selected.length} 项）</summary>
-          {eligible.map((t) => (
-            <label key={key(t)} className="my-2 block border-b py-1">
-              <input
-                type="checkbox"
-                disabled={busy || Boolean(selected.length && selected[0]?.action !== t.action)}
-                checked={checked.includes(key(t))}
-                onChange={(e) =>
-                  setChecked(
-                    e.target.checked ? [...checked, key(t)] : checked.filter((k) => k !== key(t)),
-                  )
-                }
-              />{" "}
-              {assetNames[t.action as keyof typeof assetNames]} · 第 {t.revision} 版
-              <AssetPreview values={t.values} />
-            </label>
-          ))}
-          <Button
-            size="sm"
-            disabled={!selected.length || busy || !!message}
-            onClick={() =>
-              void send(() =>
-                api.batch({
-                  conversationId,
-                  items: selected.map(({ id, revision }) => ({ id, revision })),
-                }),
-              )
+        <Collapsible className="rounded-md border p-2 text-sm">
+          <CollapsibleTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-auto w-full justify-start py-2 text-left whitespace-normal aria-expanded:[&>svg]:rotate-90"
+              />
             }
           >
-            确认执行所选 {selected.length} 项
-          </Button>
-        </details>
+            <ChevronRight aria-hidden />
+            批量核对同类任务（已选 {selected.length} 项）
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            {eligible.map((t) => (
+              <Label key={key(t)} className="my-2 block border-b py-1 leading-normal">
+                <span className="flex items-center gap-2">
+                  <Checkbox
+                    disabled={busy || Boolean(selected.length && selected[0]?.action !== t.action)}
+                    checked={checked.includes(key(t))}
+                    onCheckedChange={(next) =>
+                      setChecked((current) =>
+                        next ? [...current, key(t)] : current.filter((k) => k !== key(t)),
+                      )
+                    }
+                  />
+                  {assetNames[t.action as keyof typeof assetNames]} · 第 {t.revision} 版
+                </span>
+                <AssetPreview values={t.values} />
+              </Label>
+            ))}
+            <Button
+              size="sm"
+              disabled={!selected.length || busy || !!message}
+              onClick={() =>
+                void send(() =>
+                  api.batch({
+                    conversationId,
+                    items: selected.map(({ id, revision }) => ({ id, revision })),
+                  }),
+                )
+              }
+            >
+              确认执行所选 {selected.length} 项
+            </Button>
+          </CollapsibleContent>
+        </Collapsible>
       )}
       {batches.data
         ?.filter((b) => conversationId === null || b.conversationId === conversationId)
