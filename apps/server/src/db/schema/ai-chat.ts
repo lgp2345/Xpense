@@ -49,6 +49,7 @@ export const chatMessages = snakeCase.table(
     role: text().$type<ChatMessage["role"]>().notNull(),
     status: text().$type<ChatMessageStatus>().notNull(),
     originQuestionId: uuid(),
+    traceId: uuid(),
     sourceMessageId: uuid(),
     readQueries: jsonb().$type<{ name: string; input: Record<string, unknown> }[]>(),
     terminationReason: text().$type<"user_stop" | "disconnect" | "timeout">(),

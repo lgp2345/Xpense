@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import type { RentalContractDetail, RentalContractPartySensitiveDetail } from "@xpense/shared";
-
 import type { AuthContext } from "../../common/auth/auth-context.js";
 import { DatabaseTransactionService } from "../../db/database-transaction.service.js";
+import type { AppDbTransaction } from "../../db/db.module.js";
 import { AuditService } from "../audit/audit.service.js";
 import { compareCalendarDates } from "./contract-date.rules.js";
 import { contractAudit, toContractDetail } from "./contract-lifecycle.service.js";
@@ -30,6 +30,7 @@ export class ContractPartiesService {
   changeParties(
     authContext: AuthContext,
     dto: ChangeContractPartiesDto,
+    parent?: AppDbTransaction,
   ): Promise<RentalContractDetail> {
     return this.transactions.run(async (transaction) => {
       const { now } = await this.policy.lockOrganizationContext(
@@ -138,7 +139,7 @@ export class ContractPartiesService {
           .detail(authContext.organizationId, contract.id, now, transaction)
           .then(this.policy.requireContract.bind(this.policy)),
       );
-    });
+    }, parent);
   }
 
   /** 必需审计提交完成后，才解密并返回精确历史身份快照。 */

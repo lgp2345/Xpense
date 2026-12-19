@@ -77,16 +77,18 @@ export class RentalSettlementsService {
   preview(
     auth: AuthContext,
     input: PreviewRentalSettlementRequest,
+    parent?: AppDbTransaction,
   ): Promise<RentalSettlementPreview> {
     this.permissions(auth, true);
     return this.transactions.run(async (tx) => {
       const scope = await this.lock(auth, input.contractId, tx);
       return this.previewSource(await this.sources.read(scope, tx), input);
-    });
+    }, parent);
   }
   confirm(
     auth: AuthContext,
     input: ConfirmRentalSettlementRequest,
+    parent?: AppDbTransaction,
   ): Promise<RentalSettlementDetail> {
     this.permissions(auth, true);
     return this.transactions.run(async (tx) => {
@@ -147,7 +149,7 @@ export class RentalSettlementsService {
         tx,
       );
       return saved;
-    });
+    }, parent);
   }
   history(
     auth: AuthContext,

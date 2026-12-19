@@ -64,6 +64,37 @@ export async function* readChatStream(
 export function createAiChatApi(client: ApiClient) {
   return {
     tasks: {
+      trace: (space: ChatSpace, messageId: string) =>
+        client.get<{
+          traceId: string | null;
+          inputTokens: number | null;
+          outputTokens: number | null;
+          calls: { kind: string; durationMs: number; failed: boolean }[];
+        }>(`/ai-chat/tasks/trace?${new URLSearchParams({ space, messageId })}`),
+      removeConversation: (input: { id: string; space: ChatSpace; cancelRemaining: boolean }) =>
+        client.post("/ai-chat/tasks/delete-conversation", input, {
+          retry: false,
+          authRefresh: "ignore",
+        }),
+      batch: (input: { conversationId: string; items: { id: string; revision: number }[] }) =>
+        client.post<{ id: string }>("/ai-chat/tasks/batch", input, {
+          retry: false,
+          authRefresh: "ignore",
+        }),
+      batches: () =>
+        client.get<
+          Array<{
+            id: string;
+            conversationId: string | null;
+            action: string;
+            cursor: number;
+            failed: number;
+            total: number;
+            status: "queued" | "completed" | "cancelled" | "paused";
+          }>
+        >("/ai-chat/tasks/batches"),
+      control: (input: { id: string; command: "pause" | "resume" | "cancel" }) =>
+        client.post("/ai-chat/tasks/batch-control", input, { retry: false, authRefresh: "ignore" }),
       list: () => client.get<ChatTaskPreview[]>("/ai-chat/tasks/list"),
       confirm: (input: { id: string; revision: number; requestId: string; selected: string[] }) =>
         client.post<{ resultId: string; executionId: string }>("/ai-chat/tasks/confirm", input, {

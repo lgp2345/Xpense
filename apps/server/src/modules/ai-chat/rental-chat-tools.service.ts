@@ -18,6 +18,8 @@ import { PropertiesService } from "../rental/properties.service.js";
 import { RentalCashService } from "../rental/rental-cash.service.js";
 import { SpacesService } from "../rental/spaces.service.js";
 import { TenantsService } from "../rental/tenants.service.js";
+import { assetTools } from "./asset-tools.js";
+import { businessTools } from "./business-actions.js";
 import { cashChatTools } from "./cash-chat-tools.js";
 import { type DraftScope, draftTools } from "./chat-draft-tools.js";
 import { ChatGenerationRepository } from "./chat-generation.repository.js";
@@ -96,6 +98,10 @@ export class RentalChatToolsService {
     const personal = version2 ? personalChatTools(this.entries, this.statistics) : undefined;
     const drafts = version2 && scope ? draftTools(this.tasks, scope) : undefined;
     let dependencies = inherited;
+    const assets = () => [
+      ...assetTools(context.authContext, version2 ? scope : undefined, this.tasks),
+      ...businessTools(context.authContext, version2 ? scope : undefined, this.tasks),
+    ];
     const previous = initializeRentalChatSelection(selection, question);
     const context: RentalToolContext = {
       authContext: auth,
@@ -151,25 +157,34 @@ export class RentalChatToolsService {
       authorizeModelCall: async (_round, signal) => {
         await refresh(signal);
         return [
+          ...assets(),
           ...(drafts?.definitions ?? []),
           ...(personal?.definitions ?? []),
           ...registry.listAvailable(context),
         ];
       },
-      executeTool: async (name, input, _id, signal) => {
+      parallelReads: version2,
+      executeTool: async (name, input, _id, signal, effects) => {
         await refresh(signal);
+        const branch = effects ? structuredClone(context) : context;
+        const asset = assets().find((a) => a.name === name);
+        if (asset) return asset.prepare(input);
         if (drafts?.definitions.some((t) => t.name === name))
           return drafts.execute(context.authContext, name, input);
         if (personal?.definitions.some((t) => t.name === name)) {
           const result = await personal.execute(context.authContext, name, input);
           signal.throwIfAborted();
-          if ("items" in result && !dependencies.containsContact) {
-            const snapshot = projectRentalSnapshot(name, input, result);
-            if (snapshot) await this.snapshots.save(replyId, snapshot);
-          }
+          const save = async () => {
+            if ("items" in result && !dependencies.containsContact) {
+              const snapshot = projectRentalSnapshot(name, input, result);
+              if (snapshot) await this.snapshots.save(replyId, snapshot);
+            }
+          };
+          if (effects) effects.push(save);
+          else await save();
           return result;
         }
-        if (needsRoomChoice(context, name, input))
+        if (needsRoomChoice(branch, name, input))
           return { status: "needs_clarification", message: "请先确认房间路径。" };
         let result: RentalToolExecutionResult;
         try {
@@ -180,7 +195,7 @@ export class RentalChatToolsService {
             await bindOrganization();
             signal.throwIfAborted();
           }
-          result = await registry.execute(context, name, input);
+          result = await registry.execute(branch, name, input);
         } catch (error) {
           if (error instanceof NotFoundException)
             return { status: "not_found", message: "当前组织中未找到可见记录。" };
@@ -193,13 +208,17 @@ export class RentalChatToolsService {
           throw error;
         }
         signal.throwIfAborted();
-        dependencies = mergeChatReplyAccess(dependencies, result.access);
-        const next = saveSelection(context, name, result.content, result.access.containsContact);
-        await this.repository.recordReplyAccess(replyId, dependencies, next);
-        if (version2 && !dependencies.containsContact) {
-          const snapshot = projectRentalSnapshot(name, input, result.content);
-          if (snapshot) await this.snapshots.save(replyId, snapshot);
-        }
+        const save = async () => {
+          dependencies = mergeChatReplyAccess(dependencies, result.access);
+          const next = saveSelection(context, name, result.content, result.access.containsContact);
+          await this.repository.recordReplyAccess(replyId, dependencies, next);
+          if (version2 && !dependencies.containsContact) {
+            const snapshot = projectRentalSnapshot(name, input, result.content);
+            if (snapshot) await this.snapshots.save(replyId, snapshot);
+          }
+        };
+        if (effects) effects.push(save);
+        else await save();
         return result.content;
       },
     };

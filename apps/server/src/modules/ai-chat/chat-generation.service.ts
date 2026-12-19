@@ -169,8 +169,12 @@ export class ChatGenerationService {
         }
         const result = await execute(...args);
         const descriptor = describeRead(args[0], args[1], result);
-        if (descriptor) reads.push(descriptor);
-        else allowed = false;
+        const record = async () => {
+          if (descriptor) reads.push(descriptor);
+          else allowed = false;
+        };
+        if (args[4]) args[4].push(record);
+        else await record();
         return result;
       };
     }

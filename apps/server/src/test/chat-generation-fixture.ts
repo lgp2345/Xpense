@@ -26,6 +26,7 @@ export function mockChatGenerationStorage(repo: ChatGenerationRepository) {
         sequence: rows.length + 1,
         requiredPermissions: [],
         containsContact: false,
+        traceId: null,
         selection: null,
         terminationReason: null,
         originQuestionId: null,

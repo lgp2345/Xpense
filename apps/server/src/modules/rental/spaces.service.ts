@@ -6,10 +6,9 @@ import type {
   RentalSpaceSearchResult,
   RentalSpaceSubtreeDepth,
 } from "@xpense/shared";
-
 import type { AuthContext } from "../../common/auth/auth-context.js";
 import { DatabaseTransactionService } from "../../db/database-transaction.service.js";
-import type { AppDbExecutor } from "../../db/db.module.js";
+import type { AppDbExecutor, AppDbTransaction } from "../../db/db.module.js";
 import { AuditService } from "../audit/audit.service.js";
 import type { AvailableSpacesInput } from "./available-spaces.queries.js";
 import { ContractReferenceService } from "./contract-reference.service.js";
@@ -125,7 +124,11 @@ export class SpacesService {
   }
 
   /** 在活动房产内创建根空间或子空间。 */
-  async create(authContext: AuthContext, dto: CreateSpaceDto): Promise<RentalSpaceMutationResult> {
+  async create(
+    authContext: AuthContext,
+    dto: CreateSpaceDto,
+    parent?: AppDbTransaction,
+  ): Promise<RentalSpaceMutationResult> {
     const input = normalizeCreateDto(dto);
     this.policy.assertType(input.type, input.customTypeName);
     return this.transactions.run(async (transaction) => {
@@ -178,13 +181,14 @@ export class SpacesService {
         transaction,
       );
       return { id: space.id };
-    });
+    }, parent);
   }
 
   /** 规范化并在单一事务中批量创建最多 500 个同级空间。 */
   async batchCreate(
     authContext: AuthContext,
     dto: BatchCreateSpacesDto,
+    parent?: AppDbTransaction,
   ): Promise<RentalSpaceBatchMutationResult> {
     const input = normalizeBatchDto(dto);
     this.policy.assertBatchInput(input.items);
@@ -246,11 +250,15 @@ export class SpacesService {
         transaction,
       );
       return { ids: spaces.map(({ id }) => id) };
-    });
+    }, parent);
   }
 
   /** 更新空间资料，不改变父节点或自身状态。 */
-  update(authContext: AuthContext, dto: UpdateSpaceDto): Promise<RentalSpaceMutationResult> {
+  update(
+    authContext: AuthContext,
+    dto: UpdateSpaceDto,
+    parent?: AppDbTransaction,
+  ): Promise<RentalSpaceMutationResult> {
     const { id, changes, changedFields } = normalizeUpdateDto(dto);
     return this.transactions.run(async (transaction) => {
       await this.policy.lockWriteScope(authContext.organizationId, transaction);
@@ -293,11 +301,15 @@ export class SpacesService {
         transaction,
       );
       return { id: current.id };
-    });
+    }, parent);
   }
 
   /** 在同房产四层树内移动空间，并验证环与整个子树深度。 */
-  move(authContext: AuthContext, dto: MoveSpaceDto): Promise<RentalSpaceMutationResult> {
+  move(
+    authContext: AuthContext,
+    dto: MoveSpaceDto,
+    parent?: AppDbTransaction,
+  ): Promise<RentalSpaceMutationResult> {
     const parentId = dto.parentId ?? null;
     return this.transactions.run(async (transaction) => {
       await this.policy.lockWriteScope(authContext.organizationId, transaction);
@@ -390,11 +402,15 @@ export class SpacesService {
         transaction,
       );
       return { id: current.id };
-    });
+    }, parent);
   }
 
   /** 只改变选中空间自身状态，不改写任何后代。 */
-  setStatus(authContext: AuthContext, dto: SetSpaceStatusDto): Promise<RentalSpaceMutationResult> {
+  setStatus(
+    authContext: AuthContext,
+    dto: SetSpaceStatusDto,
+    parent?: AppDbTransaction,
+  ): Promise<RentalSpaceMutationResult> {
     return this.transactions.run(async (transaction) => {
       await this.policy.lockWriteScope(authContext.organizationId, transaction);
       const { space: current } = await this.lockCurrentScope(
@@ -449,11 +465,11 @@ export class SpacesService {
         transaction,
       );
       return { id: current.id };
-    });
+    }, parent);
   }
 
   /** 仅在没有未删除直属子空间及当前/未来合同引用时软删除选中空间。 */
-  delete(authContext: AuthContext, dto: DeleteSpaceDto): Promise<void> {
+  delete(authContext: AuthContext, dto: DeleteSpaceDto, parent?: AppDbTransaction): Promise<void> {
     return this.transactions.run(async (transaction) => {
       await this.policy.lockWriteScope(authContext.organizationId, transaction);
       const { space: current } = await this.lockCurrentScope(
@@ -490,7 +506,7 @@ export class SpacesService {
         },
         transaction,
       );
-    });
+    }, parent);
   }
 
   private async lockParentAndGetLevel(

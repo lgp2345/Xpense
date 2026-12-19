@@ -65,8 +65,9 @@ export class PeriodBillsService {
   previewForChat(
     auth: AuthContext,
     dto: PreviewRentalPeriodBillRequest,
+    parent?: AppDbTransaction,
   ): Promise<RentalPeriodBillPreview & { currencyCode: string }> {
-    return this.previewResult(auth, dto).then(({ preview, currencyCode }) => ({
+    return this.previewResult(auth, dto, parent).then(({ preview, currencyCode }) => ({
       ...preview,
       currencyCode,
     }));
@@ -74,6 +75,7 @@ export class PeriodBillsService {
   private previewResult(
     auth: AuthContext,
     dto: PreviewRentalPeriodBillRequest,
+    parent?: AppDbTransaction,
   ): Promise<{ preview: RentalPeriodBillPreview; currencyCode: string }> {
     this.permissions(auth);
     return this.transactions.run(async (tx) => {
@@ -98,9 +100,13 @@ export class PeriodBillsService {
         },
         currencyCode: source.context.currencyCode,
       };
-    });
+    }, parent);
   }
-  generate(auth: AuthContext, dto: GenerateRentalPeriodBillRequest): Promise<RentalBillDetail> {
+  generate(
+    auth: AuthContext,
+    dto: GenerateRentalPeriodBillRequest,
+    parent?: AppDbTransaction,
+  ): Promise<RentalBillDetail> {
     this.permissions(auth);
     return this.transactions.run(async (tx) => {
       const { today } = await this.lock(auth, dto.contractId, tx);
@@ -234,7 +240,7 @@ export class PeriodBillsService {
       const detail = await this.bills.detail(auth.organizationId, bill.id, tx);
       if (!detail) throw new Error("Period bill detail missing inside transaction");
       return detail;
-    });
+    }, parent);
   }
   private plan(source: RentalFinanceSnapshot, dto: PreviewRentalPeriodBillRequest) {
     return this.mapErrors(() => buildPeriodBillPlan(source, dto));

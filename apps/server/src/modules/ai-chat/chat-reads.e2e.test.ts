@@ -141,6 +141,8 @@ it("账单读取权限只能查询账单流水，隐藏撤销原因和操作人"
     const signal = new AbortController().signal;
     const billId = randomUUID();
     const names = (await options.authorizeModelCall(0, signal)).map((t) => t.name);
+    expect(scopeNotice("每月自动生成账单")).toContain("未执行");
+    expect(names.join(" ")).not.toMatch(/schedule|import|export|voice|knowledge/);
     expect(names).toContain("list_bill_cash");
     expect(names).not.toContain("list_settlement_cash");
     const result = await options.executeTool("list_bill_cash", { billId }, "call", signal);

@@ -23,6 +23,11 @@ it("creates a private thread, sends Chinese text, and exposes the stop control",
     create: vi.fn().mockResolvedValue({ id, title: "新会话" }),
     history: vi.fn().mockResolvedValue({ items: [], beforeSequence: null }),
     tasks: {
+      trace: vi.fn(),
+      removeConversation: vi.fn(),
+      batch: vi.fn(),
+      batches: vi.fn().mockResolvedValue([]),
+      control: vi.fn(),
       list: vi.fn().mockResolvedValue([]),
       confirm: vi.fn(),
       update: vi.fn(),
@@ -42,6 +47,9 @@ it("creates a private thread, sends Chinese text, and exposes the stop control",
     </QueryClientProvider>,
   );
   await user.click(await screen.findByRole("button", { name: "新建会话" }));
+  expect(
+    screen.queryByRole("button", { name: /上传|下载|麦克风|推荐问题|斜杠|查看调试摘要/ }),
+  ).toBeNull();
   await user.type(await screen.findByRole("textbox", { name: "消息" }), "你好");
   await user.click(screen.getByRole("button", { name: "发送" }));
   expect(api.send.mock.calls[0]?.[0]).toMatchObject({
@@ -69,6 +77,11 @@ it("keeps a reply attached to the original thread when the user switches and clo
     create: vi.fn(),
     history: vi.fn().mockResolvedValue({ items: [], beforeSequence: null }),
     tasks: {
+      trace: vi.fn(),
+      removeConversation: vi.fn(),
+      batch: vi.fn(),
+      batches: vi.fn().mockResolvedValue([]),
+      control: vi.fn(),
       list: vi.fn().mockResolvedValue([]),
       confirm: vi.fn(),
       update: vi.fn(),
@@ -139,6 +152,11 @@ it("shows the retry action without claiming there are no conversations after a l
     create: vi.fn(),
     history: vi.fn(),
     tasks: {
+      trace: vi.fn(),
+      removeConversation: vi.fn(),
+      batch: vi.fn(),
+      batches: vi.fn().mockResolvedValue([]),
+      control: vi.fn(),
       list: vi.fn().mockResolvedValue([]),
       confirm: vi.fn(),
       update: vi.fn(),
@@ -176,6 +194,11 @@ it("keeps the draft when Enter is pressed before message history arrives", async
     create: vi.fn(),
     history: vi.fn(() => history.promise),
     tasks: {
+      trace: vi.fn(),
+      removeConversation: vi.fn(),
+      batch: vi.fn(),
+      batches: vi.fn().mockResolvedValue([]),
+      control: vi.fn(),
       list: vi.fn().mockResolvedValue([]),
       confirm: vi.fn(),
       update: vi.fn(),
@@ -217,6 +240,11 @@ it("keeps composing Chinese text and supports Shift+Enter before sending", async
     create: vi.fn(),
     history: vi.fn().mockResolvedValue({ items: [], beforeSequence: null }),
     tasks: {
+      trace: vi.fn(),
+      removeConversation: vi.fn(),
+      batch: vi.fn(),
+      batches: vi.fn().mockResolvedValue([]),
+      control: vi.fn(),
       list: vi.fn().mockResolvedValue([]),
       confirm: vi.fn(),
       update: vi.fn(),
@@ -263,6 +291,11 @@ it("keeps the open conversation and draft when another device reorders the list"
     create: vi.fn(),
     history: vi.fn().mockResolvedValue({ items: [], beforeSequence: null }),
     tasks: {
+      trace: vi.fn(),
+      removeConversation: vi.fn(),
+      batch: vi.fn(),
+      batches: vi.fn().mockResolvedValue([]),
+      control: vi.fn(),
       list: vi.fn().mockResolvedValue([]),
       confirm: vi.fn(),
       update: vi.fn(),
@@ -307,6 +340,11 @@ it("reuses the creation ID when retrying after a lost response", async () => {
       .mockImplementation(async (_space, id) => ({ id, title: "新会话", updatedAt: "2026-12-01" })),
     history: vi.fn().mockResolvedValue({ items: [], beforeSequence: null }),
     tasks: {
+      trace: vi.fn(),
+      removeConversation: vi.fn(),
+      batch: vi.fn(),
+      batches: vi.fn().mockResolvedValue([]),
+      control: vi.fn(),
       list: vi.fn().mockResolvedValue([]),
       confirm: vi.fn(),
       update: vi.fn(),
@@ -350,6 +388,11 @@ it("keeps the reader's position during streaming and resumes following on reques
     create: vi.fn(),
     history: vi.fn().mockResolvedValue({ items: [], beforeSequence: null }),
     tasks: {
+      trace: vi.fn(),
+      removeConversation: vi.fn(),
+      batch: vi.fn(),
+      batches: vi.fn().mockResolvedValue([]),
+      control: vi.fn(),
       list: vi.fn().mockResolvedValue([]),
       confirm: vi.fn(),
       update: vi.fn(),
@@ -423,6 +466,11 @@ function historyPanel(space: "personal" | "organization" = "organization") {
     create: vi.fn(),
     history: vi.fn().mockResolvedValue(page("当前无权查看")),
     tasks: {
+      trace: vi.fn(),
+      removeConversation: vi.fn(),
+      batch: vi.fn(),
+      batches: vi.fn().mockResolvedValue([]),
+      control: vi.fn(),
       list: vi.fn().mockResolvedValue([]),
       confirm: vi.fn(),
       update: vi.fn(),

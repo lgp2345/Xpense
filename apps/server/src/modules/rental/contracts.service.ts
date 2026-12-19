@@ -4,10 +4,9 @@ import type {
   RentalContractDetail,
   RentalContractPage,
 } from "@xpense/shared";
-
 import type { AuthContext } from "../../common/auth/auth-context.js";
 import { DatabaseTransactionService } from "../../db/database-transaction.service.js";
-import type { AppDbExecutor } from "../../db/db.module.js";
+import type { AppDbExecutor, AppDbTransaction } from "../../db/db.module.js";
 import { AuditService } from "../audit/audit.service.js";
 import { BillingLifecycleService } from "./billing-lifecycle.service.js";
 import { BillingSourceService } from "./billing-source.service.js";
@@ -61,8 +60,12 @@ export class ContractsService {
   }
 
   /** 创建只要求启用房产的合同草稿，并永久分配组织年度编号。 */
-  create(authContext: AuthContext, dto: CreateContractDto): Promise<RentalContractDetail> {
-    return this.createWithLifecycle(authContext, dto, false);
+  create(
+    authContext: AuthContext,
+    dto: CreateContractDto,
+    parent?: AppDbTransaction,
+  ): Promise<RentalContractDetail> {
+    return this.createWithLifecycle(authContext, dto, false, parent);
   }
 
   /** 完整合同在单一事务内创建、校验和确认，失败不保留草稿。 */
@@ -77,6 +80,7 @@ export class ContractsService {
     authContext: AuthContext,
     dto: CreateContractDto,
     confirm: boolean,
+    parent?: AppDbTransaction,
   ): Promise<RentalContractDetail> {
     return this.transactions.run(async (transaction) => {
       const { today, now } = await this.policy.lockOrganizationContext(
@@ -166,11 +170,15 @@ export class ContractsService {
           transaction,
         );
       return this.readDetail(authContext.organizationId, contract.id, now, transaction);
-    });
+    }, parent);
   }
 
   /** 更新草稿，或在组织本地开始日前执行确认级核心修正。 */
-  update(authContext: AuthContext, dto: UpdateContractDto): Promise<RentalContractDetail> {
+  update(
+    authContext: AuthContext,
+    dto: UpdateContractDto,
+    parent?: AppDbTransaction,
+  ): Promise<RentalContractDetail> {
     return this.transactions.run(async (transaction) => {
       const { now } = await this.policy.lockOrganizationContext(
         authContext.organizationId,
@@ -291,13 +299,14 @@ export class ContractsService {
         );
       }
       return this.readDetail(authContext.organizationId, current.id, now, transaction);
-    });
+    }, parent);
   }
 
   /** 在事务锁下提供空间日期冲突的提前反馈。 */
   checkAvailability(
     authContext: AuthContext,
     dto: CheckContractAvailabilityDto,
+    parent?: AppDbTransaction,
   ): Promise<RentalContractAvailability> {
     return this.transactions.run(async (transaction) => {
       await this.policy.lockOrganizationContext(authContext.organizationId, transaction);
@@ -323,11 +332,15 @@ export class ContractsService {
         transaction,
       );
       return { available: conflicts.length === 0, conflicts };
-    });
+    }, parent);
   }
 
   /** 仅软删除草稿，并要求审计与删除处于同一事务。 */
-  delete(authContext: AuthContext, dto: DeleteContractDto): Promise<void> {
+  delete(
+    authContext: AuthContext,
+    dto: DeleteContractDto,
+    parent?: AppDbTransaction,
+  ): Promise<void> {
     return this.transactions.run(async (transaction) => {
       await this.policy.lockOrganizationContext(authContext.organizationId, transaction);
       const contract = this.policy.requireContract(
@@ -348,7 +361,7 @@ export class ContractsService {
         transaction,
         { before: { status: contract.status, amountMinor: contract.rentAmountMinor } },
       );
-    });
+    }, parent);
   }
 
   private writeHeader(

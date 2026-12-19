@@ -74,8 +74,55 @@ export type ChatEvent =
   | { type: "delta"; text: string }
   | { type: "end"; status: Exclude<ChatMessageStatus, "generating"> };
 
-export type ChatTaskAction = "entry.create" | "entry.update" | "entry.delete" | "contract.create";
-export type ChatTaskStatus = "draft" | "pending" | "completed" | "expired" | "cancelled";
+export const chatAssetActions = [
+  "property.create",
+  "property.update",
+  "property.delete",
+  "property.status",
+  "space.create",
+  "space.update",
+  "space.delete",
+  "space.status",
+  "space.move",
+  "tenant.create",
+  "tenant.update",
+  "tenant.delete",
+  "tenant.status",
+  "property.copy",
+  "space.batch",
+  "space.rooms",
+  "space.renumber",
+] as const;
+export type ChatAssetAction = (typeof chatAssetActions)[number];
+export const chatBusinessActions = [
+  "cash.receipt",
+  "cash.deposit",
+  "cash.refund",
+  "cash.revokeReceipt",
+  "cash.revokeRefund",
+  "bill.deposit",
+  "bill.period",
+  "bill.void",
+  "contract.draft",
+  "contract.update",
+  "contract.confirm",
+  "contract.cancel",
+  "contract.terminate",
+  "contract.revoke",
+  "contract.renew",
+  "contract.parties",
+  "contract.delete",
+  "settlement.confirm",
+] as const;
+export type ChatBusinessAction = (typeof chatBusinessActions)[number];
+export type ChatTaskAction =
+  | ChatBusinessAction
+  | ChatAssetAction
+  | "entry.create"
+  | "entry.update"
+  | "entry.delete"
+  | "contract.create";
+export type ChatTaskStatus = "queued" | "draft" | "pending" | "completed" | "expired" | "cancelled";
 export type ChatParameterOrigin =
   | "user"
   | "edited"

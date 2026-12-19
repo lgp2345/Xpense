@@ -12,8 +12,10 @@ import { Spinner } from "@/components/ui/spinner";
 import type { AiChatApi } from "@/services/ai-chat-api";
 import type { ChatStreams } from "./chat-streams";
 import { ChatThread } from "./chat-thread";
+import { DeleteConversation, TaskCenter } from "./task-center";
 
 export type ChatPanelProps = {
+  canDebug?: boolean;
   space: ChatSpace;
   identity: string;
   api: AiChatApi;
@@ -23,6 +25,7 @@ export type ChatPanelProps = {
 };
 const labels = { personal: "个人空间", platform: "平台管理", organization: "当前组织" };
 export function ChatPanel({
+  canDebug,
   api,
   streams,
   space,
@@ -30,12 +33,14 @@ export function ChatPanel({
   onClose,
   visible = true,
 }: ChatPanelProps) {
+  const [debug, setDebug] = useState(false);
   const runs = useStore(streams.store);
   const unread = useStore(streams.unread);
   const dialog = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (visible) dialog.current?.focus();
   }, [visible]);
+  const [center, setCenter] = useState(false);
   const [selected, select] = useState<string | null>(null),
     [history, setHistory] = useState(false);
   const client = useQueryClient(),
@@ -63,6 +68,7 @@ export function ChatPanel({
   const create = useMutation({
     mutationFn: (id: string) => api.create(space, id),
     onSuccess: (thread) => {
+      setCenter(false);
       select(thread.id);
       setHistory(false);
       void client.invalidateQueries({ queryKey: key });
@@ -92,16 +98,33 @@ export function ChatPanel({
         </div>
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-sm font-semibold">
-            {history ? "历史会话" : (items.find((t) => t.id === active)?.title ?? "聊天助手")}
+            {center
+              ? "任务中心"
+              : history
+                ? "历史会话"
+                : (items.find((t) => t.id === active)?.title ?? "聊天助手")}
           </h2>
           <p className="text-xs text-muted-foreground">{labels[space]}</p>
         </div>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            setCenter(!center);
+            setHistory(false);
+          }}
+        >
+          {center ? "返回" : "任务"}
+        </Button>
         <Button
           aria-label={history ? "返回对话" : "历史会话"}
           title={history ? "返回对话" : "历史会话"}
           size="icon"
           variant="ghost"
-          onClick={() => setHistory(!history)}
+          onClick={() => {
+            setCenter(false);
+            setHistory(!history);
+          }}
         >
           {history ? <ChevronLeft /> : <History />}
         </Button>
@@ -119,6 +142,12 @@ export function ChatPanel({
           <Minus />
         </Button>
       </header>
+      {canDebug && (
+        <label className="px-3 text-xs">
+          <input type="checkbox" checked={debug} onChange={(e) => setDebug(e.target.checked)} />{" "}
+          开发者模式
+        </label>
+      )}
       {create.isError && (
         <Alert variant="destructive" className="mx-3 my-2 w-auto">
           <AlertDescription>创建失败，请重试。</AlertDescription>
@@ -134,27 +163,47 @@ export function ChatPanel({
           </AlertDescription>
         </Alert>
       )}
-      {history ? (
+      {center ? (
+        <TaskCenter
+          api={api.tasks}
+          prefix={["ai-chat", identity, space]}
+          ids={items.map((t) => t.id)}
+          open={(id) => {
+            select(id);
+            setCenter(false);
+          }}
+        />
+      ) : history ? (
         <ScrollArea className="min-h-0 flex-1 p-2">
           {items.map((t) => (
-            <Button
-              key={t.id}
-              aria-label={t.title}
-              variant={t.id === active ? "secondary" : "ghost"}
-              className="w-full justify-start"
-              onClick={() => {
-                select(t.id);
-                setHistory(false);
-              }}
-            >
-              <MessageSquare />
-              <span className="truncate">{t.title}</span>
-              {runs[JSON.stringify([key[0], identity, space, t.id])]?.running
-                ? "生成中"
-                : unread[JSON.stringify([key[0], identity, space, t.id])]
-                  ? "未读"
-                  : null}
-            </Button>
+            <div className="flex items-center" key={t.id}>
+              <Button
+                aria-label={t.title}
+                variant={t.id === active ? "secondary" : "ghost"}
+                className="min-w-0 flex-1 justify-start"
+                onClick={() => {
+                  select(t.id);
+                  setHistory(false);
+                }}
+              >
+                <MessageSquare />
+                <span className="truncate">{t.title}</span>
+                {runs[JSON.stringify([key[0], identity, space, t.id])]?.running
+                  ? "生成中"
+                  : unread[JSON.stringify([key[0], identity, space, t.id])]
+                    ? "未读"
+                    : null}
+              </Button>
+              <DeleteConversation
+                api={api.tasks}
+                id={t.id}
+                space={space}
+                done={() => {
+                  if (active === t.id) select(items.find((i) => i.id !== t.id)?.id ?? null);
+                  void list.refetch();
+                }}
+              />
+            </div>
           ))}
           {!list.isError && !items.length && (
             <Empty className="p-4">
@@ -177,6 +226,7 @@ export function ChatPanel({
         </ScrollArea>
       ) : active ? (
         <ChatThread
+          debug={canDebug && debug && visible}
           key={JSON.stringify([identity, space, active])}
           visible={visible}
           api={api}

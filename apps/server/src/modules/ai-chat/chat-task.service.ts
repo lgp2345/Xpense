@@ -17,6 +17,11 @@ import {
   updatePersonalEntrySchema,
 } from "../personal-bookkeeping/dto/personal-entry.dto.js";
 import { PersonalEntriesService } from "../personal-bookkeeping/personal-entries.service.js";
+import { ContractReferenceService } from "../rental/contract-reference.service.js";
+import { isAsset } from "./asset-actions.js";
+import { prepareAssets } from "./asset-preview.js";
+import { isBusiness } from "./business-actions.js";
+import { BusinessExecutor } from "./business-executor.js";
 import { ChatTaskRepository, type TaskRow } from "./chat-task.repository.js";
 import { scopedOwner } from "./chat-tool-scope.js";
 import type { PrepareInput, TaskPatch } from "./dto/chat-task.dto.js";
@@ -58,6 +63,7 @@ export function buildDraft(
   previous?: Draft,
   source: ChatParameterOrigin = previous ? "edited" : "user",
 ): Draft {
+  if (isAsset(action) || isBusiness(action)) throw new BadRequestException("请重新生成租赁预览");
   const parsed = drafts[action].safeParse(patch);
   if (!parsed.success || !Object.keys(parsed.data).length)
     throw new BadRequestException("请检查任务参数");
@@ -96,8 +102,12 @@ export class ChatTaskService {
     private readonly repo: ChatTaskRepository,
     private readonly transactions: DatabaseTransactionService,
     private readonly entries: PersonalEntriesService,
+    private readonly refs?: ContractReferenceService,
+    private readonly business?: BusinessExecutor,
   ) {}
   prepare(input: PrepareInput, auth: SessionAuthContext, source: ChatParameterOrigin = "user") {
+    if ((isAsset(input.action) || isBusiness(input.action)) && input.space !== "organization")
+      throw new ForbiddenException("请使用组织会话");
     const owner = scopedOwner(auth, input.space);
     if (
       input.action === "contract.create" &&
@@ -125,6 +135,20 @@ export class ChatTaskService {
     values: Record<string, unknown>,
     source: ChatParameterOrigin,
   ) {
+    if (isAsset(action) || isBusiness(action)) {
+      if (!this.refs) throw new ConflictException("租赁服务不可用");
+      const prepared = isBusiness(action)
+        ? await this.business?.prepare(auth, action, values, tx)
+        : await prepareAssets(tx, auth, action, values, this.refs);
+      if (!prepared) throw new ConflictException("业务服务不可用");
+      const origins: Draft["origins"] = { context: "computed" };
+      for (const key of Object.keys(prepared.values)) origins[key] = source;
+      return {
+        status: "pending" as const,
+        values: { ...prepared.values, context: prepared.context },
+        origins,
+      };
+    }
     if (action !== "entry.update" && action !== "entry.delete")
       return buildDraft(action, values, undefined, source);
     const id = z.uuid().safeParse(values.id);
@@ -185,6 +209,20 @@ export class ChatTaskService {
         ("id" in patch.values && patch.values.id !== row.values.id)
       )
         throw new ConflictException("请重新选择操作对象");
+      if (isBusiness(row.action) || isAsset(row.action)) {
+        if (Object.keys(patch.values).length || !row.conversationId)
+          throw new ConflictException("更换目标或参数请重新发起操作");
+        const { context: _context, ...input } = row.values;
+        const refreshed = await this.createPreview(tx, auth, row.action, input, "user");
+        return preview(
+          await this.repo.update(tx, row, {
+            ...refreshed,
+            origins: row.origins,
+            revision: row.revision + 1,
+            lastEditedAt: new Date(),
+          }),
+        );
+      }
       const draft = buildDraft(
         row.action,
         row.action === "entry.update"

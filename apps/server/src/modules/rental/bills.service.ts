@@ -42,7 +42,11 @@ export class BillsService {
     private readonly financeRequests: FinanceRequestsRepository,
   ) {}
 
-  async preview(auth: AuthContext, dto: PreviewBillsDto): Promise<RentalBillPreview> {
+  async preview(
+    auth: AuthContext,
+    dto: PreviewBillsDto,
+    parent?: AppDbTransaction,
+  ): Promise<RentalBillPreview> {
     this.assertGenerationPermissions(auth);
     return this.transactions.run(async (tx) => {
       await this.policy.lockOrganizationContext(auth.organizationId, tx);
@@ -75,10 +79,14 @@ export class BillsService {
           })),
         terminationReference: plan.terminationReference,
       };
-    });
+    }, parent);
   }
 
-  async generate(auth: AuthContext, dto: GenerateBillsDto): Promise<RentalBillGenerationResult> {
+  async generate(
+    auth: AuthContext,
+    dto: GenerateBillsDto,
+    parent?: AppDbTransaction,
+  ): Promise<RentalBillGenerationResult> {
     this.assertGenerationPermissions(auth);
     return this.transactions.run(async (tx) => {
       const { today } = await this.policy.lockOrganizationContext(auth.organizationId, tx);
@@ -176,7 +184,7 @@ export class BillsService {
         tx,
       );
       return this.result(generation, false);
-    });
+    }, parent);
   }
 
   private input(dto: RentalBillGenerationInput): RentalBillGenerationInput {

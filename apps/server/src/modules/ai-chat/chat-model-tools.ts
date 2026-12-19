@@ -11,6 +11,8 @@ import { BadGatewayException } from "@nestjs/common";
 import { observeModel, observeTool } from "../../common/logging/outbound-call.js";
 import type { LoggingConfig } from "../../config/logging-config.js";
 import type { ChatModelTool, ChatModelToolOptions, ModelMessage } from "./chat-model.js";
+import { runReadGroup } from "./chat-step-runner.service.js";
+import { independentReads } from "./chat-task-plan.js";
 
 const MAX_TOOL_EXECUTIONS = 12;
 const TOOL_LIMIT_MESSAGE =
@@ -89,7 +91,9 @@ export async function* streamChatModelWithTools(
       }),
     );
 
-    for (const call of validCalls) {
+    for (let i = 0; i < validCalls.length; i++) {
+      const call = validCalls[i];
+      if (!call) throw invalidToolCall();
       signal.throwIfAborted();
       if (executedToolCount >= MAX_TOOL_EXECUTIONS) {
         conversation.push(
@@ -102,6 +106,36 @@ export async function* streamChatModelWithTools(
         continue;
       }
 
+      if (options.parallelReads && independentReads.has(call.name)) {
+        const group = [call];
+        while (group.length + executedToolCount < MAX_TOOL_EXECUTIONS) {
+          const next = validCalls[i + 1];
+          if (!next || !independentReads.has(next.name)) break;
+          group.push(next);
+          i++;
+        }
+        if (group.length > 1) {
+          const results = await runReadGroup(group, signal, (item, effects) =>
+            observeTool(
+              item.name,
+              policy,
+              signal,
+              () => options.executeTool(item.name, item.input, item.id, signal, effects),
+              item.input,
+            ),
+          );
+          executedToolCount += group.length;
+          for (const [index, item] of group.entries())
+            conversation.push(
+              new ToolMessage({
+                content: serializeToolResult(results[index]),
+                tool_call_id: item.id,
+                name: item.name,
+              }),
+            );
+          continue;
+        }
+      }
       const result = await observeTool(
         call.name,
         policy,

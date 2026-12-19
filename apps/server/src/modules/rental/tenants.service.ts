@@ -5,10 +5,10 @@ import type {
   RentalTenantSensitiveDetail,
   RentalTenantSummary,
 } from "@xpense/shared";
-
 import type { AuthContext } from "../../common/auth/auth-context.js";
 import { apiErrorCodes } from "../../common/errors/api-error.js";
 import { DatabaseTransactionService } from "../../db/database-transaction.service.js";
+import type { AppDbTransaction } from "../../db/db.module.js";
 import { AuditService } from "../audit/audit.service.js";
 import type { CreateTenantDto } from "./dto/create-tenant.dto.js";
 import type { DeleteTenantDto } from "./dto/delete-tenant.dto.js";
@@ -69,7 +69,11 @@ export class TenantsService {
   }
 
   /** 在事务内生成组织摘要和密文后创建租户。 */
-  create(authContext: AuthContext, dto: CreateTenantDto): Promise<RentalTenantDetail> {
+  create(
+    authContext: AuthContext,
+    dto: CreateTenantDto,
+    parent?: AppDbTransaction,
+  ): Promise<RentalTenantDetail> {
     return this.transactions.run(async (transaction) => {
       const values = normalizeMutableValues(toCreateValues(dto));
       const identity = toSensitiveIdentity(values);
@@ -100,11 +104,15 @@ export class TenantsService {
         transaction,
       );
       return this.readDetail(authContext.organizationId, tenant.id, transaction);
-    });
+    }, parent);
   }
 
   /** 在事务内合并完整快照并重新生成摘要和密文。 */
-  update(authContext: AuthContext, dto: UpdateTenantDto): Promise<RentalTenantDetail> {
+  update(
+    authContext: AuthContext,
+    dto: UpdateTenantDto,
+    parent?: AppDbTransaction,
+  ): Promise<RentalTenantDetail> {
     return this.transactions.run(async (transaction) => {
       const current = await this.policy.requireActiveForUpdate(
         authContext.organizationId,
@@ -145,11 +153,15 @@ export class TenantsService {
         transaction,
       );
       return this.readDetail(authContext.organizationId, tenant.id, transaction);
-    });
+    }, parent);
   }
 
   /** 在事务内更新租户状态并写入必需审计。 */
-  setStatus(authContext: AuthContext, dto: SetTenantStatusDto): Promise<RentalTenantDetail> {
+  setStatus(
+    authContext: AuthContext,
+    dto: SetTenantStatusDto,
+    parent?: AppDbTransaction,
+  ): Promise<RentalTenantDetail> {
     return this.transactions.run(async (transaction) => {
       const current = await this.policy.requireActiveForUpdate(
         authContext.organizationId,
@@ -178,11 +190,11 @@ export class TenantsService {
         transaction,
       );
       return this.readDetail(authContext.organizationId, tenant.id, transaction);
-    });
+    }, parent);
   }
 
   /** 仅软删除未被合同引用的租户。 */
-  delete(authContext: AuthContext, dto: DeleteTenantDto): Promise<void> {
+  delete(authContext: AuthContext, dto: DeleteTenantDto, parent?: AppDbTransaction): Promise<void> {
     return this.transactions.run(async (transaction) => {
       const current = await this.policy.requireActiveForUpdate(
         authContext.organizationId,
@@ -207,7 +219,7 @@ export class TenantsService {
         tenantAudit(authContext, current.id, "deleted", {}),
         transaction,
       );
-    });
+    }, parent);
   }
 
   /** 必需审计成功后才解密并返回完整身份资料。 */

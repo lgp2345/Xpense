@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import type { RentalContractDetail } from "@xpense/shared";
+import type { AppDbTransaction } from "../../db/db.module.js";
 
 import { toContractDetail } from "./contract-read-model.js";
 
@@ -67,7 +68,11 @@ export class ContractLifecycleService {
   ) {}
 
   /** 在固定锁顺序及单一事务中校验、固化快照并确认草稿。 */
-  confirm(authContext: AuthContext, dto: ConfirmContractDto): Promise<RentalContractDetail> {
+  confirm(
+    authContext: AuthContext,
+    dto: ConfirmContractDto,
+    parent?: AppDbTransaction,
+  ): Promise<RentalContractDetail> {
     return this.transactions.run(async (transaction) => {
       const { now } = await this.policy.lockOrganizationContext(
         authContext.organizationId,
@@ -139,11 +144,15 @@ export class ContractLifecycleService {
       return toContractDetail(
         await this.readRecord(authContext.organizationId, contract.id, now, transaction),
       );
-    });
+    }, parent);
   }
 
   /** 仅在组织本地开始日前取消已确认合同并保留原因。 */
-  cancel(authContext: AuthContext, dto: CancelContractDto): Promise<RentalContractDetail> {
+  cancel(
+    authContext: AuthContext,
+    dto: CancelContractDto,
+    parent?: AppDbTransaction,
+  ): Promise<RentalContractDetail> {
     return this.transactions.run(async (transaction) => {
       const { now } = await this.policy.lockOrganizationContext(
         authContext.organizationId,
@@ -193,11 +202,15 @@ export class ContractLifecycleService {
       return toContractDetail(
         await this.readRecord(authContext.organizationId, contract.id, now, transaction),
       );
-    });
+    }, parent);
   }
 
   /** 在合同实际租期内登记提前终止，并裁剪承租方有效期。 */
-  terminate(authContext: AuthContext, dto: TerminateContractDto): Promise<RentalContractDetail> {
+  terminate(
+    authContext: AuthContext,
+    dto: TerminateContractDto,
+    parent?: AppDbTransaction,
+  ): Promise<RentalContractDetail> {
     return this.transactions.run(async (transaction) => {
       const { now } = await this.policy.lockOrganizationContext(
         authContext.organizationId,
@@ -277,13 +290,14 @@ export class ContractLifecycleService {
       return toContractDetail(
         await this.readRecord(authContext.organizationId, contract.id, now, transaction),
       );
-    });
+    }, parent);
   }
 
   /** 仅撤销组织本地今天之后的未来终止，并复核恢复尾段冲突。 */
   revokeTermination(
     authContext: AuthContext,
     dto: RevokeContractTerminationDto,
+    parent?: AppDbTransaction,
   ): Promise<RentalContractDetail> {
     return this.transactions.run(async (transaction) => {
       const { today, now } = await this.policy.lockOrganizationContext(
@@ -385,11 +399,15 @@ export class ContractLifecycleService {
       return toContractDetail(
         await this.readRecord(authContext.organizationId, contract.id, now, transaction),
       );
-    });
+    }, parent);
   }
 
   /** 以原合同实际结束日次日创建不携带财务状态的续租草稿。 */
-  renew(authContext: AuthContext, dto: RenewContractDto): Promise<RentalContractDetail> {
+  renew(
+    authContext: AuthContext,
+    dto: RenewContractDto,
+    parent?: AppDbTransaction,
+  ): Promise<RentalContractDetail> {
     return this.transactions.run(async (transaction) => {
       const { today, now } = await this.policy.lockOrganizationContext(
         authContext.organizationId,
@@ -541,7 +559,7 @@ export class ContractLifecycleService {
       return toContractDetail(
         await this.readRecord(authContext.organizationId, draft.id, now, transaction),
       );
-    });
+    }, parent);
   }
 
   private async lockContractRelations(

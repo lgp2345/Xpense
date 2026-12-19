@@ -41,6 +41,15 @@ type CashRequest = {
   expectedVersion: string;
 };
 
+export type CashPreviewRequest =
+  | { kind: "receipt"; request: Omit<RecordRentalReceiptRequest, keyof CashRequest> }
+  | { kind: "deposit"; request: Omit<ConfirmRentalDepositReceiptRequest, keyof CashRequest> }
+  | { kind: "refund"; request: Omit<ConfirmRentalRefundRequest, keyof CashRequest> }
+  | {
+      kind: "revokeReceipt";
+      request: Omit<RevokeRentalCashRequest, keyof CashRequest>;
+    }
+  | { kind: "revokeRefund"; request: Omit<RevokeRentalCashRequest, keyof CashRequest> };
 type TargetWrite = (
   scope: FinanceScope,
   source: RentalFinanceSnapshot,
@@ -74,41 +83,52 @@ export class RentalCashService {
     private readonly transactions: DatabaseTransactionService,
   ) {}
 
-  recordReceipt(auth: AuthContext, request: RecordRentalReceiptRequest): Promise<RentalCashEntry> {
+  recordReceipt(
+    auth: AuthContext,
+    request: RecordRentalReceiptRequest,
+    parent?: AppDbTransaction,
+  ): Promise<RentalCashEntry> {
     return this.writeForTarget(
       auth,
       request.target,
       request,
       "rental_receipts:create",
       "rental_cash.receipt",
-      async (_scope, source) => {
-        const target = this.requireWriteTarget(source, request.target);
-        if (request.target.kind === "bill") {
-          if (source.settlement) throw this.conflict("结算确认后请使用结算目标登记新收款");
-          if (target.kind !== "bill") throw this.notFound();
-          if (target.bill.type !== "period") throw this.conflict("押金请使用整额押金收款确认");
-          this.assertActiveBill(target.bill);
-        }
-        assertPositiveMinor(request.amountMinor, "收款金额");
-        const balance = balanceFor(source, request.target, target.amountMinor, target.dueDate);
-        if (balance.outstandingMinor === 0) throw this.badRequest("当前目标没有待收金额");
-        if (request.amountMinor > balance.outstandingMinor)
-          throw this.badRequest("收款金额不能超过当前待收金额");
-        return {
-          target: request.target,
-          kind: "receipt",
-          purpose: request.target.kind === "settlement" ? "settlement_receipt" : "bill_receipt",
-          amountMinor: request.amountMinor,
-          occurredOn: request.occurredOn,
-          note: request.note ?? null,
-        };
-      },
+      this.recordReceiptPlan(request),
+      parent,
     );
+  }
+  private recordReceiptPlan(
+    request: Omit<RecordRentalReceiptRequest, keyof CashRequest>,
+  ): TargetWrite {
+    return async (_scope, source) => {
+      const target = this.requireWriteTarget(source, request.target);
+      if (request.target.kind === "bill") {
+        if (source.settlement) throw this.conflict("结算确认后请使用结算目标登记新收款");
+        if (target.kind !== "bill") throw this.notFound();
+        if (target.bill.type !== "period") throw this.conflict("押金请使用整额押金收款确认");
+        this.assertActiveBill(target.bill);
+      }
+      assertPositiveMinor(request.amountMinor, "收款金额");
+      const balance = balanceFor(source, request.target, target.amountMinor, target.dueDate);
+      if (balance.outstandingMinor === 0) throw this.badRequest("当前目标没有待收金额");
+      if (request.amountMinor > balance.outstandingMinor)
+        throw this.badRequest("收款金额不能超过当前待收金额");
+      return {
+        target: request.target,
+        kind: "receipt",
+        purpose: request.target.kind === "settlement" ? "settlement_receipt" : "bill_receipt",
+        amountMinor: request.amountMinor,
+        occurredOn: request.occurredOn,
+        note: request.note ?? null,
+      };
+    };
   }
 
   confirmDepositReceipt(
     auth: AuthContext,
     request: ConfirmRentalDepositReceiptRequest,
+    parent?: AppDbTransaction,
   ): Promise<RentalCashEntry> {
     const target = { kind: "bill", billId: request.billId } as const;
     return this.writeForTarget(
@@ -117,84 +137,111 @@ export class RentalCashService {
       request,
       "rental_receipts:create",
       "rental_cash.deposit_receipt",
-      async (_scope, source) => {
-        const current = this.requireWriteTarget(source, target);
-        if (source.settlement) throw this.conflict("结算确认后请使用结算目标登记新收款");
-        if (current.kind !== "bill") throw this.conflict("目标不是押金账单");
-        if (current.bill.type !== "deposit") throw this.conflict("目标不是押金账单");
-        this.assertActiveBill(current.bill);
-        assertPositiveMinor(current.bill.amountMinor, "押金金额");
-        const alreadyReceived = source.cashEntries.some(
-          (entry) =>
-            entry.target.kind === "bill" &&
-            entry.target.billId === request.billId &&
-            entry.kind === "receipt" &&
-            entry.purpose === "deposit_receipt" &&
-            entry.revokedAt === null,
-        );
-        if (alreadyReceived) throw this.badRequest("该押金已登记收款，退款不会重新启用全额收款");
-        return {
-          target,
-          kind: "receipt",
-          purpose: "deposit_receipt",
-          amountMinor: current.bill.amountMinor,
-          occurredOn: request.occurredOn,
-          note: request.note ?? null,
-        };
-      },
+      this.confirmDepositReceiptPlan(request, target),
+      parent,
     );
   }
+  private confirmDepositReceiptPlan(
+    request: Omit<ConfirmRentalDepositReceiptRequest, keyof CashRequest>,
+    target: RentalCashTarget,
+  ): TargetWrite {
+    return async (_scope, source) => {
+      const current = this.requireWriteTarget(source, target);
+      if (source.settlement) throw this.conflict("结算确认后请使用结算目标登记新收款");
+      if (current.kind !== "bill") throw this.conflict("目标不是押金账单");
+      if (current.bill.type !== "deposit") throw this.conflict("目标不是押金账单");
+      this.assertActiveBill(current.bill);
+      assertPositiveMinor(current.bill.amountMinor, "押金金额");
+      const alreadyReceived = source.cashEntries.some(
+        (entry) =>
+          entry.target.kind === "bill" &&
+          entry.target.billId === request.billId &&
+          entry.kind === "receipt" &&
+          entry.purpose === "deposit_receipt" &&
+          entry.revokedAt === null,
+      );
+      if (alreadyReceived) throw this.badRequest("该押金已登记收款，退款不会重新启用全额收款");
+      return {
+        target,
+        kind: "receipt",
+        purpose: "deposit_receipt",
+        amountMinor: current.bill.amountMinor,
+        occurredOn: request.occurredOn,
+        note: request.note ?? null,
+      };
+    };
+  }
 
-  confirmRefund(auth: AuthContext, request: ConfirmRentalRefundRequest): Promise<RentalCashEntry> {
+  confirmRefund(
+    auth: AuthContext,
+    request: ConfirmRentalRefundRequest,
+    parent?: AppDbTransaction,
+  ): Promise<RentalCashEntry> {
     return this.writeForTarget(
       auth,
       request.target,
       request,
       "rental_refunds:create",
       "rental_cash.refund",
-      async (_scope, source) => {
-        const current = this.requireWriteTarget(source, request.target);
-        if (request.target.kind === "bill") {
-          if (source.settlement) throw this.conflict("结算确认后请使用结算目标登记退款");
-          if (current.kind !== "bill") throw this.notFound();
-          this.assertRefundableBill(current.bill);
-        }
-        const balance = balanceFor(
-          source,
-          request.target,
-          this.balanceAmount(current),
-          current.dueDate,
-        );
-        if (balance.refundableMinor <= 0) throw this.badRequest("当前目标没有待退金额");
-        return {
-          target: request.target,
-          kind: "refund",
-          purpose: "refund",
-          amountMinor: balance.refundableMinor,
-          occurredOn: request.occurredOn,
-          note: request.note ?? null,
-        };
-      },
+      this.confirmRefundPlan(request),
+      parent,
     );
   }
+  private confirmRefundPlan(
+    request: Omit<ConfirmRentalRefundRequest, keyof CashRequest>,
+  ): TargetWrite {
+    return async (_scope, source) => {
+      const current = this.requireWriteTarget(source, request.target);
+      if (request.target.kind === "bill") {
+        if (source.settlement) throw this.conflict("结算确认后请使用结算目标登记退款");
+        if (current.kind !== "bill") throw this.notFound();
+        this.assertRefundableBill(current.bill);
+      }
+      const balance = balanceFor(
+        source,
+        request.target,
+        this.balanceAmount(current),
+        current.dueDate,
+      );
+      if (balance.refundableMinor <= 0) throw this.badRequest("当前目标没有待退金额");
+      return {
+        target: request.target,
+        kind: "refund",
+        purpose: "refund",
+        amountMinor: balance.refundableMinor,
+        occurredOn: request.occurredOn,
+        note: request.note ?? null,
+      };
+    };
+  }
 
-  revokeReceipt(auth: AuthContext, request: RevokeRentalCashRequest): Promise<RentalCashEntry> {
+  revokeReceipt(
+    auth: AuthContext,
+    request: RevokeRentalCashRequest,
+    parent?: AppDbTransaction,
+  ): Promise<RentalCashEntry> {
     return this.revoke(
       auth,
       request,
       "receipt",
       "rental_receipts:revoke",
       "rental_cash.receipt_revoke",
+      parent,
     );
   }
 
-  revokeRefund(auth: AuthContext, request: RevokeRentalCashRequest): Promise<RentalCashEntry> {
+  revokeRefund(
+    auth: AuthContext,
+    request: RevokeRentalCashRequest,
+    parent?: AppDbTransaction,
+  ): Promise<RentalCashEntry> {
     return this.revoke(
       auth,
       request,
       "refund",
       "rental_refunds:revoke",
       "rental_cash.refund_revoke",
+      parent,
     );
   }
 
@@ -217,6 +264,67 @@ export class RentalCashService {
     });
   }
 
+  async previewCash(auth: AuthContext, input: CashPreviewRequest, tx: AppDbTransaction) {
+    const permissions = {
+      receipt: "rental_receipts:create",
+      deposit: "rental_receipts:create",
+      refund: "rental_refunds:create",
+      revokeReceipt: "rental_receipts:revoke",
+      revokeRefund: "rental_refunds:revoke",
+    } as const;
+    this.access.assertPermission(auth, permissions[input.kind]);
+    await this.policy.lockOrganizationContext(auth.organizationId, tx);
+    if (input.kind === "revokeReceipt" || input.kind === "revokeRefund") {
+      const { entryId } = input.request;
+      const contractId = await this.cash.findContractIdByEntryId(auth.organizationId, entryId, tx);
+      if (!contractId) throw this.notFound();
+      const scope = await this.lockContract(auth.organizationId, contractId, tx);
+      const source = await this.sources.read(scope, tx);
+      this.assertSnapshotScope(scope, source);
+      const entry = source.cashEntries.find((item) => item.id === entryId);
+      if (!entry) throw this.notFound();
+      this.assertTargetReadPermission(auth, entry.target);
+      if (
+        entry.kind !== (input.kind === "revokeReceipt" ? "receipt" : "refund") ||
+        entry.revokedAt !== null
+      )
+        throw this.conflict("请重新选择可撤销的收退款记录");
+      this.assertTargetBalanceAfterRevoke(source, entry);
+      return this.previewSummary(scope, source, entry.target, entry.amountMinor, tx);
+    }
+    const target: RentalCashTarget =
+      "billId" in input.request
+        ? { kind: "bill", billId: input.request.billId }
+        : input.request.target;
+    this.assertTargetReadPermission(auth, target);
+    const scope = await this.lockTargetContract(auth.organizationId, target, tx);
+    const source = await this.sources.read(scope, tx);
+    this.assertSnapshotScope(scope, source);
+    const resolved = this.requireWriteTarget(source, target);
+    const plan =
+      input.kind === "receipt"
+        ? this.recordReceiptPlan(input.request)
+        : input.kind === "deposit"
+          ? this.confirmDepositReceiptPlan(input.request, target)
+          : this.confirmRefundPlan(input.request);
+    const item = await plan(scope, source, tx);
+    this.assertTargetBalanceAfterWrite(source, target, resolved, item);
+    return this.previewSummary(scope, source, target, item.amountMinor, tx);
+  }
+  private async previewSummary(
+    scope: FinanceScope,
+    source: RentalFinanceSnapshot,
+    target: RentalCashTarget,
+    amountMinor: number,
+    tx: AppDbTransaction,
+  ) {
+    const resolved = this.requireWriteTarget(source, target);
+    const version = rentalCashSourceVersion(await this.readFacts(scope, tx), target);
+    const currencyCode =
+      resolved.kind === "bill" ? resolved.bill.currencyCode : source.context.currencyCode;
+    return { version, currencyCode, amountMinor, target, contractId: scope.contractId };
+  }
+
   private async writeForTarget(
     auth: AuthContext,
     target: RentalCashTarget,
@@ -224,6 +332,7 @@ export class RentalCashService {
     permission: "rental_receipts:create" | "rental_refunds:create",
     action: string,
     build: TargetWrite,
+    parent?: AppDbTransaction,
   ): Promise<RentalCashEntry> {
     this.access.assertPermission(auth, permission);
     this.assertTargetReadPermission(auth, target);
@@ -282,7 +391,7 @@ export class RentalCashService {
         },
       );
       return toRentalCashEntry(record);
-    });
+    }, parent);
   }
 
   private async revoke(
@@ -291,6 +400,7 @@ export class RentalCashService {
     kind: "receipt" | "refund",
     permission: "rental_receipts:revoke" | "rental_refunds:revoke",
     action: string,
+    parent?: AppDbTransaction,
   ): Promise<RentalCashEntry> {
     this.access.assertPermission(auth, permission);
     return this.transactions.run(async (tx) => {
@@ -352,7 +462,7 @@ export class RentalCashService {
         { before: { status: "active" }, after: { status: "revoked" } },
       );
       return toRentalCashEntry(record);
-    });
+    }, parent);
   }
 
   private async findReplay(

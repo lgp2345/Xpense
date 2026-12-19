@@ -4,11 +4,10 @@ import type {
   RentalPropertyPage,
   RentalPropertySummary,
 } from "@xpense/shared";
-
 import type { AuthContext } from "../../common/auth/auth-context.js";
 import { apiErrorCodes } from "../../common/errors/api-error.js";
 import { DatabaseTransactionService } from "../../db/database-transaction.service.js";
-import type { AppDbExecutor } from "../../db/db.module.js";
+import type { AppDbExecutor, AppDbTransaction } from "../../db/db.module.js";
 import { AuditService } from "../audit/audit.service.js";
 import { ContractReferenceService } from "./contract-reference.service.js";
 import type { CreatePropertyDto } from "./dto/create-property.dto.js";
@@ -61,7 +60,11 @@ export class PropertiesService {
   }
 
   /** 在同一事务中创建房产和必需审计。 */
-  create(authContext: AuthContext, dto: CreatePropertyDto): Promise<RentalPropertyDetail> {
+  create(
+    authContext: AuthContext,
+    dto: CreatePropertyDto,
+    parent?: AppDbTransaction,
+  ): Promise<RentalPropertyDetail> {
     return this.transactions.run(async (transaction) => {
       await this.policy.lockWriteScope(authContext.organizationId, transaction);
       await this.policy.assertActiveNameAvailable(
@@ -107,11 +110,15 @@ export class PropertiesService {
       );
 
       return this.readDetail(authContext.organizationId, property.id, transaction);
-    });
+    }, parent);
   }
 
   /** 更新房产资料，并在名称变化时校验组织内名称唯一性。 */
-  update(authContext: AuthContext, dto: UpdatePropertyDto): Promise<RentalPropertyDetail> {
+  update(
+    authContext: AuthContext,
+    dto: UpdatePropertyDto,
+    parent?: AppDbTransaction,
+  ): Promise<RentalPropertyDetail> {
     return this.transactions.run(async (transaction) => {
       await this.policy.lockWriteScope(authContext.organizationId, transaction);
       const current = await this.policy.requireActiveForUpdate(
@@ -150,11 +157,15 @@ export class PropertiesService {
       );
 
       return this.readDetail(authContext.organizationId, current.id, transaction);
-    });
+    }, parent);
   }
 
   /** 只改变房产自身状态，空间状态单独管理。 */
-  setStatus(authContext: AuthContext, dto: SetPropertyStatusDto): Promise<RentalPropertyDetail> {
+  setStatus(
+    authContext: AuthContext,
+    dto: SetPropertyStatusDto,
+    parent?: AppDbTransaction,
+  ): Promise<RentalPropertyDetail> {
     return this.transactions.run(async (transaction) => {
       await this.policy.lockWriteScope(authContext.organizationId, transaction);
       const current = await this.policy.requireActiveForUpdate(
@@ -205,11 +216,15 @@ export class PropertiesService {
       );
 
       return this.readDetail(authContext.organizationId, current.id, transaction);
-    });
+    }, parent);
   }
 
   /** 仅在无活动空间时软删除房产并保留租赁历史关联。 */
-  delete(authContext: AuthContext, dto: DeletePropertyDto): Promise<void> {
+  delete(
+    authContext: AuthContext,
+    dto: DeletePropertyDto,
+    parent?: AppDbTransaction,
+  ): Promise<void> {
     return this.transactions.run(async (transaction) => {
       await this.policy.lockWriteScope(authContext.organizationId, transaction);
       const current = await this.policy.requireActiveForUpdate(
@@ -239,7 +254,7 @@ export class PropertiesService {
         },
         transaction,
       );
-    });
+    }, parent);
   }
 
   /** 在当前事务中读取与共享契约对齐的房产详情。 */

@@ -20,9 +20,15 @@ import { Input } from "@/components/ui/input";
 import type { AiChatApi } from "@/services/ai-chat-api";
 import { ApiError } from "@/services/api-client";
 import { personalAmountText } from "../personal-bookkeeping/personal-entry-form-schema";
+import { AssetPreview, assetNames } from "./asset-preview";
 
-type Props = { task: ChatTaskPreview; api: Omit<AiChatApi["tasks"], "list">; onChange: () => void };
+type Props = {
+  task: ChatTaskPreview;
+  api: Pick<AiChatApi["tasks"], "confirm" | "update" | "restore">;
+  onChange: () => void;
+};
 const names = {
+  ...assetNames,
   "entry.create": "新增个人流水",
   "entry.update": "修改个人流水",
   "entry.delete": "删除个人流水",
@@ -38,7 +44,10 @@ export function OperationPreview({ task, api, onChange }: Props) {
     [unknown, setUnknown] = useState(false);
   const { id, revision, values, action, status } = task;
   const amount = typeof values.amountMinor === "number" ? values.amountMinor : undefined;
-  const removing = action === "entry.delete";
+  const financial =
+    action.startsWith("cash.") || action === "settlement.confirm" || action === "bill.void";
+  const removing = action.endsWith(".delete");
+  const asset = Object.hasOwn(assetNames, action);
   const title = names[action];
   const summary = [
     kinds[String(values.kind)],
@@ -67,7 +76,11 @@ export function OperationPreview({ task, api, onChange }: Props) {
     } catch (e) {
       if (operation === "confirm" && (!(e instanceof ApiError) || !e.status || e.status >= 500)) {
         setUnknown(true);
-        setError("执行结果未知，请到个人账本核实，勿重复提交。");
+        setError(
+          asset
+            ? "执行结果未知，请到租赁管理核实，勿重复提交。"
+            : "执行结果未知，请到个人账本核实，勿重复提交。",
+        );
       } else setError(e instanceof ApiError ? e.message : "操作失败，请重新核对预览");
     } finally {
       setBusy(false);
@@ -78,7 +91,7 @@ export function OperationPreview({ task, api, onChange }: Props) {
       <h3 className="font-medium">
         {title} · 第 {revision} 版
       </h3>
-      <p className="break-words">{summary}</p>
+      {asset ? <AssetPreview values={values} /> : <p className="break-words">{summary}</p>}
       {values.originalEntryId != null && <p>关联支出 {String(values.originalEntryId)}</p>}
       {action === "entry.update" && (
         <p>
@@ -193,7 +206,20 @@ export function OperationPreview({ task, api, onChange }: Props) {
             </label>
           )}
           <div className="flex gap-2">
-            {!removing && (
+            {asset && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={busy || unknown}
+                onClick={() => {
+                  setChecked(false);
+                  void submit("update", {});
+                }}
+              >
+                重新预览
+              </Button>
+            )}
+            {!asset && !removing && (
               <Button
                 size="sm"
                 variant="outline"
@@ -209,7 +235,7 @@ export function OperationPreview({ task, api, onChange }: Props) {
             <Button
               size="sm"
               disabled={busy || unknown || !checked || status !== "pending"}
-              onClick={() => (removing ? setDialog(true) : void submit("confirm"))}
+              onClick={() => (removing || financial ? setDialog(true) : void submit("confirm"))}
             >
               确认执行
             </Button>
@@ -218,13 +244,19 @@ export function OperationPreview({ task, api, onChange }: Props) {
       )}
       <AlertDialog open={dialog} onOpenChange={setDialog}>
         <AlertDialogContent>
-          <AlertDialogTitle>确认删除这条流水？</AlertDialogTitle>
+          <AlertDialogTitle>{asset ? `确认${title}？` : "确认删除这条流水？"}</AlertDialogTitle>
           <AlertDialogDescription>
-            {summary}。删除后将从个人账本移除，不能通过聊天恢复。
+            {financial
+              ? "请再次核对目标、金额、币种和操作类型。确认后会修改业务记录。"
+              : asset
+                ? "将删除已核对的租赁对象，不能通过聊天恢复。"
+                : `${summary}。删除后将从个人账本移除，不能通过聊天恢复。`}
           </AlertDialogDescription>
           <AlertDialogFooter>
             <AlertDialogCancel>取消</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void submit("confirm")}>确认删除</AlertDialogAction>
+            <AlertDialogAction onClick={() => void submit("confirm")}>
+              {financial ? "确认办理" : "确认删除"}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

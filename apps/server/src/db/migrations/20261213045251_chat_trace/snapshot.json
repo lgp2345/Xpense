@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "124e0f5e-1ed5-42ae-8727-27fb4fce0d46",
+  "prevIds": ["f3c3fac6-c269-4f28-a562-32adf82752a0"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "chat_messages", "trace_id"],
+      "writes": [
+        "s|col|public.chat_messages.trace_id",
+        "n|col|public.chat_messages.trace_id",
+        "e|col|public.chat_messages.trace_id"
+      ],
+      "reads": ["n|tbl|public.chat_messages", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_messages",
+        "name": "trace_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

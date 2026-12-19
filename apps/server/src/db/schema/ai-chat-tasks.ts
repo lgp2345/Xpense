@@ -59,3 +59,30 @@ export const chatExecutions = snakeCase.table(
   },
   (t) => [uniqueIndex("chat_execution_once").on(t.taskId, t.revision)],
 );
+
+/** 仅保存确认时冻结的任务版本，不存登录令牌或业务正文。 */
+export const chatBatches = snakeCase.table(
+  "chat_batches",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    ownerId: uuid()
+      .notNull()
+      .references(() => users.id),
+    organizationId: uuid()
+      .notNull()
+      .references(() => organizations.id),
+    sessionId: uuid().notNull(),
+    conversationId: uuid().references(() => chatConversations.id, { onDelete: "set null" }),
+    action: text().$type<ChatTaskAction>().notNull(),
+    items: jsonb().$type<{ id: string; revision: number }[]>().notNull(),
+    batchSize: integer().notNull(),
+    cursor: integer().notNull().default(0),
+    failed: integer().notNull().default(0),
+    status: text().$type<"queued" | "paused" | "completed" | "cancelled">().notNull(),
+    leaseId: uuid(),
+    leaseUntil: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+    finishedAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [index("chat_batch_queue_idx").on(t.status, t.leaseUntil, t.createdAt)],
+);

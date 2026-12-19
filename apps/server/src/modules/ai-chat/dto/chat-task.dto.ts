@@ -1,11 +1,18 @@
-import { chatSpaces } from "@xpense/shared";
+import { chatAssetActions, chatBusinessActions, chatSpaces } from "@xpense/shared";
 import { z } from "zod";
 
 /** 仅接受任务来源和待校验参数，不接收所有者、风险或授权状态。 */
 export const prepareSchema = z.strictObject({
   space: z.enum(chatSpaces),
   conversationId: z.uuid(),
-  action: z.enum(["entry.create", "entry.update", "entry.delete", "contract.create"]),
+  action: z.enum([
+    ...chatAssetActions,
+    ...chatBusinessActions,
+    "entry.create",
+    "entry.update",
+    "entry.delete",
+    "contract.create",
+  ]),
   values: z.record(z.string(), z.unknown()),
 });
 /** 按任务标识查询本人预览。 */

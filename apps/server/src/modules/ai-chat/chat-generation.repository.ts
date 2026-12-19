@@ -3,6 +3,7 @@ import { ConflictException, Inject, Injectable, NotFoundException } from "@nestj
 import type { ChatMessageStatus, ChatSend, PermissionKey } from "@xpense/shared";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
+import { requestContext } from "../../common/request-context/request-context.js";
 import type { AppDb, AppDbTransaction } from "../../db/db.module.js";
 import { DB } from "../../db/db.tokens.js";
 import { chatMessages as messages, chatConversations as threads } from "../../db/schema/ai-chat.js";
@@ -157,6 +158,7 @@ export class ChatGenerationRepository {
         clientRequestId,
         sequence: ++sequence,
         role: "assistant",
+        traceId: requestContext.currentSpan()?.traceId ?? null,
         originQuestionId,
         sourceMessageId,
         requiredPermissions: permissions,

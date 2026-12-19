@@ -13,7 +13,14 @@ export function afterCommit(tx: AppDbTransaction, work: () => void) {
 export class DatabaseTransactionService {
   constructor(@Inject(DB) private readonly db: AppDb) {}
 
-  run<T>(operation: (transaction: AppDbTransaction) => Promise<T>): Promise<T> {
+  run<T>(
+    operation: (transaction: AppDbTransaction) => Promise<T>,
+    parent?: AppDbTransaction,
+  ): Promise<T> {
+    if (parent) {
+      if (!callbacks.has(parent)) throw new Error("需要有效的外层事务");
+      return operation(parent);
+    }
     const pending: Array<() => void> = [];
     return this.db
       .transaction(async (tx) => {

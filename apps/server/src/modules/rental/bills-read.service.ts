@@ -1,9 +1,9 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import type { RentalBillDetail, RentalBillPage, RentalBillSummary } from "@xpense/shared";
-
 import type { AuthContext } from "../../common/auth/auth-context.js";
 import { apiErrorCodes } from "../../common/errors/api-error.js";
 import { DatabaseTransactionService } from "../../db/database-transaction.service.js";
+import type { AppDbTransaction } from "../../db/db.module.js";
 import { AccessService } from "../iam/access.service.js";
 import {
   calculateBillFinancialTotals,
@@ -108,7 +108,11 @@ export class BillsReadService {
     });
   }
 
-  detail(auth: AuthContext, dto: BillDetailDto): Promise<RentalBillDetail> {
+  detail(
+    auth: AuthContext,
+    dto: BillDetailDto,
+    parent?: AppDbTransaction,
+  ): Promise<RentalBillDetail> {
     this.access.assertPermission(auth, "rental_bills:read");
     return this.transactions.run(async (tx) => {
       const { today } = await this.policy.lockOrganizationContext(auth.organizationId, tx);
@@ -134,7 +138,7 @@ export class BillsReadService {
           ),
         ),
       };
-    });
+    }, parent);
   }
   private withVoidState<T extends RentalBillSummary>(bill: T, facts: RentalCashProjectionFacts): T {
     const reason = periodBillVoidBlockedReason(

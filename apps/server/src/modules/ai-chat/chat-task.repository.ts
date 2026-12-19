@@ -1,18 +1,33 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
+import { chatAssetActions, chatBusinessActions } from "@xpense/shared";
+import { and, desc, eq, isNull, notInArray, or, sql } from "drizzle-orm";
 import type { SessionAuthContext } from "../../common/auth/session-auth-context.js";
 import type { AppDb, AppDbTransaction } from "../../db/db.module.js";
 import { DB } from "../../db/db.tokens.js";
 import { chatConversations as threads } from "../../db/schema/ai-chat.js";
 import { chatTasks as tasks } from "../../db/schema/ai-chat-tasks.js";
 import { owned } from "./ai-chat.repository.js";
+import { allowedAssets } from "./asset-actions.js";
+import { allowedBusiness } from "./business-actions.js";
 import type { ChatOwner } from "./chat-space.js";
 
 export type TaskRow = typeof tasks.$inferSelect;
 function visible(auth: SessionAuthContext) {
+  const allowed = auth.accessScope === "organization" ? allowedAssets(auth) : [];
+  const business = auth.accessScope === "organization" ? allowedBusiness(auth) : [];
+  const denied = [
+    ...chatAssetActions.filter((k) => !allowed.includes(k)),
+    ...chatBusinessActions.filter((k) => !business.includes(k)),
+  ];
   const contracts = auth.isSuperAdmin || auth.permissions.includes("rental_contracts:create");
   return and(
     eq(tasks.ownerId, auth.userId),
+    auth.isSuperAdmin
+      ? undefined
+      : sql`(${tasks.action} NOT LIKE 'cash.%' OR
+    (${tasks.values} #>> '{context,target,kind}' = 'bill' AND ${auth.permissions.includes("rental_bills:read")}) OR
+    (${tasks.values} #>> '{context,target,kind}' = 'settlement' AND ${auth.permissions.includes("rental_settlements:read")}))`,
+    denied.length ? notInArray(tasks.action, denied) : undefined,
     or(
       isNull(tasks.organizationId),
       auth.organizationId ? eq(tasks.organizationId, auth.organizationId) : undefined,

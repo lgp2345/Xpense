@@ -16,7 +16,14 @@ export type ChatModelToolOptions = {
   systemGuidance: string;
   /** 每次模型调用前重新校验权限，并返回该轮最新可用工具。 */
   authorizeModelCall(round: number, signal: AbortSignal): Promise<readonly ChatModelTool[]>;
-  executeTool(name: string, input: unknown, callId: string, signal: AbortSignal): Promise<unknown>;
+  parallelReads?: boolean;
+  executeTool(
+    name: string,
+    input: unknown,
+    callId: string,
+    signal: AbortSignal,
+    effects?: Array<() => Promise<void>>,
+  ): Promise<unknown>;
 };
 export interface ChatModel {
   ready(): void;

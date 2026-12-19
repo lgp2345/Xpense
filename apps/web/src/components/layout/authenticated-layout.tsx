@@ -47,6 +47,7 @@ export function AuthenticatedLayout({
       : null;
   const accessScope = useStore(session.authStore, (state) => state.accessScope);
   const authStatus = useStore(session.authStore, (state) => state.status);
+  const canDebug = useStore(session.authStore, (state) => state.currentUser?.isSuperAdmin === true);
   const userId = useStore(session.authStore, (state) => state.currentUser?.id ?? null);
   const sessionId = useStore(session.authStore, (state) => state.session?.id);
   const currencyCode = useStore(
@@ -165,6 +166,7 @@ export function AuthenticatedLayout({
         </SidebarInset>
         {userId && sessionId && (
           <ChatLauncher
+            canDebug={canDebug}
             key={JSON.stringify([userId, sessionId, organizationId])}
             identity={JSON.stringify([userId, sessionId, organizationId])}
             session={session}

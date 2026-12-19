@@ -3,6 +3,7 @@ import type { RentalBillDetail, VoidRentalPeriodBillRequest } from "@xpense/shar
 import type { AuthContext } from "../../common/auth/auth-context.js";
 import { apiErrorCodes } from "../../common/errors/api-error.js";
 import { DatabaseTransactionService } from "../../db/database-transaction.service.js";
+import type { AppDbTransaction } from "../../db/db.module.js";
 import { AuditService } from "../audit/audit.service.js";
 import { AccessService } from "../iam/access.service.js";
 import { BillsRepository } from "./bills.repository.js";
@@ -30,7 +31,11 @@ export class PeriodBillVoidService {
     private readonly audit: AuditService,
     private readonly transactions: DatabaseTransactionService,
   ) {}
-  void(auth: AuthContext, dto: VoidRentalPeriodBillRequest): Promise<RentalBillDetail> {
+  void(
+    auth: AuthContext,
+    dto: VoidRentalPeriodBillRequest,
+    parent?: AppDbTransaction,
+  ): Promise<RentalBillDetail> {
     for (const key of [
       "rental_contracts:read",
       "rental_bills:read",
@@ -105,7 +110,7 @@ export class PeriodBillVoidService {
       const result = await this.bills.detail(auth.organizationId, bill.id, tx);
       if (!result) throw new Error("Voided bill missing");
       return result;
-    });
+    }, parent);
   }
   private conflict(message: string) {
     return new ConflictException({ code: apiErrorCodes.conflict, message });

@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ChatSpace } from "@xpense/shared";
 import { MessageSquare } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
@@ -15,10 +15,12 @@ export function pageChatSpace(path: string, accessScope: string | null): ChatSpa
   return accessScope === "platform" ? "platform" : "organization";
 }
 export function ChatLauncher({
+  canDebug,
   session,
   identity,
   space,
 }: {
+  canDebug?: boolean;
   session: Pick<WebSessionDependency, "aiChatApi" | "chatStreams">;
   identity: string;
   space: ChatSpace;
@@ -38,6 +40,17 @@ export function ChatLauncher({
     },
     [identity, queryClient, session.chatStreams],
   );
+  const count = useQuery({
+    queryKey: ["ai-chat", identity, space, "task-count"],
+    enabled: visited,
+    queryFn: async () =>
+      (await session.aiChatApi.tasks.list()).filter((t) =>
+        ["draft", "pending", "queued"].includes(t.status),
+      ).length,
+    retry: false,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+  }).data;
   function close() {
     setOpened(false);
     button.current?.focus();
@@ -55,7 +68,8 @@ export function ChatLauncher({
             }
           >
             <Panel
-              key={JSON.stringify([identity, space])}
+              canDebug={canDebug}
+              key={JSON.stringify([identity, space, canDebug])}
               visible={opened}
               api={session.aiChatApi}
               streams={session.chatStreams}
@@ -82,6 +96,14 @@ export function ChatLauncher({
         }}
       >
         <MessageSquare />
+        {!!count && (
+          <span
+            aria-live="polite"
+            className="absolute -start-1 -top-1 rounded-full bg-primary px-1 text-xs text-primary-foreground"
+          >
+            {count}
+          </span>
+        )}
         {(busy || unread) && (
           <span
             role="status"

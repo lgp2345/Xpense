@@ -28,9 +28,11 @@ import { ChatBlockView, type ChatReference } from "./chat-block";
 import { ChatComposer } from "./chat-composer";
 import { ChatMessageActions } from "./chat-message-actions";
 import type { ChatStreams } from "./chat-streams";
+import { ChatTracePanel } from "./chat-trace-panel";
 import { ConversationTasks } from "./conversation-tasks";
 
 type Props = {
+  debug?: boolean;
   visible: boolean;
   identity: string;
   space: ChatSpace;
@@ -46,7 +48,15 @@ export function ChatThread(props: Props) {
   );
 }
 
-function ChatThreadContent({ visible, identity, space, conversationId, api, streams }: Props) {
+function ChatThreadContent({
+  debug,
+  visible,
+  identity,
+  space,
+  conversationId,
+  api,
+  streams,
+}: Props) {
   const { scrollToEnd } = useMessageScroller();
   const client = useQueryClient(),
     prefix = ["ai-chat", identity, space],
@@ -231,6 +241,15 @@ function ChatThreadContent({ visible, identity, space, conversationId, api, stre
                       onSelect={setReference}
                     />
                   ))}
+                  {debug && message.role === "assistant" && message.status === "completed" && (
+                    <ChatTracePanel
+                      key={message.id}
+                      identity={identity}
+                      api={api.tasks}
+                      space={space}
+                      messageId={message.id}
+                    />
+                  )}
                   <ChatMessageActions
                     message={message}
                     disabled={!canSend}

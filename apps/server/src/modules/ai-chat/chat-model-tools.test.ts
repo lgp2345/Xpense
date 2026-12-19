@@ -13,6 +13,7 @@ type ToolPresentation = {
 };
 
 type ToolOptions = {
+  parallelReads?: boolean;
   systemGuidance: string;
   authorizeModelCall: (round: number, signal: AbortSignal) => Promise<readonly ToolPresentation[]>;
   executeTool: (
@@ -722,6 +723,55 @@ it("真实租赁工具声明可序列化为模型输入且不包含认证字段"
         /organizationId|userId|sessionId|isSuperAdmin|permissions/,
       );
     }
+  } finally {
+    await app.close();
+  }
+});
+
+it("独立读请求并行，模型按原分片顺序收到工具结果", async () => {
+  configureModel();
+  const requests: Request[] = [];
+  const responses = [
+    createSseResponse(
+      toolCallChunk(0, "first", "list_properties", '{"value":"a"}'),
+      toolCallChunk(1, "second", "personal_monthly", '{"value":"b"}'),
+      finishToolCalls(),
+    ),
+    createSseResponse(textChunk("完成")),
+  ];
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+    requests.push(new Request(input, init));
+    return responses.shift();
+  });
+  const { app } = await createTestApp();
+  const started: string[] = [];
+  try {
+    const model = app.get<unknown>(CHAT_MODEL) as ModelWithTools;
+    const output = await collect(
+      model.streamWithTools(
+        [{ role: "user", content: "查房产和个人账本" }],
+        {
+          parallelReads: true,
+          systemGuidance: "只读",
+          authorizeModelCall: async () =>
+            ["list_properties", "personal_monthly"].map((name) => ({ ...lookupTool, name })),
+          executeTool: async (_name, _input, id) => {
+            started.push(id);
+            if (id === "first")
+              await vi.waitFor(() => expect(started).toEqual(["first", "second"]));
+            return { result: id };
+          },
+        },
+        new AbortController().signal,
+      ),
+    );
+    expect(output).toEqual(["完成"]);
+    const body = await requests[1]?.json();
+    expect(
+      body.messages
+        .filter((m: { role: string }) => m.role === "tool")
+        .map((m: { tool_call_id: string }) => m.tool_call_id),
+    ).toEqual(["first", "second"]);
   } finally {
     await app.close();
   }

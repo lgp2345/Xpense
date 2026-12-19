@@ -125,6 +125,10 @@ import { TenantsPolicyService } from "./tenants-policy.service.js";
     TenantsService,
   ],
   exports: [
+    PeriodBillVoidService,
+    ContractLifecycleService,
+    ContractPartiesService,
+    RentalSettlementsService,
     TenantsService,
     RentalCashService,
     BillsReadService,

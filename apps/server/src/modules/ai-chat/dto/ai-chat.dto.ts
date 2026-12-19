@@ -30,7 +30,18 @@ const sendBase = {
 export const sendSchema = z.union([
   z.strictObject({
     ...sendBase,
-    text: z.string().trim().min(1).max(8000),
+    text: z
+      .string()
+      .trim()
+      .min(1)
+      .max(8000)
+      .refine(
+        (text) =>
+          !/(?:^|[^0-9])(?:[0-9]{17}[0-9Xx]|[0-9]{15})(?![0-9])|(?:身份证|证件号|护照号)[码号：:\s]*[A-Za-z0-9]{6}/.test(
+            text,
+          ),
+        "请在租客表单中填写证件信息",
+      ),
     reference: z
       .strictObject({ snapshotId: z.uuid(), ordinal: z.int().min(1).max(500) })
       .optional(),
