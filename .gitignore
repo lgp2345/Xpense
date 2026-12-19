@@ -47,3 +47,11 @@ apps/web/.tanstack/*
 
 docs/*
 .codex/*
+.claude/*
+.codebuddy/*
+.cursor/*
+.gemini/*
+.kiro/*
+.qoder/*
+.mcp.json
+opencode.jsonc
