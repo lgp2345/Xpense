@@ -45,19 +45,36 @@
 
 - 组件基于 shadcn/ui（New York）与 Base UI 原语，样式值统一读取 `theme.css` Token。
 - 图标统一使用 lucide-react，不引入 Phosphor 等其他图标库。
-- 高频控件优先复用 `src/components/ui` 与业务组件，不重复封装已有稳定组件。
-- 基础组件统一使用 shadcn/ui；现有组件及官方组合无法满足需求时，可参考
-  [shadcn Studio](https://shadcnstudio.com/components) 中基于 Base UI 的实现，按本规范适配后复用。
-  优先复用现有基础组件，保持 New York 风格、Slate 基底、主题 Token 与可访问性要求；
-  涉及新增依赖、其他 UI 原语或样式框架时须先确认。
-- 日期输入必须使用日期选择器（输入框 + 日历弹层）：显示 `yyyy-MM-dd`，
-  搜索参数保持 `yyyy-MM-dd`；键盘可输入，非法输入不生效，失焦还原。
+- 基础控件统一使用项目内的 shadcn/ui 组件。业务场景有现成组合时必须复用，查找顺序及例外见同目录 `AGENTS.md`。
+- 新引入的组件必须保持 New York 风格、Slate 基底、主题 Token 与可访问性要求。涉及新增依赖、其他 UI 原语或样式框架时须先确认。
 - 表单统一 TanStack Form + Zod schema 校验，错误提示就近显示在字段下方。
-- 表格、筛选、表单、弹窗、日期范围、金额输入等控件沉淀为可复用组件。
+
+### 控件选型
+
+| 场景或原生写法 | 项目组件 |
+| --- | --- |
+| 操作按钮 `<button>` | `Button`，禁用原因配合 `Tooltip` |
+| 普通输入 `<input>`、多行输入 `<textarea>` | `Input`、`Textarea` |
+| 数字、金额 `<input type="number">` | 复用已有数字或金额输入实现，缺少专用组件时用 `Input` 并遵守金额精度规则 |
+| 复选框、单选按钮 `<input type="checkbox">`、`<input type="radio">` | `Checkbox`、`RadioGroup` 与 `RadioGroupItem` |
+| 下拉选择 `<select>`、`<option>` | 单选用 `Select` 系列，多选用 `@/components/ui/multi-select` 默认导出的 `MultipleSelector` |
+| 单日、日期范围 | `DatePickerInput`、`DateRangePicker`，不得以 `<input type="date">` 或 `<Input type="date">` 替代 |
+| 字段标签 `<label>` | `Label` 或 `FieldLabel` |
+| 数据表格 `<table>` 及其子元素 | `Table` 系列，按需组合 `DataTableColumnHeader`、`DataTableToolbar` |
+| 普通弹窗、删除确认、侧滑抽屉 | 分别用 `Dialog`、`AlertDialog`、`Sheet`，不直接使用 `<dialog>` |
+| 展开与收起 `<details>`、`<summary>` | `Collapsible`、`CollapsibleTrigger`、`CollapsibleContent` |
+| 进度条 `<progress>`、视觉分隔线 `<hr>` | `Progress`（按需引入）、`Separator` |
+
+### 业务组合
+
+- 列表查询复用 `FilterPanel` 和 `useListSearch`。分页按现有数据源使用 `Pagination` 或绑定表格实例的 `DataTablePagination`。
+- 日期选择器使用输入框和日历弹层，显示与搜索参数均为 `yyyy-MM-dd`。支持键盘输入，非法输入不生效，失焦还原。
+- 聊天消息复用 `ChatMessageBubble`，消息列表滚动复用 `MessageScroller` 系列。
 
 ## 7. 状态与可访问性
 
 - 页面与列表必须覆盖加载、空、成功、错误、确认五种状态，反馈文案可理解且不泄露敏感信息。
+- 复用或替换控件时保留字段标签与错误提示的关联、键盘操作、焦点管理和禁用行为。切换控件后核对默认值、清空值及表单实际提交值。
 - 焦点可见：所有可交互元素使用 focus-visible ring（ring-ring/50 + border-ring）。
 - 键盘导航：Tab 顺序符合阅读顺序，弹层/对话框支持 Esc 关闭；命令面板支持 Cmd/Ctrl+K。
 - 对比度：正文至少 4.5:1；禁用控件 opacity-50 + cursor 默认，不承担唯一信息表达。
@@ -80,6 +97,7 @@
 
 ## 9. 禁止模式
 
+- 在业务层直接使用第 6 节列出的原生控件，或用自定义样式、通用输入类型、重复封装绕过已有组件。允许的例外以同目录 `AGENTS.md` 为准。
 - 冷雾色板、玻璃拟态、Urbanist 字体、Phosphor 图标、16/24/32px 固定超大圆角。
 - 营销式 hero、大面积装饰背景、低信息密度卡片堆叠。
 - 无行为的死控件（下载/报表/通知等无动作按钮）。
@@ -87,6 +105,8 @@
 
 ## 10. 页面设计检查清单
 
+- 已核对第 6 节，复用现有业务组合与基础组件，未重复实现相同交互。
+- 已检查原生控件、日期等特殊输入类型及直接使用的 Base UI 原语，保留的例外有明确用途和依据。
 - 深色/浅色/跟随系统三种主题下均无对比度与溢出问题。
 - 登录页桌面两栏、移动端单栏，表单可完成登录闭环。
 - 侧栏桌面可折叠、移动端 Sheet 可用，导航按权限过滤。

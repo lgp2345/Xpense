@@ -27,8 +27,8 @@ WEB 端是租赁管理系统的后台管理界面。
 - `src/routeTree.gen.ts`：由 TanStack Router 生成，禁止手工编辑
 - `src/pages`：页面级组件
 - `src/features`：按业务功能组织的模块
-- `src/components`：通用 UI 组件
-- `src/components/ui`：shadcn/ui 组件
+- `src/components`：跨业务复用的筛选、日期、表格、分页等公共组件
+- `src/components/ui`：项目内的 shadcn/ui 基础组件与底层原语适配
 - `src/stores`：Zustand store
 - `src/services`：API 请求与外部服务封装
 - `src/hooks`：通用 React hooks
@@ -57,14 +57,14 @@ WEB 端是租赁管理系统的后台管理界面。
 
 ## UI 组件策略
 
-- shadcn/ui 是主要 UI 组件库，遵循 New York 风格与 `DESIGN.md` 规范。
+- 页面与功能模块复用 `src/components` 的业务公共组件。无对应业务组件时，直接组合 `src/components/ui` 的 shadcn/ui 基础组件。具体选型见 `DESIGN.md` 第 6 节。
+- 公共组件通过基础组件组合交互。基础组件不反向依赖页面或业务模块。Base UI 原语由基础组件适配，业务层不得绕过已有组件直接使用原语，特殊组合按 `AGENTS.md` 的例外规则处理。
 - 组件基于 Base UI 原语与 Tailwind CSS 4 Token，样式值统一读取 `src/styles/theme.css`。
 - Command / MultiSelect 继续使用 cmdk；其 Radix 间接依赖属于第三方实现细节。
 - 表单统一使用 TanStack Form + Zod schema 校验。
 - 图标统一使用 lucide-react，不引入其他图标库。
 - TailwindCSS 用于布局、间距和定制样式；复杂组件局部样式确有必要时使用同目录 `*.module.css`。
-- 不重复封装已有稳定组件，除非能统一业务语义或减少明显重复。
-- 表格、筛选、表单、弹窗、日期范围、金额输入等高频控件应优先沉淀为可复用组件。
+- 仅在需要统一业务语义或减少明显重复时提取公共组合，不重复实现已有控件，不增加单纯透传属性的包装层。
 
 ### 样式架构
 
