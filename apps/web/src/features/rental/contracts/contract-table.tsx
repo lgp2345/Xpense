@@ -1,4 +1,12 @@
 import { formatMinorMoney, type RentalContractSummary } from "@xpense/shared";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useOrganizationCurrency } from "@/features/organizations/organization-currency";
 import { formatContractDateTime } from "./contract-date-time";
 
@@ -14,40 +22,44 @@ export function ContractTable({
   const currencyCode = useOrganizationCurrency();
 
   return (
-    <div data-testid="contract-table" className="overflow-x-auto rounded-lg border">
-      <table className="w-full text-left text-sm">
-        <thead className="bg-muted/50">
-          <tr>
-            <th className="p-3">合同</th>
-            <th className="p-3">房产 / 空间</th>
-            <th className="p-3">租期</th>
-            <th className="p-3">租金</th>
-            <th className="p-3">承租方</th>
-            <th className="p-3">状态</th>
-          </tr>
-        </thead>
-        <tbody>
+    <div data-testid="contract-table" className="overflow-hidden rounded-lg border">
+      <Table aria-label="合同列表">
+        <TableHeader className="bg-muted/50">
+          <TableRow>
+            <TableHead className="p-3">合同</TableHead>
+            <TableHead className="p-3">房产 / 空间</TableHead>
+            <TableHead className="p-3">租期</TableHead>
+            <TableHead className="p-3">租金</TableHead>
+            <TableHead className="p-3">承租方</TableHead>
+            <TableHead className="p-3">状态</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {items.map((item) => (
-            <tr key={item.id} className="border-t">
-              <td className="p-3">
+            <TableRow key={item.id}>
+              <TableCell className="p-3">
                 <ContractLink item={item} onNavigate={onNavigate} />
-              </td>
-              <td className="p-3">
+              </TableCell>
+              <TableCell className="p-3 whitespace-normal break-words">
                 {item.propertyName} · {item.spaceNames.join("、") || "未指定空间"}
-              </td>
-              <td className="p-3">
+              </TableCell>
+              <TableCell className="p-3">
                 {formatContractDateTime(item.startDate) ?? "未开始"} 至{" "}
                 {formatContractDateTime(item.endDate) ?? "未结束"}
-              </td>
-              <td className="p-3">{formatMoney(item.rentAmountMinor, currencyCode)}</td>
-              <td className="p-3">{item.tenantNames.join("、") || "未指定承租方"}</td>
-              <td className="p-3">
+              </TableCell>
+              <TableCell className="p-3 tabular-nums">
+                {formatMoney(item.rentAmountMinor, currencyCode)}
+              </TableCell>
+              <TableCell className="p-3 whitespace-normal break-words">
+                {item.tenantNames.join("、") || "未指定承租方"}
+              </TableCell>
+              <TableCell className="p-3">
                 <ContractStatusBadge status={item.displayStatus} />
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

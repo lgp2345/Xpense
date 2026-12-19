@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { PermissionKey, RentalContractPage, RentalContractSummary } from "@xpense/shared";
 import { describe, expect, it, vi } from "vitest";
@@ -85,6 +85,20 @@ function renderPage({
 }
 
 describe("ContractsPage", () => {
+  it("桌面合同表展示关联信息，键盘激活合同编号只跳转一次", async () => {
+    const user = userEvent.setup();
+    const onNavigate = vi.fn();
+    renderPage({ onNavigate });
+    const table = within(await screen.findByRole("table", { name: "合同列表" }));
+    expect(table.getByRole("columnheader", { name: "租金" })).toBeVisible();
+    expect(table.getByRole("cell", { name: "阳光公寓 · 101" })).toBeVisible();
+    expect(table.getByRole("cell", { name: "张三" })).toBeVisible();
+    const link = table.getByRole("link", { name: contract.contractNumber });
+    link.focus();
+    await user.keyboard("{Enter}");
+    expect(onNavigate).toHaveBeenCalledExactlyOnceWith(contract.id);
+  });
+
   it("passes one normalized URL search to the list API and displays the server status", async () => {
     const api = createApi();
     renderPage({ api });

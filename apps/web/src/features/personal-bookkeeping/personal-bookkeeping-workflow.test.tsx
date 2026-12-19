@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { CurrentUserResponse, PersonalEntry } from "@xpense/shared";
 import { expect, it, vi } from "vitest";
@@ -77,6 +77,22 @@ function setup(items: PersonalEntry[] = [], page = 1) {
   );
   return { api, authStore, onSearchChange };
 }
+it("流水表保留备注与可退金额，切换至闰年二月重置分页和日期范围", async () => {
+  const { onSearchChange } = setup([entry], 2);
+  const table = within(await screen.findByRole("table", { name: "个人收支流水" }));
+  expect(table.getByRole("cell", { name: "午餐" })).toBeVisible();
+  expect(table.getByText(/可退 .*500\.00/)).toBeVisible();
+  expect(table.getByRole("button", { name: "退款" })).toBeEnabled();
+  fireEvent.change(screen.getByLabelText("统计月份"), { target: { value: "2028-02" } });
+  expect(onSearchChange).toHaveBeenCalledExactlyOnceWith({
+    summaryMonth: "2028-02",
+    dateFrom: "2028-02-01",
+    dateTo: "2028-02-29",
+    originalEntryId: undefined,
+    page: 1,
+  });
+});
+
 it("opens a draft, preserves failed submission, then saves and invalidates", async () => {
   const { api } = setup();
   api.create.mockRejectedValueOnce(new Error("network"));

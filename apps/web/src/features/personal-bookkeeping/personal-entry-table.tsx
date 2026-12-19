@@ -1,5 +1,14 @@
 import { formatMinorMoney, PERSONAL_CATEGORIES, type PersonalEntry } from "@xpense/shared";
 import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 const names = { income: "收入", expense: "支出", refund: "退款" };
@@ -17,29 +26,29 @@ export function PersonalEntryTable({
   onViewRefunds: (entry: PersonalEntry) => void;
 }) {
   return (
-    <div className="overflow-x-auto rounded-lg border">
-      <table className="w-full text-sm">
-        <caption className="sr-only">个人收支流水</caption>
-        <thead className="border-b bg-muted/40">
-          <tr>
+    <div className="overflow-hidden rounded-lg border">
+      <Table>
+        <TableCaption className="sr-only">个人收支流水</TableCaption>
+        <TableHeader className="bg-muted/40">
+          <TableRow>
             {["日期", "类型 / 分类", "金额", "备注", "操作"].map((v) => (
-              <th key={v} className="p-3 text-left font-medium whitespace-nowrap">
+              <TableHead key={v} className="p-3">
                 {v}
-              </th>
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {entries.map((entry) => (
-            <tr key={entry.id} className="border-b last:border-b-0">
-              <td className="p-3 align-top whitespace-nowrap">{entry.occurredOn}</td>
-              <td className="p-3 align-top whitespace-nowrap">
+            <TableRow key={entry.id}>
+              <TableCell className="p-3 align-top">{entry.occurredOn}</TableCell>
+              <TableCell className="p-3 align-top">
                 <span>{names[entry.kind]}</span>
                 <div className="text-muted-foreground">
                   {PERSONAL_CATEGORIES.find((c) => c.key === entry.categoryKey)?.label}
                 </div>
-              </td>
-              <td className="p-3 text-right align-top tabular-nums whitespace-nowrap">
+              </TableCell>
+              <TableCell className="p-3 text-right align-top tabular-nums">
                 <div>{formatMinorMoney(entry.amountMinor, "CNY")}</div>
                 {entry.kind === "expense" ? (
                   <div className="mt-1 text-xs text-muted-foreground">
@@ -48,11 +57,11 @@ export function PersonalEntryTable({
                     可退 {formatMinorMoney(entry.refundableMinor ?? 0, "CNY")}
                   </div>
                 ) : null}
-              </td>
-              <td className="min-w-32 max-w-80 p-3 align-top whitespace-pre-wrap break-all">
+              </TableCell>
+              <TableCell className="min-w-32 max-w-80 p-3 align-top whitespace-pre-wrap break-all">
                 {entry.note || "—"}
-              </td>
-              <td className="p-3 align-top">
+              </TableCell>
+              <TableCell className="p-3 align-top">
                 <div className="flex flex-wrap gap-1">
                   <Button size="sm" variant="ghost" onClick={() => onEdit(entry)}>
                     编辑
@@ -96,11 +105,11 @@ export function PersonalEntryTable({
                     </>
                   ) : null}
                 </div>
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

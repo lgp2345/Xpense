@@ -3,6 +3,14 @@ import {
   PERSONAL_CATEGORIES,
   type PersonalMonthlySummary as Summary,
 } from "@xpense/shared";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 export function PersonalMonthlySummary({ summary }: { summary: Summary }) {
   const totals = [
     ["收入", summary.incomeMinor],
@@ -36,43 +44,40 @@ export function PersonalMonthlySummary({ summary }: { summary: Summary }) {
         </p>
         {summary.expenseMinor === 0 ? <p className="mt-3 text-sm">本月暂无消费</p> : null}
         {summary.expenseByCategory.length ? (
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr>
+          <div className="mt-3">
+            <Table aria-label="消费分类占比">
+              <TableHeader>
+                <TableRow>
                   {["分类", "消费", "退款", "净支出", "占比"].map((v) => (
-                    <th
-                      key={v}
-                      className="p-2 text-right first:text-left font-medium whitespace-nowrap"
-                    >
+                    <TableHead key={v} className="text-right first:text-left">
                       {v}
-                    </th>
+                    </TableHead>
                   ))}
-                </tr>
-              </thead>
-              <tbody>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {summary.expenseByCategory.map((c) => (
-                  <tr key={c.categoryKey} className="border-t">
-                    <td className="p-2 whitespace-nowrap">
+                  <TableRow key={c.categoryKey}>
+                    <TableCell>
                       {PERSONAL_CATEGORIES.find((v) => v.key === c.categoryKey)?.label}
-                    </td>
+                    </TableCell>
                     {[c.amountMinor, c.refundMinor, c.netExpenseMinor].map((v, i) => (
-                      <td
+                      <TableCell
                         key={["expense", "refund", "net"][i]}
-                        className="p-2 text-right tabular-nums whitespace-nowrap"
+                        className="text-right tabular-nums"
                       >
                         {formatMinorMoney(v, "CNY")}
-                      </td>
+                      </TableCell>
                     ))}
-                    <td className="p-2 text-right tabular-nums">
+                    <TableCell className="text-right tabular-nums">
                       {summary.expenseMinor === 0
                         ? "—"
                         : `${((c.amountMinor / summary.expenseMinor) * 100).toFixed(1)}%`}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         ) : null}
       </div>
