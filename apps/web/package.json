@@ -6,6 +6,7 @@
   "scripts": {
     "build": "vite build",
     "check": "tsc --noEmit",
+    "check:ui": "node scripts/check-ui-components.mjs",
     "dev": "if [ -f ../../.env ]; then dotenv -e ../../.env -- vite --host 0.0.0.0 --port 5173; else vite --host 0.0.0.0 --port 5173; fi",
     "lint": "biome check src",
     "test": "vitest run"
