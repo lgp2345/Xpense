@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   Sheet,
   SheetContent,
@@ -40,12 +42,26 @@ export function JsonDetail({ value }: { value: unknown }) {
   return (
     <section className="space-y-2">
       <CopyText text={text} label="复制详情" />
-      <details open>
-        <summary className="cursor-pointer text-sm">查看 JSON</summary>
-        <pre className="mt-2 select-text whitespace-pre-wrap break-all rounded-md bg-muted p-3 text-xs">
-          {text}
-        </pre>
-      </details>
+      <Collapsible defaultOpen>
+        <CollapsibleTrigger
+          render={
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="aria-expanded:[&>svg]:rotate-90"
+            />
+          }
+        >
+          <ChevronRight aria-hidden />
+          查看 JSON
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <pre className="mt-2 select-text whitespace-pre-wrap break-all rounded-md bg-muted p-3 text-xs">
+            {text}
+          </pre>
+        </CollapsibleContent>
+      </Collapsible>
     </section>
   );
 }

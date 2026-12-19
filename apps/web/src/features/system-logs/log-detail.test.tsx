@@ -1,7 +1,25 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { JsonDetail, LogDetailPanel } from "./log-detail";
+
+it("JSON 默认展开，键盘收起后仍可复制，再次展开保留内容", async () => {
+  const user = userEvent.setup();
+  const value = { note: "待核对的记录" };
+  render(<JsonDetail value={value} />);
+  const toggle = screen.getByRole("button", { name: "查看 JSON", expanded: true });
+  expect(screen.getByText(/待核对的记录/)).toBeVisible();
+  toggle.focus();
+  await user.keyboard("{Enter}");
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByText(/待核对的记录/)).toBeNull();
+  await user.click(screen.getByRole("button", { name: "复制详情" }));
+  expect(await navigator.clipboard.readText()).toBe(JSON.stringify(value, null, 2));
+  await user.click(toggle);
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
+  expect(screen.getByText(/待核对的记录/)).toBeVisible();
+});
 
 it("只展示纯文本，剪贴板不可用时保留手动复制内容", async () => {
   Object.defineProperty(navigator, "clipboard", {

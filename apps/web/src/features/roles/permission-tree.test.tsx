@@ -26,6 +26,25 @@ const permissionTree: PermissionTreeNode[] = [
 ];
 
 describe("PermissionTree", () => {
+  it("键盘折叠和展开只改变可见性，保留已选权限且不触发表单提交", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const onSubmit = vi.fn((event) => event.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <PermissionTree nodes={permissionTree} selected={["roles:read"]} onChange={onChange} />
+      </form>,
+    );
+    const toggle = screen.getByRole("button", { name: "折叠 系统管理" });
+    toggle.focus();
+    await user.keyboard("{Enter}");
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await user.keyboard(" ");
+    expect(screen.getByRole("checkbox", { name: "角色管理" })).toBeChecked();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("collapses and expands a node's children independently", async () => {
     const user = userEvent.setup();
 

@@ -2,6 +2,7 @@ import type { PermissionKey, PermissionTreeNode } from "@xpense/shared";
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { getPermissionNodeState, togglePermissionNode } from "./permission-tree-state";
@@ -70,13 +71,15 @@ function PermissionTreeItem({
             {hasChildren ? (
               <CollapsibleTrigger
                 render={
-                  <button
+                  <Button
                     aria-label={`${isOpen ? "折叠" : "展开"} ${node.name}`}
-                    className="group/permission-toggle flex size-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                    className="group/permission-toggle size-4 rounded-sm text-muted-foreground hover:text-foreground"
+                    size="icon-xs"
+                    variant="ghost"
                     type="button"
                   >
                     <ChevronRight className="size-4 transition-transform duration-200 ease-out motion-reduce:transition-none group-data-open/permission-toggle:rotate-90" />
-                  </button>
+                  </Button>
                 }
               />
             ) : null}

@@ -1,4 +1,5 @@
 import type { LogTrace } from "@xpense/shared";
+import { Button } from "@/components/ui/button";
 import { layoutTrace } from "./trace-layout";
 export function TraceView({
   trace,
@@ -21,12 +22,13 @@ export function TraceView({
       <div className="overflow-x-auto">
         <div className="min-w-[30rem] space-y-2">
           {rows.map(({ node, depth, left, width }) => (
-            <button
+            <Button
               type="button"
+              variant="ghost"
               key={node.id}
               aria-pressed={node.id === selected}
               onClick={() => onSelect(node.id)}
-              className="grid w-full grid-cols-[minmax(0,1fr)_1fr_5rem] items-center gap-2 rounded-md p-2 text-left text-xs hover:bg-muted aria-pressed:bg-accent aria-pressed:ring-1 aria-pressed:ring-ring"
+              className="grid h-auto w-full grid-cols-[minmax(0,1fr)_1fr_5rem] gap-2 p-2 text-left text-xs font-normal aria-pressed:bg-accent aria-pressed:ring-1 aria-pressed:ring-ring"
             >
               <span className="truncate" style={{ paddingLeft: Math.min(depth, 5) * 12 }}>
                 {node.category} {node.route ?? node.service}
@@ -38,7 +40,7 @@ export function TraceView({
                 />
               </span>
               <span className="text-right tabular-nums">{node.durationMs.toFixed(1)} ms</span>
-            </button>
+            </Button>
           ))}
         </div>
       </div>
