@@ -72,6 +72,32 @@ const pending: ChatTaskPreview = {
   lastEditedAt: "2026-12-01",
 };
 
+it("任务中心区分暂无任务和筛选无结果，刷新后保留所选状态", async () => {
+  const user = userEvent.setup();
+  const list = vi.fn().mockResolvedValueOnce([]).mockResolvedValue([pending]);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <TaskCenter
+        api={{ list, batches: async () => [] } as never}
+        prefix={["tasks"]}
+        ids={[]}
+        open={vi.fn()}
+      />
+    </QueryClientProvider>,
+  );
+  expect(await screen.findByText("暂无任务")).toBeInTheDocument();
+  const filter = screen.getByRole("combobox", { name: "任务状态" });
+  await user.click(filter);
+  await user.click(await screen.findByRole("option", { name: "已完成" }));
+  await user.click(screen.getByRole("button", { name: "刷新任务" }));
+  expect(await screen.findByText("没有符合条件的任务")).toBeInTheDocument();
+  expect(screen.queryByText("暂无任务")).toBeNull();
+  await user.click(filter);
+  await user.click(await screen.findByRole("option", { name: "全部状态" }));
+  expect(screen.getByRole("button", { name: /新增空间 · 待确认/ })).toBeInTheDocument();
+  expect(screen.queryByText("没有符合条件的任务")).toBeNull();
+});
+
 it("任务中心按状态筛选、展开详情并返回来源会话", async () => {
   const user = userEvent.setup();
   const open = vi.fn();

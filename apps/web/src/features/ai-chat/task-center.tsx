@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ChatSpace } from "@xpense/shared";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, ListFilter, ListTodo, RefreshCw } from "lucide-react";
 import { useId, useState } from "react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -13,6 +14,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -21,6 +29,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { AiChatApi } from "@/services/ai-chat-api";
 import { AssetPreview, assetNames } from "./asset-preview";
 import { BatchPanel } from "./batch-panel";
@@ -62,9 +71,10 @@ export function TaskCenter({
     refetchOnWindowFocus: false,
   });
   const tasks = query.data?.filter((t) => filter === "all" || t.status === filter) ?? [];
+  const hasTasks = Boolean(query.data?.length);
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-3 text-sm">
-      <div className="flex items-center gap-2">
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3 text-sm">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b pb-3">
         <Select value={filter} onValueChange={setFilter}>
           <SelectTrigger aria-label="任务状态" size="sm" className="min-w-28">
             <SelectValue />
@@ -78,17 +88,43 @@ export function TaskCenter({
             ))}
           </SelectContent>
         </Select>
-        <Button variant="link" onClick={() => void query.refetch()}>
+        <Button size="sm" variant="ghost" onClick={() => void query.refetch()}>
+          <RefreshCw aria-hidden className={query.isFetching ? "motion-safe:animate-spin" : ""} />
           刷新任务
         </Button>
       </div>
-      {query.isError
-        ? "任务读取失败"
-        : query.isPending
-          ? "加载中"
-          : !tasks.length
-            ? "暂无任务"
-            : null}
+      {query.isError ? (
+        <Alert variant="destructive" className="mt-3">
+          <AlertDescription>任务读取失败，请刷新任务重试。</AlertDescription>
+        </Alert>
+      ) : query.isPending ? (
+        <div role="status" className="space-y-5 p-3">
+          <span className="sr-only">正在加载任务</span>
+          <Skeleton className="h-4 w-40 motion-reduce:animate-none" />
+          <Skeleton className="h-4 w-32 motion-reduce:animate-none" />
+        </div>
+      ) : !tasks.length ? (
+        <Empty role="status" className="flex-none px-3 py-8 last:flex-auto last:pb-16">
+          <EmptyHeader className="isolate gap-1.5">
+            <EmptyMedia
+              variant="icon"
+              className="relative mb-3 size-12 rounded-xl border bg-popover text-muted-foreground shadow-xs"
+            >
+              <span
+                aria-hidden
+                className="absolute inset-0 -z-10 -translate-x-1.5 -translate-y-1 -rotate-12 rounded-xl border bg-muted"
+              />
+              {hasTasks ? <ListFilter aria-hidden /> : <ListTodo aria-hidden />}
+            </EmptyMedia>
+            <EmptyTitle className="text-base font-semibold">
+              {hasTasks ? "没有符合条件的任务" : "暂无任务"}
+            </EmptyTitle>
+            <EmptyDescription className="text-xs leading-5">
+              {hasTasks ? "切换到「全部状态」查看所有任务。" : "对话中生成的任务会显示在这里。"}
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      ) : null}
       {tasks.map((t) => (
         <Collapsible key={t.id} className="border-b py-2">
           <CollapsibleTrigger
