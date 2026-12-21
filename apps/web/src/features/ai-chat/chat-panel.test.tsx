@@ -497,6 +497,27 @@ function historyPanel(space: "personal" | "organization" = "organization") {
 }
 
 it.each([
+  [false, "向助手提问…（Shift + Enter 换行）"],
+  [true, "向助手提问…"],
+] as const)("聊天输入框仅在桌面端占位文案中提示换行，主指针为触控 %s", async (touch, placeholder) => {
+  const matchMedia = window.matchMedia.bind(window);
+  const media = vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
+    ...matchMedia(query),
+    matches: touch && query === "(pointer: coarse)",
+  }));
+  try {
+    const { panel } = historyPanel();
+    render(panel(true));
+    const input = await screen.findByRole("textbox", { name: "消息" });
+    expect(input).toHaveAttribute("placeholder", placeholder);
+    expect(screen.queryByRole("button", { name: "输入快捷键" })).toBeNull();
+    expect(screen.queryByText(/Shift \+ Enter/)).toBeNull();
+  } finally {
+    media.mockRestore();
+  }
+});
+
+it.each([
   "personal",
   "organization",
 ] as const)("%s 会话重开立即隐藏所有旧分页，刷新失败可重试并保留草稿", async (space) => {

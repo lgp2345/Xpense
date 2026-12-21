@@ -1,5 +1,6 @@
 import { useForm } from "@tanstack/react-form";
 import { ArrowUp, Square } from "lucide-react";
+import { useSyncExternalStore } from "react";
 import { z } from "zod";
 import {
   InputGroup,
@@ -8,6 +9,14 @@ import {
   InputGroupTextarea,
 } from "@/components/ui/input-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+
+// 桌面端分屏时视口也可能很窄，按主要指针类型显示换行提示。
+const touchQuery = "(pointer: coarse)";
+function subscribePointerChange(notify: () => void) {
+  const query = window.matchMedia(touchQuery);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+}
 
 const inputSchema = z.object({ text: z.string().trim().min(1).max(8000) });
 type Props = {
@@ -19,6 +28,10 @@ type Props = {
   onStop: () => void;
 };
 export function ChatComposer({ draft, onDraft, disabledReason, running, onSend, onStop }: Props) {
+  const isTouch = useSyncExternalStore(
+    subscribePointerChange,
+    () => window.matchMedia(touchQuery).matches,
+  );
   const form = useForm({
     defaultValues: { text: draft ?? "" },
     validators: { onSubmit: inputSchema },
@@ -39,13 +52,13 @@ export function ChatComposer({ draft, onDraft, disabledReason, running, onSend, 
     >
       <form.Field name="text">
         {(field) => (
-          <InputGroup className="rounded-xl bg-card">
+          <InputGroup>
             <InputGroupTextarea
               aria-label="消息"
               rows={1}
               maxLength={8000}
-              placeholder="向助手提问…"
-              className="field-sizing-content max-h-[min(8rem,22dvh)] min-h-14 px-3"
+              placeholder={isTouch ? "向助手提问…" : "向助手提问…（Shift + Enter 换行）"}
+              className="field-sizing-content max-h-[min(8rem,22dvh)] p-3"
               value={field.state.value}
               onChange={(e) => {
                 field.handleChange(e.target.value);
@@ -63,12 +76,12 @@ export function ChatComposer({ draft, onDraft, disabledReason, running, onSend, 
                 }
               }}
             />
-            <InputGroupAddon align="block-end" className="justify-between">
-              <span className="text-xs font-normal">Shift + Enter 换行</span>
+            <InputGroupAddon align="block-end">
               {running ? (
                 <InputGroupButton
                   size="icon-sm"
                   variant="default"
+                  className="ml-auto rounded-full"
                   aria-label="停止生成"
                   title="停止生成"
                   onClick={onStop}
@@ -83,6 +96,7 @@ export function ChatComposer({ draft, onDraft, disabledReason, running, onSend, 
                         type="submit"
                         size="icon-sm"
                         variant="default"
+                        className="ml-auto rounded-full aria-disabled:cursor-default aria-disabled:opacity-50"
                         aria-label="发送"
                         disabled={Boolean(disabledReason) || !field.state.value.trim()}
                         focusableWhenDisabled
