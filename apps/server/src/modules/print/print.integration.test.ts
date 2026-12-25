@@ -29,7 +29,28 @@ it.skipIf(!url)(
     await withRentalPostgres(url, async ({ applyMigrations, db, client, connect }) => {
       await applyMigrations();
       const f = await insertRentalPostgresFixture(db);
-      const auth = { ...f.auth, isSuperAdmin: true };
+      const role = (...permissions: typeof f.auth.permissions) => ({
+        ...f.auth,
+        isSuperAdmin: false,
+        permissions,
+      });
+      const editor = role(
+        "print_templates:read",
+        "print_templates:organization",
+        "print_templates:edit",
+      );
+      const publisher = role(
+        "print_templates:read",
+        "print_templates:organization",
+        "print_templates:publish",
+      );
+      const viewer = role("rental_properties:read", "rental_bills:read");
+      const auth = role(
+        ...viewer.permissions,
+        "rental_receipts:print",
+        "print_templates:read",
+        "print_templates:property",
+      );
       const a = services(db);
       const b = services((await connect()).db);
       const [receipt] = await db
@@ -44,7 +65,7 @@ it.skipIf(!url)(
           createdByUserId: f.userId,
         })
         .returning();
-      const [base] = (await a.templates.run(auth, { action: "list", propertyId: null })).items;
+      const [base] = (await a.templates.run(editor, { action: "list", propertyId: null })).items;
       if (!receipt || !base) throw new Error("测试收款或基础模板缺失");
       expect(base.enabled).toBe(false);
       const config = {
@@ -53,7 +74,13 @@ it.skipIf(!url)(
         id: base.id,
         key: "enabled",
       } as const;
-      await a.templates.run(auth, { ...config, revision: base.revision, value: true });
+      const enable = { ...config, revision: base.revision, value: true };
+      await expect(a.templates.run(editor, enable)).rejects.toMatchObject({ status: 403 });
+      await a.templates.run(publisher, enable);
+      const sample = { action: "sample", receiptId: receipt.id, propertyId: f.propertyId } as const;
+      expect((await a.receipts.run(auth, sample)).sample?.paidMinor).toBe(100);
+      expect(() => a.receipts.run(viewer, sample)).toThrow();
+      expect(() => a.templates.run(auth, { action: "list", propertyId: null })).toThrow();
       const input = { receiptId: receipt.id, templateId: base.id };
       const preview = await a.receipts.run(auth, { ...input, action: "preview" });
       if (!preview.token) throw new Error("缺少预览标识");
@@ -67,7 +94,11 @@ it.skipIf(!url)(
       expect(
         await client`select id from print_receipts where receipt_id=${receipt.id}`,
       ).toHaveLength(1);
-      await a.templates.run(auth, { ...config, revision: base.revision + 1, value: false });
+      expect(
+        (await a.receipts.run(viewer, { action: "status", receiptId: receipt.id })).snapshotId,
+      ).toBe(first.snapshotId);
+      expect(() => a.receipts.run(viewer, { action: "reprint", receiptId: receipt.id })).toThrow();
+      await a.templates.run(publisher, { ...config, revision: base.revision + 1, value: false });
       await client`update rental_properties set name='更名后' where id=${f.propertyId}`;
       const reprint = await b.receipts.run(auth, { action: "reprint", receiptId: receipt.id });
       expect(reprint.document).toEqual(preview.document);
