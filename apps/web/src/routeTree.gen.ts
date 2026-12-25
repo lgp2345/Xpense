@@ -22,6 +22,7 @@ import { Route as AuthenticatediamMenusRouteImport } from './routes/_authenticat
 import { Route as AuthenticatediamOrganizationSettingsRouteImport } from './routes/_authenticated/(iam)/organization-settings'
 import { Route as AuthenticatediamRolesRouteImport } from './routes/_authenticated/(iam)/roles'
 import { Route as AuthenticatediamSessionsRouteImport } from './routes/_authenticated/(iam)/sessions'
+import { Route as AuthenticatedPrintTemplatesRouteImport } from './routes/_authenticated/print/templates'
 import { Route as SessionShellAccountPasswordRouteImport } from './routes/_session/_shell/account/password'
 import { Route as SessionShellPersonalBookkeepingRouteImport } from './routes/_session/_shell/personal/bookkeeping'
 import { Route as SessionShellSystemMenuResetRouteImport } from './routes/_session/_shell/system/menu-reset'
@@ -108,6 +109,12 @@ const AuthenticatediamSessionsRoute =
   AuthenticatediamSessionsRouteImport.update({
     id: '/(iam)/sessions',
     path: '/sessions',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedPrintTemplatesRoute =
+  AuthenticatedPrintTemplatesRouteImport.update({
+    id: '/print/templates',
+    path: '/print/templates',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const SessionShellAccountPasswordRoute =
@@ -254,6 +261,7 @@ export interface FileRoutesByFullPath {
   '/organization-settings': typeof AuthenticatediamOrganizationSettingsRoute
   '/roles': typeof AuthenticatediamRolesRoute
   '/sessions': typeof AuthenticatediamSessionsRoute
+  '/print/templates': typeof AuthenticatedPrintTemplatesRoute
   '/account/password': typeof SessionShellAccountPasswordRoute
   '/personal/bookkeeping': typeof SessionShellPersonalBookkeepingRoute
   '/system/menu-reset': typeof SessionShellSystemMenuResetRoute
@@ -288,6 +296,7 @@ export interface FileRoutesByTo {
   '/organization-settings': typeof AuthenticatediamOrganizationSettingsRoute
   '/roles': typeof AuthenticatediamRolesRoute
   '/sessions': typeof AuthenticatediamSessionsRoute
+  '/print/templates': typeof AuthenticatedPrintTemplatesRoute
   '/account/password': typeof SessionShellAccountPasswordRoute
   '/personal/bookkeeping': typeof SessionShellPersonalBookkeepingRoute
   '/system/menu-reset': typeof SessionShellSystemMenuResetRoute
@@ -325,6 +334,7 @@ export interface FileRoutesById {
   '/_authenticated/(iam)/organization-settings': typeof AuthenticatediamOrganizationSettingsRoute
   '/_authenticated/(iam)/roles': typeof AuthenticatediamRolesRoute
   '/_authenticated/(iam)/sessions': typeof AuthenticatediamSessionsRoute
+  '/_authenticated/print/templates': typeof AuthenticatedPrintTemplatesRoute
   '/_authenticated/(core)/': typeof AuthenticatedcoreIndexRoute
   '/_session/_shell/account/password': typeof SessionShellAccountPasswordRoute
   '/_session/_shell/personal/bookkeeping': typeof SessionShellPersonalBookkeepingRoute
@@ -362,6 +372,7 @@ export interface FileRouteTypes {
     | '/organization-settings'
     | '/roles'
     | '/sessions'
+    | '/print/templates'
     | '/account/password'
     | '/personal/bookkeeping'
     | '/system/menu-reset'
@@ -396,6 +407,7 @@ export interface FileRouteTypes {
     | '/organization-settings'
     | '/roles'
     | '/sessions'
+    | '/print/templates'
     | '/account/password'
     | '/personal/bookkeeping'
     | '/system/menu-reset'
@@ -432,6 +444,7 @@ export interface FileRouteTypes {
     | '/_authenticated/(iam)/organization-settings'
     | '/_authenticated/(iam)/roles'
     | '/_authenticated/(iam)/sessions'
+    | '/_authenticated/print/templates'
     | '/_authenticated/(core)/'
     | '/_session/_shell/account/password'
     | '/_session/_shell/personal/bookkeeping'
@@ -555,6 +568,13 @@ declare module '@tanstack/react-router' {
       path: '/sessions'
       fullPath: '/sessions'
       preLoaderRoute: typeof AuthenticatediamSessionsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/print/templates': {
+      id: '/_authenticated/print/templates'
+      path: '/print/templates'
+      fullPath: '/print/templates'
+      preLoaderRoute: typeof AuthenticatedPrintTemplatesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_session/_shell/account/password': {
@@ -721,6 +741,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatediamOrganizationSettingsRoute: typeof AuthenticatediamOrganizationSettingsRoute
   AuthenticatediamRolesRoute: typeof AuthenticatediamRolesRoute
   AuthenticatediamSessionsRoute: typeof AuthenticatediamSessionsRoute
+  AuthenticatedPrintTemplatesRoute: typeof AuthenticatedPrintTemplatesRoute
   AuthenticatedcoreIndexRoute: typeof AuthenticatedcoreIndexRoute
   AuthenticatedrentalRentalsBillsBillIdRoute: typeof AuthenticatedrentalRentalsBillsBillIdRoute
   AuthenticatedrentalRentalsContractsContractIdRoute: typeof AuthenticatedrentalRentalsContractsContractIdRoute
@@ -742,6 +763,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
     AuthenticatediamOrganizationSettingsRoute,
   AuthenticatediamRolesRoute: AuthenticatediamRolesRoute,
   AuthenticatediamSessionsRoute: AuthenticatediamSessionsRoute,
+  AuthenticatedPrintTemplatesRoute: AuthenticatedPrintTemplatesRoute,
   AuthenticatedcoreIndexRoute: AuthenticatedcoreIndexRoute,
   AuthenticatedrentalRentalsBillsBillIdRoute:
     AuthenticatedrentalRentalsBillsBillIdRoute,
