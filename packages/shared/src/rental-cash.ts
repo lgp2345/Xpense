@@ -70,6 +70,8 @@ export type RentalFinancialState = (typeof rentalFinancialStates)[number];
 
 /** 一条可追溯、可撤销的租赁收退款事实。 */
 export type RentalCashEntry = {
+  receiptNumber?: string | null;
+  issued?: boolean;
   id: string;
   contractId: string;
   target: RentalCashTarget;

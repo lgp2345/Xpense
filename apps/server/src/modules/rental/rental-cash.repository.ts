@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { and, count, desc, eq, isNull } from "drizzle-orm";
 
 import type { AppDbExecutor } from "../../db/db.module.js";
-import { rentalCashEntries } from "../../db/schema.js";
+import { printReceipts, rentalCashEntries } from "../../db/schema.js";
 import type {
   RentalCashActor,
   RentalCashHistory,
@@ -60,9 +60,16 @@ export class RentalCashRepository {
     );
     const pageNumber = Math.max(1, Math.trunc(page.page));
     const pageSize = Math.min(100, Math.max(1, Math.trunc(page.pageSize)));
-    const items = await executor
-      .select()
+    const rows = await executor
+      .select({ entry: rentalCashEntries, snapshot: printReceipts.id })
       .from(rentalCashEntries)
+      .leftJoin(
+        printReceipts,
+        and(
+          eq(printReceipts.organizationId, rentalCashEntries.organizationId),
+          eq(printReceipts.receiptId, rentalCashEntries.id),
+        ),
+      )
       .where(condition)
       .orderBy(desc(rentalCashEntries.occurredOn), desc(rentalCashEntries.createdAt))
       .limit(pageSize)
@@ -71,7 +78,12 @@ export class RentalCashRepository {
       .select({ total: count() })
       .from(rentalCashEntries)
       .where(condition);
-    return { items, total: totalRow?.total ?? 0, page: pageNumber, pageSize };
+    return {
+      items: rows.map((r) => ({ ...r.entry, issued: r.snapshot !== null })),
+      total: totalRow?.total ?? 0,
+      page: pageNumber,
+      pageSize,
+    };
   }
 
   async allForContract(scope: FinanceScope, executor: AppDbExecutor): Promise<RentalCashRecord[]> {
