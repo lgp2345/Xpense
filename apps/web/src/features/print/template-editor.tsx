@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { PrintApi } from "@/services/print-api";
+import { DesignCanvas } from "./design-canvas";
 import { sample } from "./document-types/receipt/sample";
 import { FieldEditor, PaperPicker } from "./field-editor";
 import { pages } from "./pagination";
@@ -62,6 +63,7 @@ export function TemplateEditor({
   const source = useMutation({ mutationFn: api.receipt, gcTime: 0 });
   const data = { ...(source.data?.sample ?? sample(count)), creator: copy ? null : row.creator };
   const selected = history.data?.versions?.find((v) => v.version === version);
+  const [design, setDesign] = useState(false);
   const checked = layoutSchema.safeParse(layout);
   function submit() {
     if (!name.trim()) return setWarning("请输入模板名称");
@@ -92,6 +94,24 @@ export function TemplateEditor({
               模板名称
               <Input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
             </Label>
+          )}
+          {writable && !version && (
+            <Button
+              variant="outline"
+              disabled={!checked.success || busy}
+              onClick={() => setDesign(true)}
+            >
+              画布排版
+            </Button>
+          )}
+          {design && (
+            <DesignCanvas
+              layout={layout}
+              close={(value) => {
+                if (value) setLayout(value);
+                setDesign(false);
+              }}
+            />
           )}
           {copy && <PaperPicker layout={layout} onChange={setLayout} />}
           <Button
