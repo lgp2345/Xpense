@@ -84,6 +84,12 @@ export const permissionKeys = [
   ...auditPermissions,
   ...rentalPermissions,
   ...rentalFinancePermissions,
+  "print_templates:read",
+  "print_templates:organization",
+  "print_templates:property",
+  "print_templates:edit",
+  "print_templates:publish",
+  "rental_receipts:print",
 ] as const;
 
 export type PermissionKey = (typeof permissionKeys)[number];

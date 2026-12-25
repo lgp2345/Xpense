@@ -115,6 +115,7 @@ describe("organization menu shared contract", () => {
       "RentalContractCreate",
       "RentalBills",
       "RentalBillDetail",
+      "PrintTemplates",
       "RentalSettlement",
     ]);
     expect(ROUTE_DEFINITIONS.OrganizationSettings.path).toBe("/organization-settings");

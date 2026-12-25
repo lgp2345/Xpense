@@ -17,6 +17,7 @@ export const ROUTE_DEFINITIONS = {
   RentalContractCreate: { path: "/rentals/contracts/new" },
   RentalBills: { path: "/rentals/bills" },
   RentalBillDetail: { path: "/rentals/bills/$billId" },
+  PrintTemplates: { path: "/print/templates" },
   RentalSettlement: { path: "/rentals/settlements/$contractId" },
 } as const;
 

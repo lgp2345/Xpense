@@ -33,6 +33,7 @@ const ROUTE_LABELS = {
   RentalContracts: "合同管理",
   RentalContractDetail: "合同详情",
   RentalBills: "租赁账单",
+  PrintTemplates: "打印模板",
   RentalBillDetail: "账单详情",
   RentalContractCreate: "新增合同",
   RentalSettlement: "退租结算",
