@@ -12,6 +12,8 @@ const apiProxyTarget = process.env.API_PROXY_TARGET ?? 'http://localhost:4000'
 const isVitest = process.env.VITEST === 'true'
 
 export default defineConfig({
+  // 保留 pdfme 相对 import.meta.url 的转换器 Worker 路径。
+  optimizeDeps: { exclude: ['@pdfme/converter'] },
   plugins: [
     tanstackRouter({
       autoCodeSplitting: true,
