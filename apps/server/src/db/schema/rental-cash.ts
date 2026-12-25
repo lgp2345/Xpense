@@ -6,7 +6,9 @@ import {
   date,
   foreignKey,
   index,
+  integer,
   jsonb,
+  primaryKey,
   snakeCase,
   text,
   timestamp,
@@ -32,6 +34,7 @@ export const rentalCashEntries = snakeCase.table(
     kind: text().$type<RentalCashKind>().notNull(),
     purpose: text().$type<RentalCashPurpose>().notNull(),
     amountMinor: bigint({ mode: "number" }).notNull(),
+    receiptNumber: text(),
     occurredOn: date({ mode: "string" }).notNull(),
     note: text(),
     createdByUserId: uuid()
@@ -43,6 +46,11 @@ export const rentalCashEntries = snakeCase.table(
     revokeReason: text(),
   },
   (table) => [
+    unique("rental_cash_receipt_number_unique").on(table.organizationId, table.receiptNumber),
+    check(
+      "rental_cash_receipt_number_check",
+      sql`(${table.kind} = 'receipt') = (${table.receiptNumber} IS NOT NULL)`,
+    ),
     unique("rental_cash_entries_scope_unique").on(table.organizationId, table.contractId, table.id),
     foreignKey({
       name: "rental_cash_entries_contract_scope_fk",
@@ -146,4 +154,17 @@ export const rentalFinanceRequests = snakeCase.table(
       table.createdAt,
     ),
   ],
+);
+
+/** 收款日期所属年份内按组织连续分配，撤销不回收。 */
+export const receiptNumberCounters = snakeCase.table(
+  "receipt_number_counters",
+  {
+    organizationId: uuid()
+      .notNull()
+      .references(() => organizations.id),
+    year: integer().notNull(),
+    lastValue: bigint({ mode: "bigint" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.organizationId, t.year] })],
 );

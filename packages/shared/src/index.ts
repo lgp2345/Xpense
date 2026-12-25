@@ -43,6 +43,7 @@ export * from "./organizations.js";
 export * from "./pagination.js";
 export * from "./personal-bookkeeping.js";
 export * from "./personal-bookkeeping-rules.js";
+export * from "./print/receipt.js";
 export * from "./rbac.js";
 export * from "./rental.js";
 export * from "./rental-bills.js";

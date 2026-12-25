@@ -1,0 +1,246 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "7d79be63-8c8b-4f32-86d9-eadf4a071b5d",
+  "prevIds": [
+    "124e0f5e-1ed5-42ae-8727-27fb4fce0d46"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "receipt_number_counters"
+      ],
+      "writes": [
+        "s|tbl|public.receipt_number_counters",
+        "n|tbl|public.receipt_number_counters",
+        "e|tbl|public.receipt_number_counters",
+        "n|rel|public.receipt_number_counters",
+        "n|type|public.receipt_number_counters",
+        "n|rel|public.receipt_number_counters_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "rental_cash_entries",
+        "receipt_number"
+      ],
+      "writes": [
+        "s|col|public.rental_cash_entries.receipt_number",
+        "n|col|public.rental_cash_entries.receipt_number",
+        "e|col|public.rental_cash_entries.receipt_number"
+      ],
+      "reads": [
+        "n|tbl|public.rental_cash_entries",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "rental_cash_entries"
+      ],
+      "writes": [
+        "s|uq|public.rental_cash_entries.rental_cash_receipt_number_unique",
+        "n|uq|public.rental_cash_entries.rental_cash_receipt_number_unique",
+        "e|uq|public.rental_cash_entries.rental_cash_receipt_number_unique",
+        "n|con|public.rental_cash_entries.rental_cash_receipt_number_unique",
+        "n|rel|public.rental_cash_receipt_number_unique"
+      ],
+      "reads": [
+        "n|tbl|public.rental_cash_entries",
+        "n|sch|public",
+        "n|col|public.rental_cash_entries.organization_id",
+        "n|col|public.rental_cash_entries.receipt_number"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "receipt_number_counters"
+      ],
+      "writes": [
+        "s|fk|public.receipt_number_counters.receipt_number_counters_organization_id_organizations_id_fkey",
+        "n|fk|public.receipt_number_counters.receipt_number_counters_organization_id_organizations_id_fkey",
+        "e|fk|public.receipt_number_counters.receipt_number_counters_organization_id_organizations_id_fkey",
+        "n|con|public.receipt_number_counters.receipt_number_counters_organization_id_organizations_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.receipt_number_counters",
+        "n|sch|public",
+        "n|tbl|public.organizations",
+        "n|sch|public",
+        "n|col|public.receipt_number_counters.organization_id",
+        "n|col|public.organizations.id",
+        "e|uniqueness|public.organizations.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "rental_cash_entries"
+      ],
+      "writes": [
+        "s|ck|public.rental_cash_entries.rental_cash_receipt_number_check",
+        "n|ck|public.rental_cash_entries.rental_cash_receipt_number_check",
+        "e|ck|public.rental_cash_entries.rental_cash_receipt_number_check",
+        "n|con|public.rental_cash_entries.rental_cash_receipt_number_check"
+      ],
+      "reads": [
+        "n|tbl|public.rental_cash_entries",
+        "n|sch|public",
+        "n|col|public.rental_cash_entries.kind",
+        "n|col|public.rental_cash_entries.receipt_number"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "receipt_number_counters",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "receipt_number_counters",
+        "name": "organization_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "receipt_number_counters",
+        "name": "year",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "receipt_number_counters",
+        "name": "last_value",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rental_cash_entries",
+        "name": "receipt_number",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "receipt_number_counters",
+        "name": "receipt_number_counters_organization_id_organizations_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "organization_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "organizations",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "receipt_number_counters",
+        "name": "receipt_number_counters_pkey",
+        "columns": [
+          "organization_id",
+          "year"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rental_cash_entries",
+        "name": "rental_cash_receipt_number_unique",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "receipt_number"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rental_cash_entries",
+        "name": "rental_cash_receipt_number_check",
+        "value": "(\"kind\" = 'receipt') = (\"receipt_number\" IS NOT NULL)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
