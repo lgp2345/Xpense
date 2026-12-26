@@ -3,6 +3,7 @@ export * from "./schema/ai-chat-tasks.js";
 export * from "./schema/identity.js";
 export * from "./schema/operation-logs.js";
 export * from "./schema/personal-bookkeeping.js";
+export * from "./schema/print-templates.js";
 export * from "./schema/rental.js";
 export * from "./schema/rental-billing.js";
 export * from "./schema/rental-billing-starts.js";
