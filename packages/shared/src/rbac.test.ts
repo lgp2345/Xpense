@@ -114,3 +114,12 @@ describe("RBAC shared constants", () => {
     );
   });
 });
+it("单据打印和模板管理独立授权，权限编码不重复", () => {
+  expect(permissionKeys.filter((k) => k.includes("print")).sort()).toEqual([
+    "print_templates:create",
+    "print_templates:delete",
+    "print_templates:read",
+    "print_templates:update",
+    "rental_bills:print",
+  ]);
+});

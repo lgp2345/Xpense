@@ -51,6 +51,7 @@ const rentalPermissions = [
   "rental_bills:read",
   "rental_bills:generate",
   "rental_bills:adjust",
+  "rental_bills:print",
 ] as const;
 
 const rentalFinancePermissions = [
@@ -66,6 +67,13 @@ const rentalFinancePermissions = [
   "rental_refunds:revoke",
   "rental_settlements:read",
   "rental_settlements:confirm",
+] as const;
+
+const printTemplatePermissions = [
+  "print_templates:read",
+  "print_templates:create",
+  "print_templates:update",
+  "print_templates:delete",
 ] as const;
 
 const organizationSettingsPermissions = [
@@ -84,6 +92,7 @@ export const permissionKeys = [
   ...auditPermissions,
   ...rentalPermissions,
   ...rentalFinancePermissions,
+  ...printTemplatePermissions,
 ] as const;
 
 export type PermissionKey = (typeof permissionKeys)[number];

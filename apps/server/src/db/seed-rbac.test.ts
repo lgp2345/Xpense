@@ -167,14 +167,16 @@ describe("buildRbacSeedPlan", () => {
 });
 
 describe("seedRbac organization orchestration", () => {
-  it("initializes only the menu template for a newly created organization", async () => {
+  it("initializes print templates and menu for a newly created organization", async () => {
     const bootstrap: BootstrapSeedResult = {
       organization: { id: "organization-1", created: true },
       actorUserId: "user-1",
     };
     const harness = createSeedHarness(bootstrap);
 
-    await seedRbac(harness.db, {} as ServerEnv, harness.dependencies);
+    const result = await seedRbac(harness.db, {} as ServerEnv, harness.dependencies);
+    expect(result).toEqual({ printTemplates: "initialized" });
+    expect(harness.printCalls).toEqual(["user-1"]);
 
     expect(harness.workflowCalls).toEqual([
       {
@@ -200,18 +202,22 @@ describe("seedRbac organization orchestration", () => {
   it("does not initialize menus when bootstrap data is absent", async () => {
     const harness = createSeedHarness(undefined);
 
-    await seedRbac(harness.db, {} as ServerEnv, harness.dependencies);
+    const result = await seedRbac(harness.db, {} as ServerEnv, harness.dependencies);
+    expect(result).toEqual({ printTemplates: "missing-actor" });
+    expect(harness.printCalls).toEqual([]);
 
     expect(harness.menuCalls).toEqual([]);
   });
 
-  it("does not create defaults or change menus for an existing organization", async () => {
+  it("initializes print templates without changing menus for an existing organization", async () => {
     const harness = createSeedHarness({
       organization: { id: "organization-1", created: false },
       actorUserId: "user-1",
     });
 
-    await seedRbac(harness.db, {} as ServerEnv, harness.dependencies);
+    const result = await seedRbac(harness.db, {} as ServerEnv, harness.dependencies);
+    expect(result).toEqual({ printTemplates: "initialized" });
+    expect(harness.printCalls).toEqual(["user-1"]);
 
     expect(harness.menuCalls).toEqual([]);
   });
@@ -222,6 +228,7 @@ type FakeTransactionExecutor = { readonly kind: "transaction" };
 function createSeedHarness(bootstrap: BootstrapSeedResult | undefined) {
   const transactionExecutor: FakeTransactionExecutor = { kind: "transaction" };
   let insideTransaction = false;
+  const printCalls: string[] = [];
   const menuCalls: Array<{
     executor: FakeTransactionExecutor;
     organizationId: string;
@@ -246,6 +253,11 @@ function createSeedHarness(bootstrap: BootstrapSeedResult | undefined) {
       workflowCalls.push({ step: "resolve-bootstrap", executor, insideTransaction });
       return bootstrap;
     },
+    async initializePrintTemplates(executor, actor) {
+      expect(executor).toBe(transactionExecutor);
+      expect(insideTransaction).toBe(true);
+      printCalls.push(actor);
+    },
     async initializeMenu(executor, organizationId) {
       menuCalls.push({ executor, organizationId, insideTransaction });
     },
@@ -265,7 +277,15 @@ function createSeedHarness(bootstrap: BootstrapSeedResult | undefined) {
     db,
     dependencies,
     transactionExecutor,
+    printCalls,
     workflowCalls,
     menuCalls,
   };
 }
+it("五项打印授权仅分配给系统所有者和管理员", () => {
+  const roles = buildRbacSeedPlan().roles;
+  for (const role of roles) {
+    const grants = role.permissions.filter((k) => k.includes("print"));
+    expect(grants).toHaveLength(["owner", "admin"].includes(role.key) ? 5 : 0);
+  }
+});

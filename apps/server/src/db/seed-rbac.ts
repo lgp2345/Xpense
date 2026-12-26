@@ -15,6 +15,7 @@ import {
   roles,
   users,
 } from "./schema.js";
+import { seedPrintTemplates } from "./seed-print-templates.js";
 
 type SeedDb = ReturnType<typeof drizzle>;
 type SeedTransaction = Parameters<Parameters<SeedDb["transaction"]>[0]>[0];
@@ -57,6 +58,7 @@ export type SeedRbacWorkflowDependencies<TExecutor> = {
     env: ServerEnv,
     roleIdByKey: Map<SystemRoleKey, string>,
   ): Promise<BootstrapSeedResult | undefined>;
+  initializePrintTemplates(executor: TExecutor, actorUserId: string): Promise<void>;
   /** 在当前事务中为本次新建的 bootstrap 组织复制菜单模板。 */
   initializeMenu(executor: TExecutor, organizationId: string): Promise<void>;
 };
@@ -144,7 +146,8 @@ export async function seedRbac<TExecutor = SeedTransaction>(
   db: { transaction(callback: (executor: TExecutor) => Promise<void>): Promise<void> },
   env: ServerEnv,
   dependencies?: SeedRbacWorkflowDependencies<TExecutor>,
-): Promise<void> {
+): Promise<{ printTemplates: "missing-actor" | "initialized" }> {
+  let seeded = false;
   const plan = buildRbacSeedPlan();
   const workflow =
     dependencies ??
@@ -154,10 +157,14 @@ export async function seedRbac<TExecutor = SeedTransaction>(
     const roleIdByKey = await workflow.prepareRbac(tx, plan);
     const bootstrap = await workflow.resolveBootstrap(tx, env, roleIdByKey);
 
-    if (bootstrap && shouldInitializeMenuTemplate(bootstrap.organization.created)) {
+    if (!bootstrap) return;
+    await workflow.initializePrintTemplates(tx, bootstrap.actorUserId);
+    seeded = true;
+    if (shouldInitializeMenuTemplate(bootstrap.organization.created)) {
       await workflow.initializeMenu(tx, bootstrap.organization.id);
     }
   });
+  return { printTemplates: seeded ? "initialized" : "missing-actor" };
 }
 
 export function shouldInitializeMenuTemplate(organizationWasCreated: boolean): boolean {
@@ -167,6 +174,7 @@ export function shouldInitializeMenuTemplate(organizationWasCreated: boolean): b
 /** seedRbac 在生产环境使用的真实事务工作流依赖。 */
 const defaultSeedRbacWorkflowDependencies: SeedRbacWorkflowDependencies<SeedTransaction> = {
   prepareRbac: prepareRbacSeed,
+  initializePrintTemplates: seedPrintTemplates,
   resolveBootstrap: seedBootstrapData,
   async initializeMenu(executor, organizationId) {
     await copyMenuTemplate(organizationId, createMenuTemplateExecutor(executor));
