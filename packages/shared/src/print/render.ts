@@ -1,6 +1,7 @@
 import type { PrintData, PrintDraft } from "./contracts.js";
 import { toInputs } from "./inputs.js";
 import { checkBoxes, type MeasuredBox, overlayPages, planLayout } from "./layout.js";
+import { localizeReceipt } from "./receipt-layout.js";
 import type { PrintRuntime, RenderJob } from "./runtime.js";
 
 const overflowMessage = "内容超出模板范围，请调整版式、开启自动分页或切换模板";
@@ -48,6 +49,12 @@ async function generateChecked(runtime: PrintRuntime, job: RenderJob, limit?: nu
 export async function renderDocument(runtime: PrintRuntime, draft: PrintDraft, data: PrintData) {
   const plan = planLayout(draft);
   const inputs = toInputs(draft, data);
+  localizeReceipt(
+    [...plan.body.schemas.flat(), ...plan.totals, ...plan.signatures],
+    draft.fieldBindings,
+    data.values.currencyCode,
+  );
+
   const limit = plan.settings.overflow === "limit" ? draft.template.schemas.length : undefined;
   const body = await generateChecked(runtime, { template: plan.body, inputs }, limit);
   const pages = overlayPages(plan, body.count);
