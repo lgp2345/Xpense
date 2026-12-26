@@ -107,3 +107,31 @@ it("切换组织后清除选择及已打开的统一登记弹框", async () => {
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   expect(screen.getByRole("button", { name: "收款（0）" })).toBeDisabled();
 });
+it("打印点击的押金账单，与勾选和收款权限独立，撤权关闭", async () => {
+  const api = {
+    available: vi.fn().mockResolvedValue({ items: [], preferredTemplate: null, total: 0 }),
+    preview: vi.fn(),
+  };
+  const props = {
+    organizationId: "org",
+    items: [bill, { ...refund, type: "deposit" as const }],
+    api: billsApiFixture(),
+    onNavigate: vi.fn(),
+    onUpdated: vi.fn(),
+    printing: { api, contextKey: "s" },
+  };
+  const view = render(
+    <BillListCashActions {...props} permissions={["rental_bills:read", "rental_bills:print"]} />,
+  );
+  const target = screen.getAllByRole("button", { name: "打印" }).at(-1);
+  if (!target) throw Error("未找到打印");
+  await userEvent.click(target);
+  expect(await screen.findByRole("dialog")).toBeVisible();
+  expect(api.available).toHaveBeenCalledWith(
+    expect.objectContaining({ businessId: "refund", sceneCode: "rental.bill.deposit" }),
+    expect.any(AbortSignal),
+  );
+  view.rerender(<BillListCashActions {...props} permissions={["rental_bills:read"]} />);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.queryByRole("button", { name: "打印" })).toBeNull();
+});

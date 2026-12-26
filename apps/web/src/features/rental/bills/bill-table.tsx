@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/table";
 import { billFinancialLabel } from "./bill-cash-model";
 import { formatBillAmount } from "./bill-format";
+import { BillPrintAction } from "./bill-print-action";
 export function billDueLabel(state: RentalBillDueState | null) {
   return state === "date_passed"
     ? "到期日已过"
@@ -24,9 +25,11 @@ export function billDueLabel(state: RentalBillDueState | null) {
 export function BillTable({
   items,
   onNavigate,
+  onPrint,
   selection,
 }: {
   items: RentalBillSummary[];
+  onPrint?: (bill: RentalBillSummary) => void;
   onNavigate?: (id: string) => void;
   selection?: {
     ids: readonly string[];
@@ -58,6 +61,7 @@ export function BillTable({
               <TableHead key={label}>{label}</TableHead>
             ),
           )}
+          {onPrint && <TableHead>操作</TableHead>}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -149,6 +153,11 @@ export function BillTable({
             <TableCell>
               {bill.periodStart ? `${bill.periodStart} 至 ${bill.periodEnd}` : "不适用"}
             </TableCell>
+            {onPrint && (
+              <TableCell>
+                <BillPrintAction bill={bill} onPrint={onPrint} />
+              </TableCell>
+            )}
           </TableRow>
         ))}
       </TableBody>

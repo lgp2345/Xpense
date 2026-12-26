@@ -15,11 +15,13 @@ import type { RentalFinanceApi } from "../../../services/rental-finance-api";
 import { BillFilters } from "./bill-filters";
 import { formatBillAmount } from "./bill-format";
 import { BillListCashActions } from "./bill-list-cash-actions";
+import type { BillPrinting } from "./bill-print-action";
 export function BillsPage({
   organizationId,
   api,
   financeApi,
   permissions,
+  printing,
   search,
   onSearchChange,
   onNavigate,
@@ -27,6 +29,7 @@ export function BillsPage({
   organizationId: string;
   api: RentalBillsApi;
   financeApi?: RentalFinanceApi;
+  printing?: BillPrinting;
   permissions: readonly PermissionKey[];
   search: ListRentalBillsQuery;
   onSearchChange: (search: ListRentalBillsQuery) => void;
@@ -100,6 +103,7 @@ export function BillsPage({
           ) : null}
           {query.data.items.length ? (
             <BillListCashActions
+              printing={printing}
               key={`${organizationId}:${JSON.stringify(normalized)}`}
               organizationId={organizationId}
               items={query.data.items}

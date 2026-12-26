@@ -5,6 +5,7 @@ import type { RentalBillCashBatchResult } from "../../../services/rental-bill-ca
 import type { RentalBillsApi } from "../../../services/rental-bills-api";
 import type { RentalFinanceApi } from "../../../services/rental-finance-api";
 import { canRegisterBillReceipt } from "./bill-cash-model";
+import { type BillPrinting, useBillPrint } from "./bill-print-action";
 import { BillReceiptDialog } from "./bill-receipt-dialog";
 import { BillTable } from "./bill-table";
 
@@ -13,6 +14,7 @@ type Props = {
   items: RentalBillSummary[];
   api: RentalBillsApi;
   financeApi?: RentalFinanceApi;
+  printing?: BillPrinting;
   permissions: readonly PermissionKey[];
   pending?: boolean;
   onNavigate: (billId: string) => void;
@@ -29,12 +31,14 @@ function CashListSession({
   api,
   financeApi,
   permissions,
+  printing,
   pending,
   onNavigate,
   onUpdated,
 }: Props) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [batch, setBatch] = useState<RentalBillSummary[] | null>(null);
+  const print = useBillPrint(printing, permissions, items);
   const writable = Boolean(financeApi && permissions.includes("rental_receipts:create"));
   const selectable = items.filter((bill) => canRegisterBillReceipt(bill, permissions));
   const selected = selectable.filter((bill) => selectedIds.includes(bill.id));
@@ -70,7 +74,9 @@ function CashListSession({
         </div>
       ) : null}
       <div className="min-w-0 overflow-hidden rounded-lg border">
+        {print.dialog}
         <BillTable
+          onPrint={print.onPrint}
           items={items}
           onNavigate={onNavigate}
           selection={

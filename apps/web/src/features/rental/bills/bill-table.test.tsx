@@ -95,3 +95,13 @@ it("纳入合同结算的账单展示收退事实，不展示独立待收或可�
   expect(screen.queryByText(/待收 CNY/)).not.toBeInTheDocument();
   expect(screen.queryByText(/可退 CNY/)).not.toBeInTheDocument();
 });
+it("未注入时无打印列，已结清允许打印，作废禁用", async () => {
+  const handler = vi.fn();
+  const { rerender } = render(<BillTable items={[paid]} />);
+  expect(screen.queryByRole("button", { name: "打印" })).toBeNull();
+  rerender(<BillTable items={[paid, { ...pending, status: "voided" }]} onPrint={handler} />);
+  const buttons = screen.getAllByRole("button", { name: "打印" });
+  expect(buttons[1]).toBeDisabled();
+  await userEvent.click(buttons[0] as HTMLElement);
+  expect(handler).toHaveBeenCalledWith(paid);
+});

@@ -694,3 +694,25 @@ it("没有结算查看权限时保留原账单详情且不暴露结算入口", a
   expect(await screen.findByText("RB-2026-000001")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "查看退租结算" })).not.toBeInTheDocument();
 });
+it("无收款权限仍能按账期账单打开打印预览", async () => {
+  const api = {
+    available: vi.fn().mockResolvedValue({ items: [], preferredTemplate: null, total: 0 }),
+    preview: vi.fn(),
+  };
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <BillDetailPage
+        organizationId="org"
+        billId="bill"
+        api={billsApiFixture()}
+        printing={{ api, contextKey: "s" }}
+        permissions={["rental_bills:read", "rental_bills:print"]}
+      />
+    </QueryClientProvider>,
+  );
+  await userEvent.click(await screen.findByRole("button", { name: "打印" }));
+  expect(api.available).toHaveBeenCalledWith(
+    expect.objectContaining({ businessId: billFixture.id, sceneCode: "rental.bill.collection" }),
+    expect.any(AbortSignal),
+  );
+});

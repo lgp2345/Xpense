@@ -9,6 +9,7 @@ import {
   RegisteredRouteLeaf,
 } from "@/routes/-shared/registered-page";
 import { RouteAccessPending } from "@/routes/-shared/status";
+import { printContextKey } from "@/services/print-query";
 import type { WebSessionDependency } from "@/services/web-session";
 
 const BillsPage = lazyRouteComponent(
@@ -43,10 +44,15 @@ function BillsRoutePage({
     session.authStore,
     (state) => state.currentOrganization?.id ?? "",
   );
+  const sessionId = useStore(session.authStore, (state) => state.session?.id ?? "");
   const permissions = useStore(session.authStore, (state) => state.permissions);
   const navigate = Route.useNavigate();
   return (
     <BillsPage
+      printing={{
+        api: session.printApi,
+        contextKey: printContextKey(sessionId, "organization", organizationId),
+      }}
       api={session.rentalBillsApi}
       financeApi={session.rentalFinanceApi}
       organizationId={organizationId}

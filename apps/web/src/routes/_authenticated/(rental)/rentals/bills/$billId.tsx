@@ -1,7 +1,6 @@
 import { createFileRoute, Link, lazyRouteComponent } from "@tanstack/react-router";
 import type { PermissionKey } from "@xpense/shared";
 import { useStore } from "zustand";
-
 import type { RegisteredPageInput } from "@/components/layout/page-cache-host";
 import { BreadcrumbLink } from "@/components/ui/breadcrumb";
 import { useSecondaryPageBack } from "@/hooks/use-secondary-page-back";
@@ -12,6 +11,7 @@ import {
   RegisteredRouteLeaf,
 } from "@/routes/-shared/registered-page";
 import { RouteAccessPending } from "@/routes/-shared/status";
+import { printContextKey } from "@/services/print-query";
 import type { RentalBillsApi } from "@/services/rental-bills-api";
 import type { RentalFinanceApi } from "@/services/rental-finance-api";
 import type { WebSessionDependency } from "@/services/web-session";
@@ -78,6 +78,7 @@ function BillDetailRoutePage({
   search: Record<string, unknown>;
   session: WebSessionDependency;
 }) {
+  const sessionId = useStore(session.authStore, (state) => state.session?.id ?? "");
   const permissions = useStore(session.authStore, (state) => state.permissions);
   const organizationId = useStore(
     session.authStore,
@@ -94,6 +95,10 @@ function BillDetailRoutePage({
 
   return (
     <BillDetailPage
+      printing={{
+        api: session.printApi,
+        contextKey: printContextKey(sessionId, "organization", organizationId),
+      }}
       onBack={onBack}
       breadcrumbs={[
         {

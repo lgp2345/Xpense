@@ -15,6 +15,7 @@ import type { RentalFinanceApi } from "../../../services/rental-finance-api";
 import { BillCashHistory } from "./bill-cash-history";
 import { BillDetailOverview } from "./bill-detail-overview";
 import { BillDetailSections } from "./bill-detail-sections";
+import { BillPrintAction, type BillPrinting, useBillPrint } from "./bill-print-action";
 import { BillReceiptDialog } from "./bill-receipt-dialog";
 import { BillSourceHistory } from "./bill-source-history";
 import { BillVoidDialog } from "./bill-void-dialog";
@@ -24,6 +25,7 @@ export function BillDetailPage({
   api,
   financeApi,
   permissions,
+  printing,
   navigate,
   onBack,
   breadcrumbs = [
@@ -35,6 +37,7 @@ export function BillDetailPage({
   billId: string;
   api: RentalBillsApi;
   financeApi?: RentalFinanceApi;
+  printing?: BillPrinting;
   permissions: readonly PermissionKey[];
   navigate?: UseNavigateResult<"/rentals/bills/$billId">;
 }) {
@@ -46,6 +49,7 @@ export function BillDetailPage({
     enabled: read && Boolean(organizationId && billId),
   });
   const bill = read && query.isSuccess ? query.data : undefined;
+  const print = useBillPrint(printing, permissions, bill ? [bill] : []);
   const renderPage = (children: ReactNode, actions?: ReactNode) => (
     <SecondaryPageLayout
       breadcrumbs={breadcrumbs}
@@ -140,9 +144,11 @@ export function BillDetailPage({
         </>
       ) : null}
     </main>,
-    bill.financial && (canViewSettlement || canRegisterCash || canVoid) ? (
+    print.onPrint || (bill.financial && (canViewSettlement || canRegisterCash || canVoid)) ? (
       <div className="flex flex-wrap items-center gap-2">
-        {canViewSettlement ? (
+        {print.onPrint && <BillPrintAction bill={bill} onPrint={print.onPrint} />}
+        {print.dialog}
+        {bill.financial && canViewSettlement ? (
           <Button
             variant="outline"
             onClick={() =>
@@ -160,7 +166,7 @@ export function BillDetailPage({
             登记收退款
           </Button>
         ) : null}
-        {canVoid ? (
+        {bill.financial && canVoid ? (
           <Button variant="outline" onClick={() => setVoidOpen(true)}>
             作废末期账单
           </Button>
