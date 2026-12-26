@@ -1,6 +1,11 @@
 import type { PrintTemplate } from "./contracts.js";
+import type { FooterPage, MeasuredBox } from "./layout.js";
+export type OverlayPage = FooterPage & { layer: Uint8Array };
+
 export type RenderJob = { template: PrintTemplate; inputs: [Record<string, string>] };
 export type PrintRuntime = {
+  layout(job: RenderJob): Promise<MeasuredBox[][]>;
+  overlay(body: Uint8Array, pages: OverlayPage[]): Promise<Uint8Array>;
   generate(job: RenderJob): Promise<Uint8Array>;
   pageCount(pdf: Uint8Array): Promise<number>;
   missingGlyphs(text: string): string[];
@@ -41,4 +46,28 @@ export function glyphChecker(font: ArrayBuffer) {
       );
   }
   throw new Error("打印字体缺少 Unicode 全字符映射");
+}
+
+/** 使用与原生插件相同的行高算法预检固定文字，避免生成阶段截断长文本。 */
+export function checkedMeasurement<
+  A extends { schema: MeasuredBox & { overflow?: unknown } },
+  R extends number[] | { heights: number[] },
+>(measure: (value: string, args: A) => Promise<R>) {
+  return async (value: string, args: A) => {
+    const { schema } = args;
+    const fixed =
+      (schema.type === "text" || schema.type === "multiVariableText") &&
+      schema.overflow !== "expand";
+    const result = await measure(
+      value,
+      fixed ? { ...args, schema: { ...schema, overflow: "expand" } } : args,
+    );
+    const heights: number[] = Array.isArray(result) ? result : result.heights;
+    if (fixed) {
+      if (heights.reduce((a, b) => a + b, 0) > schema.height + 0.01)
+        throw new Error(`${schema.name}：文字超出组件范围`);
+      return [schema.height];
+    }
+    return result;
+  };
 }

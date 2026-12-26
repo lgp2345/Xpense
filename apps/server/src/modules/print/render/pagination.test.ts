@@ -1,0 +1,160 @@
+import { PDFDocument, PDFName } from "@pdfme/pdf-lib";
+import { table } from "@pdfme/schemas";
+import {
+  type MeasuredBox,
+  type PrintDraft,
+  planLayout,
+  printTemplateSchema,
+  renderDocument,
+  sampleFor,
+  toInputs,
+} from "@xpense/shared";
+import { expect, it, vi } from "vitest";
+import { loadNodeRuntime } from "./node-runtime.js";
+
+function fixture(): PrintDraft {
+  const head = ["序号", "项目"];
+  const grid = {
+    ...JSON.parse(JSON.stringify(table.propPanel.defaultSchema)),
+    name: "grid",
+    head,
+    headWidthPercentages: [30, 70],
+    position: { x: 5, y: 5 },
+    width: 115,
+    height: 20,
+  };
+  return {
+    name: "示例",
+    sceneCode: "rental.bill.collection",
+    enabled: true,
+    isDefault: false,
+    remark: null,
+    sortOrder: 0,
+    template: printTemplateSchema.parse({
+      basePdf: { width: 241, height: 140, padding: [5, 5, 5, 5] },
+      schemas: [
+        [
+          grid,
+          {
+            name: "sign",
+            type: "text",
+            readOnly: true,
+            content: "签字",
+            fontSize: 11,
+            position: { x: 5, y: 105 },
+            width: 50,
+            height: 9,
+          },
+        ],
+      ],
+    }),
+    paginationSettings: {
+      overflow: "auto",
+      showPageNumber: true,
+      repeatHead: true,
+      totals: { mode: "last", names: [] },
+      signatures: { mode: "last", names: ["sign"] },
+    },
+    fieldBindings: {
+      tables: {
+        grid: {
+          columns: ["rowNumber", "feeName"],
+          dataSource: "feeItems",
+          confirmedHeaders: head,
+          needsConfirmation: false,
+        },
+      },
+    },
+  };
+}
+const data = (name: string) => {
+  const input = sampleFor("rental.bill.collection", "normal");
+  input.tables.feeItems = Array.from({ length: 5 }, (_, i) => ({
+    rowNumber: String(i + 1),
+    feeName: i === 4 ? name : "租金",
+  }));
+  return input;
+};
+it("同样五行在最后一行换行时由一页变成两页，签字只在末页，所有行保留", async () => {
+  const rt = await loadNodeRuntime();
+  const d = fixture();
+  const before = structuredClone(d);
+  const fit = await renderDocument(rt, d, data("房租"));
+  expect(await rt.pageCount(fit)).toBe(1);
+  const pages = vi.spyOn(rt, "overlay");
+  const layout = vi.spyOn(rt, "layout");
+  const wrapping = data("房租".repeat(36));
+  const result = await renderDocument(rt, d, wrapping);
+  expect(await rt.pageCount(result)).toBe(2);
+  expect(
+    pages.mock.calls[0]?.[1].map((p) => p.components.filter((c) => c.name === "sign").length),
+  ).toEqual([0, 1]);
+  const index = layout.mock.calls.findLastIndex(([job]) =>
+    job.template.schemas.flat().some((c) => c.name === "grid"),
+  );
+  const pagesMeasured: MeasuredBox[][] = await layout.mock.results[index]?.value;
+  const ranges = pagesMeasured
+    .flat()
+    .filter((c) => c.name === "grid")
+    .map((c) => c.__splitRange);
+  expect(ranges).toEqual([
+    { unit: "tableBody", start: 0, end: 4 },
+    { unit: "tableBody", start: 4, end: 5 },
+  ]);
+  const pdf = await PDFDocument.load(result);
+  for (const page of pdf.getPages())
+    expect(page.node.Resources()?.lookup(PDFName.of("XObject"))).toBeDefined();
+  expect(d).toEqual(before);
+  d.paginationSettings.overflow = "limit";
+  await expect(renderDocument(rt, d, wrapping)).rejects.toThrow(
+    "内容超出模板范围，请调整版式、开启自动分页或切换模板",
+  );
+});
+it("拒绝单行过高及签字栏文字裁切，提示组件名", async () => {
+  const rt = await loadNodeRuntime();
+  const d = fixture();
+  await expect(renderDocument(rt, d, data("租金".repeat(400)))).rejects.toThrow("grid");
+  const sign = d.template.schemas[0]?.[1];
+  if (sign) sign.content = "签字".repeat(80);
+  await expect(renderDocument(rt, d, data("房租"))).rejects.toThrow("sign");
+});
+it("无表头不强制重画，空表保留占位，关闭续页重复", async () => {
+  const rt = await loadNodeRuntime();
+  const d = fixture();
+  const grid = d.template.schemas[0]?.[0];
+  if (grid) grid.showHead = false;
+  expect(planLayout(d).body.schemas[0]?.[0]?.repeatHead).toBe(false);
+  expect(await rt.pageCount(await renderDocument(rt, d, sampleFor(d.sceneCode, "empty")))).toBe(1);
+  if (grid) grid.showHead = true;
+  d.paginationSettings.repeatHead = false;
+  expect(planLayout(d).body.schemas[0]?.[0]?.repeatHead).toBe(false);
+});
+
+it("按实测表高恰满一页，再增加一行自动换页且不产生无内容尾页", async () => {
+  const rt = await loadNodeRuntime();
+  const d = fixture();
+  const input = data("房租");
+  const sign = d.template.schemas[0]?.[1];
+  if (!sign) throw new Error("缺少签字");
+  const measured = await rt.layout({ template: planLayout(d).body, inputs: toInputs(d, input) });
+  const box = measured[0]?.[0];
+  if (!box) throw new Error("缺少表格");
+  sign.position.y = box.position.y + box.height;
+  expect(await rt.pageCount(await renderDocument(rt, d, input))).toBe(1);
+  input.tables.feeItems?.push({ rowNumber: "6", feeName: "电费" });
+  expect(await rt.pageCount(await renderDocument(rt, d, input))).toBe(2);
+});
+
+it("不接受预先注入的分页区间或重复表格相互遮挡", async () => {
+  const d = fixture();
+  const grid = d.template.schemas[0]?.[0];
+  if (!grid) throw new Error("缺少表格");
+  grid.__splitRange = { unit: "tableBody", start: 1, end: 2 };
+  expect(() => planLayout(d)).toThrow("grid");
+  delete grid.__splitRange;
+  d.template.schemas[0]?.push({ ...grid, name: "otherGrid" });
+  const binding = d.fieldBindings.tables.grid;
+  if (!binding) throw new Error("缺少绑定");
+  d.fieldBindings.tables.otherGrid = binding;
+  expect(() => planLayout(d)).toThrow("otherGrid");
+});

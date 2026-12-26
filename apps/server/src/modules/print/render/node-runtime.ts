@@ -1,8 +1,17 @@
 import { readFile } from "node:fs/promises";
+import { getDynamicTemplate } from "@pdfme/common";
 import { generate } from "@pdfme/generator";
 import { PDFDocument } from "@pdfme/pdf-lib";
 import * as schemas from "@pdfme/schemas";
-import { glyphChecker, type PrintRuntime, printFontName, selectPrintPlugins } from "@xpense/shared";
+import { getDynamicLayoutForSchema } from "@pdfme/schemas/dynamicLayout";
+import {
+  checkedMeasurement,
+  glyphChecker,
+  type PrintRuntime,
+  printFontName,
+  selectPrintPlugins,
+} from "@xpense/shared";
+import { overlay } from "./node-overlay.js";
 
 export async function loadNodeRuntime(): Promise<PrintRuntime> {
   const bytes = await readFile(new URL(import.meta.resolve("@xpense/shared/print/font.otf")));
@@ -13,6 +22,17 @@ export async function loadNodeRuntime(): Promise<PrintRuntime> {
   const font = { [printFontName]: { data, fallback: true, subset: true } };
   const plugins = selectPrintPlugins(schemas);
   return {
+    layout: async ({ template, inputs }) =>
+      (
+        await getDynamicTemplate({
+          template,
+          input: inputs[0],
+          options: { font },
+          _cache: new Map(),
+          getDynamicHeights: checkedMeasurement(getDynamicLayoutForSchema),
+        })
+      ).schemas,
+    overlay,
     missingGlyphs: glyphChecker(data),
     generate: (job) => generate({ ...job, plugins, options: { font } }),
     pageCount: async (pdf) => (await PDFDocument.load(pdf)).getPageCount(),

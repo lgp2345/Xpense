@@ -1,0 +1,70 @@
+import type { PrintData, PrintDraft } from "./contracts.js";
+import { toInputs } from "./inputs.js";
+import { checkBoxes, type MeasuredBox, overlayPages, planLayout } from "./layout.js";
+import type { PrintRuntime, RenderJob } from "./runtime.js";
+
+const overflowMessage = "内容超出模板范围，请调整版式、开启自动分页或切换模板";
+
+/** 逐段核对原生表格拆分区间，首行、末行及中间段均不得丢失。 */
+function verifyRows(job: RenderJob, pages: MeasuredBox[][]) {
+  for (const c of job.template.schemas.flat()) {
+    if (c.type !== "table") continue;
+    const count = JSON.parse(job.inputs[0][c.name] ?? "[]").length;
+    let offset = 0;
+    for (const box of pages.flat()) {
+      if (box.name !== c.name) continue;
+      const { start = 0, end = count } = box.__splitRange ?? {};
+      if (start !== offset || end <= start || end > count)
+        throw new Error(`${c.name}：单行或表头超出可打印区域`);
+      offset = end;
+    }
+    if (offset !== count) throw new Error(`${c.name}：明细分页不完整`);
+  }
+}
+
+async function generateChecked(runtime: PrintRuntime, job: RenderJob, limit?: number) {
+  // pdfme 的重复表头算法提前 0.5 mm 预留续页表头，恰满时会误拆页。
+  // 先测量不重复的布局，仅当实际发生分页时才启动重复表头策略。
+  const repeating = job.template.schemas.flat().filter((c) => c.type === "table" && c.repeatHead);
+  for (const c of repeating) c.repeatHead = false;
+  let pages = await runtime.layout(job);
+  if (repeating.length && pages.length > job.template.schemas.length) {
+    for (const c of repeating) c.repeatHead = true;
+    pages = await runtime.layout(job);
+  }
+  if (limit !== undefined && pages.length > limit) throw new Error(overflowMessage);
+  for (const page of pages) {
+    if (!page.length) throw new Error("排版产生空白页，请调整组件位置");
+    checkBoxes(page, job.template.basePdf);
+  }
+  verifyRows(job, pages);
+  const bytes = await runtime.generate(job);
+  const count = await runtime.pageCount(bytes);
+  if (count !== pages.length) throw new Error("实际页数与排版不一致，请调整版式");
+  return { bytes, count };
+}
+
+/** 正文由原生插件拆页，页数确定后在相同纸型上单独绘制透明页尾。 */
+export async function renderDocument(runtime: PrintRuntime, draft: PrintDraft, data: PrintData) {
+  const plan = planLayout(draft);
+  const inputs = toInputs(draft, data);
+  const limit = plan.settings.overflow === "limit" ? draft.template.schemas.length : undefined;
+  const body = await generateChecked(runtime, { template: plan.body, inputs }, limit);
+  const pages = overlayPages(plan, body.count);
+  if (!pages.length) return body.bytes;
+  const layer = await generateChecked(
+    runtime,
+    {
+      template: {
+        basePdf: structuredClone(draft.template.basePdf),
+        schemas: pages.map((p) => p.components),
+      },
+      inputs,
+    },
+    pages.length,
+  );
+  return runtime.overlay(
+    body.bytes,
+    pages.map((p) => ({ ...p, layer: layer.bytes })),
+  );
+}

@@ -1,5 +1,11 @@
 import type { DesignerProps } from "@pdfme/common";
-import { glyphChecker, type PrintRuntime, printFontName, selectPrintPlugins } from "@xpense/shared";
+import {
+  checkedMeasurement,
+  glyphChecker,
+  type PrintRuntime,
+  printFontName,
+  selectPrintPlugins,
+} from "@xpense/shared";
 
 async function loadFont() {
   const { default: url } = await import("@xpense/shared/print/font.otf?url");
@@ -9,15 +15,37 @@ async function loadFont() {
 }
 
 export async function loadBrowserRuntime(): Promise<PrintRuntime> {
-  const [{ generate }, { PDFDocument }, schemas, data] = await Promise.all([
+  const [
+    { generate },
+    { PDFDocument },
+    schemas,
+    data,
+    { getDynamicTemplate },
+    { getDynamicLayoutForSchema },
+    { overlay },
+  ] = await Promise.all([
     import("@pdfme/generator"),
     import("@pdfme/pdf-lib"),
     import("@pdfme/schemas"),
     loadFont(),
+    import("@pdfme/common"),
+    import("@pdfme/schemas/dynamicLayout"),
+    import("./browser-overlay"),
   ]);
   const font = { [printFontName]: { data, fallback: true, subset: true } };
   const plugins = selectPrintPlugins(schemas);
   return {
+    layout: async ({ template, inputs }) =>
+      (
+        await getDynamicTemplate({
+          template,
+          input: inputs[0],
+          options: { font },
+          _cache: new Map(),
+          getDynamicHeights: checkedMeasurement(getDynamicLayoutForSchema),
+        })
+      ).schemas,
+    overlay,
     missingGlyphs: glyphChecker(data),
     generate: (job) => generate({ ...job, plugins, options: { font } }),
     pageCount: async (pdf) => (await PDFDocument.load(pdf)).getPageCount(),
