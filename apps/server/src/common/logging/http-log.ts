@@ -7,6 +7,7 @@ import { safeError } from "./safe-error.js";
 import { sanitizeEvent } from "./sanitize-event.js";
 
 type Result = {
+  omitBody?: boolean;
   stream?: "completed" | "failed" | "interrupted";
   error?: unknown;
   response?: unknown;
@@ -19,13 +20,16 @@ export function recordStreamOutcome(reply: object, status: "completed" | "failed
 const logger = new Logger("HttpRequest");
 export function recordHttpFailure(request: object, error: unknown) {
   const result = pending.get(request);
-  if (result) result.error = error;
+  if (result) result.error = result.omitBody ? new Error("打印请求失败") : error;
   else if (!requestContext.currentSpan())
     logger.error({ event: "request.failed", error: safeError(error) });
 }
 export function recordHttpResponse(request: object, response: unknown) {
   const result = pending.get(request);
-  if (result) result.response = response;
+  if (result && !result.omitBody) result.response = response;
+}
+function printRoute(path: string) {
+  return /(?:^|\/)print(?:\/|$)/i.test(path.split("?")[0] ?? "");
 }
 function excluded(path: string, policy: LoggingConfig) {
   const normalized = path.split("?")[0]?.replace(/\/+$/, "");
@@ -41,7 +45,8 @@ export function observeHttp(request: NodeRequest, reply: NodeResponse, policy: L
   if (!span) return;
   const startedAt = Date.now(),
     start = performance.now();
-  const result: Result = {};
+  const omitBody = printRoute(request.url ?? "");
+  const result: Result = { omitBody };
   pending.set(request, result);
   pending.set(reply, result);
   const settle = (aborted: boolean) => {
@@ -76,8 +81,10 @@ export function observeHttp(request: NodeRequest, reply: NodeResponse, policy: L
         exceptional,
         slow: !route.endsWith("/ai-chat/messages/send") && durationMs > policy.LOG_SLOW_REQUEST_MS,
         outcome: aborted ? "aborted" : failed ? "failed" : "completed",
-        request: { query: request.query, body: request.body },
-        ...result,
+        ...(omitBody || printRoute(route)
+          ? {}
+          : { request: { query: request.query, body: request.body }, response: result.response }),
+        error: result.error,
       },
       policy,
     );

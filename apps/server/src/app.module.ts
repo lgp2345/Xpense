@@ -11,6 +11,7 @@ import { AuthModule } from "./modules/auth/auth.module.js";
 import { IamModule } from "./modules/iam/iam.module.js";
 import { OrganizationsModule } from "./modules/organizations/organizations.module.js";
 import { PersonalBookkeepingModule } from "./modules/personal-bookkeeping/personal-bookkeeping.module.js";
+import { PrintModule } from "./modules/print/print.module.js";
 import { RentalModule } from "./modules/rental/rental.module.js";
 import { OperationExceptionFilter } from "./modules/system-logs/operation-exception.filter.js";
 import { SystemLogsModule } from "./modules/system-logs/system-logs.module.js";
@@ -29,6 +30,7 @@ import { UserModule } from "./modules/user/user.module.js";
     UserModule,
     AuditModule,
     RentalModule,
+    PrintModule,
     PersonalBookkeepingModule,
   ],
   providers: [
