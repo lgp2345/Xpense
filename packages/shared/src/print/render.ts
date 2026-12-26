@@ -1,6 +1,7 @@
 import type { PrintData, PrintDraft } from "./contracts.js";
 import { toInputs } from "./inputs.js";
 import { checkBoxes, type MeasuredBox, overlayPages, planLayout } from "./layout.js";
+import { assertPageLimit, assertPrintLimits } from "./limits.js";
 import { localizeReceipt } from "./receipt-layout.js";
 import type { PrintRuntime, RenderJob } from "./runtime.js";
 
@@ -33,6 +34,7 @@ async function generateChecked(runtime: PrintRuntime, job: RenderJob, limit?: nu
     for (const c of repeating) c.repeatHead = true;
     pages = await runtime.layout(job);
   }
+  assertPageLimit(pages.length);
   if (limit !== undefined && pages.length > limit) throw new Error(overflowMessage);
   for (const page of pages) {
     if (!page.length) throw new Error("排版产生空白页，请调整组件位置");
@@ -47,6 +49,7 @@ async function generateChecked(runtime: PrintRuntime, job: RenderJob, limit?: nu
 
 /** 正文由原生插件拆页，页数确定后在相同纸型上单独绘制透明页尾。 */
 export async function renderDocument(runtime: PrintRuntime, draft: PrintDraft, data: PrintData) {
+  assertPrintLimits({ draft, data });
   const plan = planLayout(draft);
   const inputs = toInputs(draft, data);
   localizeReceipt(

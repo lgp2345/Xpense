@@ -48,7 +48,8 @@ function validPng(bytes: DataView) {
         type !== 0x49484452 ||
         length !== 13 ||
         !bytes.getUint32(i + 8) ||
-        !bytes.getUint32(i + 12)
+        !bytes.getUint32(i + 12) ||
+        bytes.getUint32(i + 8) * bytes.getUint32(i + 12) > 4000000
       )
         return false;
     } else if (type === 0x49444154 && length > 0) hasData = true;
@@ -74,7 +75,13 @@ function validJpeg(bytes: DataView) {
     const length = bytes.getUint16(i + 2);
     if (length < 2 || i + 2 + length > end) return false;
     if ([0xc0, 0xc1, 0xc2].includes(marker)) {
-      if (length < 11 || !bytes.getUint16(i + 5) || !bytes.getUint16(i + 7)) return false;
+      if (
+        length < 11 ||
+        !bytes.getUint16(i + 5) ||
+        !bytes.getUint16(i + 7) ||
+        bytes.getUint16(i + 5) * bytes.getUint16(i + 7) > 4000000
+      )
+        return false;
       frame = true;
     }
     if (marker === 0xda) return frame && length >= 8 && i + 2 + length < end;
@@ -119,7 +126,8 @@ function componentFailure(c: PrintComponent) {
     /[{}]/.test(content)
   )
     return "图形不支持表达式";
-  if (type === "image") return embedded(content) ? undefined : "仅允许内嵌 PNG 或 JPEG";
+  if (type === "image")
+    return embedded(content) ? undefined : "仅允许内嵌 PNG 或 JPEG 图片，单图最多 400 万像素";
   if (unsafeTree(content) || (typeof content === "string" && unsafe.test(content)))
     return "不允许引用脚本或外部资源";
   if (c.readOnly !== undefined && typeof c.readOnly !== "boolean") return "只读设置无效";

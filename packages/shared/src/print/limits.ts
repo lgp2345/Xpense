@@ -1,0 +1,23 @@
+import type { PrintData, PrintDraft } from "./contracts.js";
+import { guardTemplate } from "./template-guard.js";
+export type RenderInput = { draft: PrintDraft; data: PrintData };
+export function printLimit(message: string) {
+  return Object.assign(new Error(message), { code: "PRINT_LIMIT" });
+}
+export function assertPageLimit(count: number) {
+  if (count > 30) throw printLimit("打印页数不能超过 30 页");
+}
+export function assertPrintLimits({ draft, data }: RenderInput) {
+  assertPageLimit(draft.template.schemas.length);
+  if (new TextEncoder().encode(JSON.stringify(draft)).length > 1048576)
+    throw printLimit("打印模板不能超过 1 MiB");
+  const problem = guardTemplate(draft)[0];
+  if (problem) throw printLimit(problem.reason);
+  let rows = 0;
+  for (const c of draft.template.schemas.flat()) {
+    if (c.type !== "table") continue;
+    const source = draft.fieldBindings.tables[c.name]?.dataSource;
+    if (source) rows += Math.max(1, data.tables[source]?.length ?? 0);
+    if (rows > 1000) throw printLimit("累计明细不能超过 1000 行");
+  }
+}
