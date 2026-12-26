@@ -130,3 +130,15 @@ it("流已返回 200 后失败时只通知一次，并使用响应追踪编号",
     expect.objectContaining({ requestId: "stream-trace", status: 200 }),
   );
 });
+it("预览失败反馈不携带模板和二进制，取消不通知", async () => {
+  const { client, mock, onError } = harness();
+  mock.onPost().reply(503, new Blob(["%PDF-private-marker"]));
+  await expect(client.postPdf("/print/preview", { field: "private-marker" })).rejects.toMatchObject(
+    { status: 503 },
+  );
+  expect(JSON.stringify(onError.mock.calls)).not.toContain("private-marker");
+  await expect(
+    client.postPdf("/print/preview", {}, { signal: AbortSignal.abort() }),
+  ).rejects.toMatchObject({ code: "ERR_CANCELED" });
+  expect(onError).toHaveBeenCalledTimes(1);
+});

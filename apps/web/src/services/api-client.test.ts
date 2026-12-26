@@ -1,6 +1,7 @@
+import { Blob as NodeBlob } from "node:buffer";
 import axios, { type AxiosHeaders } from "axios";
 import MockAdapter from "axios-mock-adapter";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError, createApiClient } from "./api-client";
 
@@ -429,5 +430,53 @@ describe("createApiClient", () => {
     await expect(secondRequest).resolves.toEqual({ result: "second" });
     await expect(firstRequest).rejects.toMatchObject({ name: "CanceledError" });
     expect(mock.history.get).toHaveLength(2);
+  });
+});
+describe("显式 PDF 响应", () => {
+  beforeEach(() => {
+    vi.stubGlobal("Blob", NodeBlob);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+  it("401 刷新仅重放一次并按文件头判断 PDF", async () => {
+    let token = "before";
+    const refreshAccessToken = vi.fn(async () => {
+      token = "after";
+      return token;
+    });
+    const { client, mock } = createHarness({ getAccessToken: () => token, refreshAccessToken });
+    const pdf = new Blob(["%PDF-1.7"], { type: "application/pdf" });
+    mock
+      .onPost()
+      .replyOnce(401, new Blob([JSON.stringify(errorEnvelope("UNAUTHENTICATED", "过期"))]))
+      .onPost()
+      .reply(200, pdf, { "Content-Type": "application/pdf" });
+    const file = await client.postPdf("/print/preview", {});
+    expect(await file.slice(0, 5).text()).toBe("%PDF-");
+    expect(mock.history.post).toHaveLength(2);
+    expect(headerOf(mock.history.post[1], "Accept")).toBe("application/pdf");
+    expect(refreshAccessToken).toHaveBeenCalledTimes(1);
+  });
+  it.each([
+    ["text/html", "<html>"],
+    ["application/pdf", ""],
+    ["application/pdf", "html"],
+    ["text/plain", "%PDF-x"],
+  ])("拒绝伪成功 %s %s", async (type, body) => {
+    const { client, mock } = createHarness();
+    mock.onPost().reply(200, new Blob([body], { type }), { "content-type": type });
+    await expect(client.postPdf("/print/preview", {})).rejects.toThrow("服务端响应格式异常");
+  });
+  it.each([200, 409, 503])("解析 %s 错误 Blob 的编号并禁止网络重试", async (status) => {
+    const { client, mock } = createHarness();
+    const payload = { ...errorEnvelope("CONFLICT", "模板发生变化"), traceId: "trace-print" };
+    mock.onPost().reply(status, new Blob([JSON.stringify(payload)], { type: "application/json" }));
+    await expect(client.postPdf("/print/preview", {}, { retry: true })).rejects.toMatchObject({
+      status,
+      requestId: "trace-print",
+      code: "CONFLICT",
+    });
+    expect(mock.history.post).toHaveLength(1);
   });
 });

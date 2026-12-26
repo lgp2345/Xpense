@@ -235,6 +235,7 @@ export function createApiClient(options: ApiClientOptions) {
     body?: unknown,
     requestOptions: ApiRequestOptions = {},
     hasRetriedAuth = false,
+    pdf = false,
   ): Promise<T> {
     if (!baseUrl) {
       throw new Error("VITE_API_PREFIX is required");
@@ -255,6 +256,7 @@ export function createApiClient(options: ApiClientOptions) {
     let attempt = 0;
     const headers: Record<string, string> = {};
 
+    if (pdf) headers.Accept = "application/pdf";
     headers["X-Request-Id"] = generateRequestId();
     if (body !== undefined) {
       headers["Content-Type"] = "application/json";
@@ -269,6 +271,7 @@ export function createApiClient(options: ApiClientOptions) {
       ...(body === undefined ? {} : { data: body }),
       headers,
       signal,
+      ...(pdf ? { responseType: "blob" as const } : {}),
       ...(requestOptions.stream ? { adapter: "fetch", responseType: "stream" as const } : {}),
       timeout: requestOptions.timeout ?? DEFAULT_TIMEOUT_MS,
     };
@@ -316,7 +319,8 @@ export function createApiClient(options: ApiClientOptions) {
                 refreshedAccessToken !== null &&
                 options.getAccessToken() === refreshedAccessToken
               ) {
-                return request(method, path, body, requestOptions, true);
+                if (signal?.aborted) return Promise.reject(new CanceledError());
+                return request(method, path, body, requestOptions, true, pdf);
               }
             } catch {
               // 刷新失败后由原受保护请求负责最终认证失败通知。
@@ -364,6 +368,10 @@ export function createApiClient(options: ApiClientOptions) {
   }
 
   return {
+    postPdf: async (path: string, body: unknown, options: ApiRequestOptions = {}) => {
+      if (options.stream) throw new Error("PDF 响应不能同时启用流式模式");
+      return request<Blob>("POST", path, body, { ...options, retry: false }, false, true);
+    },
     postStream: async (path: string, body: unknown, signal: AbortSignal) => {
       let id: string | undefined;
       const stream = await request<ReadableStream<Uint8Array>>("POST", path, body, {

@@ -48,18 +48,47 @@ function codeForHttpStatus(status: number): string {
   }
 }
 
+async function errorPayload(data: unknown) {
+  if (!(data instanceof Blob) || data.size > 1048576) return null;
+  try {
+    return JSON.parse(await data.text()) as unknown;
+  } catch {
+    return null;
+  }
+}
+
 /** 统一解包响应和错误，优先复制本次调用的追踪编号，兼容旧服务端请求编号。 */
 export function configureApiResponse(instance: AxiosInstance): void {
   instance.interceptors.response.use(
-    (response) => {
+    async (response) => {
       if (
         response.config.responseType === "stream" &&
         String(response.headers["content-type"]).includes("application/x-ndjson")
       )
         return response;
-      const payload = response.data;
-      const requestId = responseRequestId(response);
-      if (!isApiResponse(payload)) {
+      const pdf = response.config.responseType === "blob";
+      if (pdf) {
+        const type = String(
+          response.headers instanceof AxiosHeaders
+            ? response.headers.getContentType()
+            : Object.entries(response.headers).find(
+                ([key]) => key.toLowerCase() === "content-type",
+              )?.[1],
+        )
+          .split(";")[0]
+          ?.trim()
+          .toLowerCase();
+        const blob = response.data;
+        if (
+          type === "application/pdf" &&
+          blob instanceof Blob &&
+          (await blob.slice(0, 5).text()) === "%PDF-"
+        )
+          return response;
+      }
+      const payload = pdf ? await errorPayload(response.data) : response.data;
+      const requestId = responseRequestId(response, payload);
+      if (!isApiResponse(payload) || (pdf && payload.code === API_CODES.ok)) {
         return Promise.reject(
           new ApiError(
             response.status,
@@ -79,7 +108,7 @@ export function configureApiResponse(instance: AxiosInstance): void {
           response.status,
           payload.code,
           apiErrorMessage(response.status, payload.code, payload.message),
-          payload.data,
+          pdf ? undefined : payload.data,
           requestId,
         ),
       );
@@ -89,8 +118,10 @@ export function configureApiResponse(instance: AxiosInstance): void {
       const axiosError = error as AxiosError;
       const status = axiosError.response?.status ?? 0;
       const data = axiosError.response?.data;
-      const payload =
-        axiosError.config?.responseType === "stream" && data instanceof ReadableStream
+      const pdf = axiosError.config?.responseType === "blob";
+      const payload = pdf
+        ? await errorPayload(data)
+        : axiosError.config?.responseType === "stream" && data instanceof ReadableStream
           ? await new Response(data).json().catch(() => null)
           : data;
       const code = isApiResponse(payload) ? payload.code : codeForHttpStatus(status);
@@ -100,7 +131,7 @@ export function configureApiResponse(instance: AxiosInstance): void {
           status,
           code,
           apiErrorMessage(status, code, message),
-          isApiResponse(payload) ? payload.data : undefined,
+          !pdf && isApiResponse(payload) ? payload.data : undefined,
           responseRequestId(axiosError.response, payload),
         ),
       );
