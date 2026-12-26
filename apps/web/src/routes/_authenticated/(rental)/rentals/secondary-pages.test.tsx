@@ -14,7 +14,8 @@ import { AppProviders } from "@/components/app-providers";
 import { createChatStreams } from "@/features/ai-chat/chat-streams";
 import { billsApiFixture, financeApiFixture } from "@/features/rental/bills/bill-test-fixtures";
 import { createAppRouter } from "@/router";
-import { ApiError } from "@/services/api-client";
+import { ApiError, createApiClient } from "@/services/api-client";
+import { createPrintApi } from "@/services/print-api";
 import type { WebSessionDependency } from "@/services/web-session";
 import { createAuthStore } from "@/stores/auth-store";
 import { createMenuStore } from "@/stores/menu-store";
@@ -103,6 +104,7 @@ function createSession(mode: "pending" | "error" = "pending"): WebSessionDepende
       : Promise.reject(new ApiError(404, "NOT_FOUND", "missing"));
   const emptyPage = { items: [], total: 0, page: 1, pageSize: 20 };
   return {
+    printApi: createPrintApi(createApiClient({ getAccessToken: () => null })),
     systemLogsApi: {} as WebSessionDependency["systemLogsApi"],
     aiChatApi: {} as WebSessionDependency["aiChatApi"],
     chatStreams: createChatStreams(),

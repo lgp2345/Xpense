@@ -23,7 +23,8 @@ import {
   unpaidBillFixture,
 } from "@/features/rental/property-billing/property-billing-test-fixtures";
 import { createAppRouter } from "@/router";
-import { ApiError } from "@/services/api-client";
+import { ApiError, createApiClient } from "@/services/api-client";
+import { createPrintApi } from "@/services/print-api";
 import type { RentalApi } from "@/services/rental-api";
 import type { WebSessionDependency } from "@/services/web-session";
 import { createAuthStore } from "@/stores/auth-store";
@@ -86,6 +87,7 @@ function session(api: Partial<RentalApi> = {}): WebSessionDependency {
     error: null,
   });
   return {
+    printApi: createPrintApi(createApiClient({ getAccessToken: () => null })),
     systemLogsApi: {} as WebSessionDependency["systemLogsApi"],
     aiChatApi: {} as WebSessionDependency["aiChatApi"],
     chatStreams: createChatStreams(),

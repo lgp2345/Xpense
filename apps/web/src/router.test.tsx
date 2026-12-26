@@ -12,6 +12,8 @@ import MockAdapter from "axios-mock-adapter";
 import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { createChatStreams } from "@/features/ai-chat/chat-streams";
+import { createApiClient } from "@/services/api-client";
+import { createPrintApi } from "@/services/print-api";
 
 import { AppProviders } from "./components/app-providers";
 import type { PersistedPageWorkspaceV1 } from "./components/layout/page-cache-store";
@@ -163,6 +165,7 @@ function renderRouter(router: ReturnType<typeof createAppRouter>, queryClient = 
 
 function createSession(): WebSessionDependency {
   return {
+    printApi: createPrintApi(createApiClient({ getAccessToken: () => null })),
     systemLogsApi: {} as WebSessionDependency["systemLogsApi"],
     aiChatApi: {} as WebSessionDependency["aiChatApi"],
     chatStreams: createChatStreams(),

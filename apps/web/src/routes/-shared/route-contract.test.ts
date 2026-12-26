@@ -1,6 +1,8 @@
 import { createMemoryHistory } from "@tanstack/react-router";
 import { ROUTE_DEFINITIONS, type RouteKey } from "@xpense/shared";
 import { describe, expect, it, vi } from "vitest";
+import { createApiClient } from "@/services/api-client";
+import { createPrintApi } from "@/services/print-api";
 
 import { createAppRouter } from "../../router";
 import type { WebSessionDependency } from "../../services/web-session";
@@ -9,6 +11,7 @@ import { createMenuStore } from "../../stores/menu-store";
 
 function createContractSession(): WebSessionDependency {
   return {
+    printApi: createPrintApi(createApiClient({ getAccessToken: () => null })),
     systemLogsApi: {} as WebSessionDependency["systemLogsApi"],
     aiChatApi: {} as WebSessionDependency["aiChatApi"],
     chatStreams: {} as WebSessionDependency["chatStreams"],

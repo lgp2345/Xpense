@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 import type { AuthorizedMenuNode, PermissionKey, RouteKey } from "@xpense/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createChatStreams } from "@/features/ai-chat/chat-streams";
+import { createApiClient } from "@/services/api-client";
+import { createPrintApi } from "@/services/print-api";
 
 import { AppProviders } from "../../../components/app-providers";
 import { createAppRouter } from "../../../router";
@@ -75,6 +77,7 @@ function createSession(overrides: Partial<WebSessionDependency> = {}): WebSessio
     error: null,
   });
   return {
+    printApi: createPrintApi(createApiClient({ getAccessToken: () => null })),
     systemLogsApi: {} as WebSessionDependency["systemLogsApi"],
     aiChatApi: {} as WebSessionDependency["aiChatApi"],
     chatStreams: createChatStreams(),

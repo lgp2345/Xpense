@@ -12,6 +12,8 @@ import { describe, expect, it, vi } from "vitest";
 import { AppProviders } from "@/components/app-providers";
 import { createChatStreams } from "@/features/ai-chat/chat-streams";
 import { createAppRouter } from "@/router";
+import { createApiClient } from "@/services/api-client";
+import { createPrintApi } from "@/services/print-api";
 import type { RentalApi } from "@/services/rental-api";
 import type { WebSessionDependency } from "@/services/web-session";
 import { createAuthStore } from "@/stores/auth-store";
@@ -69,6 +71,7 @@ function session(api: Partial<RentalApi> = {}): WebSessionDependency {
     error: null,
   });
   return {
+    printApi: createPrintApi(createApiClient({ getAccessToken: () => null })),
     systemLogsApi: {} as WebSessionDependency["systemLogsApi"],
     aiChatApi: {} as WebSessionDependency["aiChatApi"],
     chatStreams: createChatStreams(),

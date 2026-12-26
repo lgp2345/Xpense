@@ -22,6 +22,7 @@ import {
   createPersonalBookkeepingApi,
   type PersonalBookkeepingApi,
 } from "./personal-bookkeeping-api";
+import { createPrintApi, type PrintApi } from "./print-api";
 import { createRentalApi, type RentalApi } from "./rental-api";
 import { createRentalBillsApi, type RentalBillsApi } from "./rental-bills-api";
 import { createRentalFinanceApi, type RentalFinanceApi } from "./rental-finance-api";
@@ -49,6 +50,7 @@ export type WebSessionDependency = {
   authApi: AuthApi;
   authStore: AuthStoreApi;
   iamApi: IamApi;
+  printApi: PrintApi;
   systemLogsApi: SystemLogsApi;
   organizationsApi: OrganizationsApi;
   personalBookkeepingApi: PersonalBookkeepingApi;
@@ -643,6 +645,7 @@ export function createWebSession(options: CreateWebSessionOptions): WebSessionDe
     aiChatApi: createAiChatApi(apiClient),
     chatStreams,
     iamApi,
+    printApi: createPrintApi(apiClient),
     systemLogsApi: createSystemLogsApi(apiClient),
     organizationsApi: createOrganizationsApi(apiClient),
     personalBookkeepingApi: createPersonalBookkeepingApi(apiClient),
