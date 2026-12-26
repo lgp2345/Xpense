@@ -7,7 +7,9 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./print/font.otf": "./assets/print/NotoSansCJKsc-Regular.otf",
+    "./print/OFL.txt": "./assets/print/OFL.txt"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

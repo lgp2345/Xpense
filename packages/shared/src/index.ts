@@ -48,6 +48,8 @@ export { inspectDraft } from "./print/bindings.js";
 export * from "./print/contracts.js";
 export * from "./print/fields.js";
 export { toInputs } from "./print/inputs.js";
+export * from "./print/plugins.js";
+export * from "./print/runtime.js";
 export * from "./print/samples.js";
 export * from "./print/scenes.js";
 export { type PrintComponent, printFontName, printPluginNames } from "./print/template-guard.js";
