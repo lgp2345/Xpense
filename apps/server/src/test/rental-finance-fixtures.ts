@@ -298,17 +298,7 @@ export function createRentalFinanceRepositoryFakes(state: RentalTestState) {
           ),
       ),
     insert: async (scope, input, actor) => {
-      const year = input.occurredOn.slice(0, 4);
-      const sequence =
-        state.cashEntries.filter(
-          (entry) =>
-            entry.kind === "receipt" &&
-            entry.organizationId === scope.organizationId &&
-            entry.occurredOn.startsWith(year),
-        ).length + 1;
       const record = {
-        receiptNumber:
-          input.kind === "receipt" ? `RC-${year}-${String(sequence).padStart(6, "0")}` : null,
         id: randomUUID(),
         ...scope,
         billId: input.target.kind === "bill" ? input.target.billId : null,

@@ -3,7 +3,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { PermissionKey, RentalBillDetail, RentalCashEntry } from "@xpense/shared";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
-import { Pagination } from "@/components/pagination";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -17,8 +16,6 @@ import {
 import { FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ReceiptPicker } from "@/features/print/document-types/receipt/receipt-picker";
-import { ReceiptDialog } from "@/features/print/receipt-dialog";
 import { ApiError } from "../../../services/api-client";
 import {
   createRentalFinanceAttempt,
@@ -49,32 +46,16 @@ export function BillCashHistory({
   api: RentalFinanceApi;
   permissions: readonly PermissionKey[];
 }) {
-  const [page, setPage] = useState(1);
-  const [printing, setPrinting] = useState<RentalCashEntry | null>(null);
-  const canPrint = permissions.includes("rental_receipts:print");
   const target = { kind: "bill" as const, billId: bill.id };
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: rentalFinanceKeys.billCash(organizationId, bill.contractId, bill.id, {
-      page,
+      page: 1,
       pageSize: 20,
     }),
-    queryFn: ({ signal }) => api.listCash({ target, page, pageSize: 20 }, { signal }),
+    queryFn: ({ signal }) => api.listCash({ target, page: 1, pageSize: 20 }, { signal }),
     enabled: Boolean(organizationId && permissions.includes("rental_bills:read")),
   });
-  const printable = (entry: RentalCashEntry) =>
-    permissions.includes("rental_properties:read") &&
-    entry.kind === "receipt" &&
-    entry.target.kind === "bill" &&
-    (entry.issued || (canPrint && !entry.revokedAt));
-  const receipts = query.data?.items.filter(printable) ?? [];
-  function action(entry: RentalCashEntry) {
-    return (
-      <Button size="sm" variant="outline" onClick={() => setPrinting(entry)}>
-        {entry.issued ? "查看收款单" : "开具收款单"}
-      </Button>
-    );
-  }
   const [entryToRevoke, setEntryToRevoke] = useState<RentalCashEntry | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -146,15 +127,6 @@ export function BillCashHistory({
           <CardTitle className="text-base leading-6">
             <h2>收退款记录</h2>
           </CardTitle>
-          {receipts.length === 1 && receipts[0] ? (
-            action(receipts[0])
-          ) : receipts.length > 1 ? (
-            <ReceiptPicker
-              receipts={receipts}
-              currencyCode={bill.currencyCode}
-              onSelect={setPrinting}
-            />
-          ) : null}
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           {query.isPending ? <p role="status">正在读取收退款记录…</p> : null}
@@ -182,9 +154,6 @@ export function BillCashHistory({
                         {formatBillAmount(entry.amountMinor, bill.currencyCode)} ·{" "}
                         {entry.occurredOn}
                       </p>
-                      {entry.receiptNumber && (
-                        <p className="text-xs text-muted-foreground">{entry.receiptNumber}</p>
-                      )}
                       {entry.note ? (
                         <p className="text-xs text-muted-foreground break-words">
                           备注：{entry.note}
@@ -196,7 +165,6 @@ export function BillCashHistory({
                         </p>
                       ) : null}
                     </div>
-                    {printable(entry) && action(entry)}
                     {!entry.revokedAt &&
                     bill.financial &&
                     permissions.includes(revokePermission) ? (
@@ -221,20 +189,10 @@ export function BillCashHistory({
             <p className="text-sm text-muted-foreground">暂无收退款记录。</p>
           ) : null}
           {query.data && query.data.total > query.data.pageSize ? (
-            <Pagination page={page} pageSize={20} total={query.data.total} onPageChange={setPage} />
+            <p className="text-xs text-muted-foreground">显示最近 {query.data.pageSize} 笔记录。</p>
           ) : null}
         </CardContent>
       </Card>
-      {printing && (
-        <ReceiptDialog
-          entry={printing}
-          api={api.print}
-          org={organizationId}
-          canPrint={canPrint}
-          close={() => setPrinting(null)}
-          refresh={() => void query.refetch()}
-        />
-      )}
       <Dialog open={Boolean(entryToRevoke)} onOpenChange={(open) => !open && closeRevoke()}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>

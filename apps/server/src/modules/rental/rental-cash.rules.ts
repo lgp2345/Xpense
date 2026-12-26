@@ -45,9 +45,6 @@ export function toRentalCashEntry(record: RentalCashRecord): RentalCashEntry {
   if (!target) throw new Error("Rental cash entry has no scoped target");
   return {
     id: record.id,
-    ...(record.kind === "receipt" && record.issued !== undefined
-      ? { receiptNumber: record.receiptNumber, issued: record.issued }
-      : {}),
     contractId: record.contractId,
     target,
     kind: record.kind,

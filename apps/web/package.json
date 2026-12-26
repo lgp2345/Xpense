@@ -13,12 +13,6 @@
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
-    "@fontsource/noto-sans-sc": "^5.3.2",
-    "@pdfme/common": "^6.2.8",
-    "@pdfme/converter": "6.2.8",
-    "@pdfme/generator": "^6.2.8",
-    "@pdfme/schemas": "^6.2.8",
-    "@pdfme/ui": "^6.2.8",
     "@shadcn/react": "0.3.1",
     "@tanstack/react-form": "^1.11.0",
     "@tanstack/react-query": "^5.102.2",

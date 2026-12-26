@@ -24,7 +24,6 @@ import type {
   VoidRentalPeriodBillRequest,
 } from "@xpense/shared";
 import type { ApiClient, ApiRequestOptions } from "./api-client";
-import { createPrintApi } from "./print-api";
 
 export type RentalMeterBaseline = {
   contractId: string;
@@ -81,7 +80,6 @@ function targetQuery(target: RentalCashTarget, page?: number, pageSize?: number)
 /** 租赁财务 HTTP 边界；金额与收费依据由服务端计算。 */
 export function createRentalFinanceApi(client: ApiClient) {
   return {
-    print: createPrintApi(client),
     listPropertyBilling: (input: ListRentalPropertyBillingQuery, options?: ApiRequestOptions) =>
       client.get<RentalPropertyBillingPage>(
         `/rental-period-bills/list${queryString({ propertyId: input.propertyId, afterContractId: input.afterContractId, pageSize: input.pageSize ?? 100 })}`,

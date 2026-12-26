@@ -1,13 +1,11 @@
 import type { RentalCashEntry, RentalCashTarget } from "@xpense/shared";
 import type { rentalCashEntries } from "../../db/schema.js";
 
-export type RentalCashRecord = typeof rentalCashEntries.$inferSelect & { issued?: boolean };
+export type RentalCashRecord = typeof rentalCashEntries.$inferSelect;
 export type RentalCashActor = { userId: string };
 export type RentalCashWriteInput = Omit<
   RentalCashEntry,
   | "id"
-  | "issued"
-  | "receiptNumber"
   | "contractId"
   | "createdAt"
   | "createdByUserId"

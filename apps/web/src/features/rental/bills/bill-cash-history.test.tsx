@@ -233,29 +233,3 @@ describe("账单收退款历史", () => {
     );
   });
 });
-
-it("分次收款提供账单和流水两个入口，撤销且未出单的流水不提供入口", async () => {
-  const api = financeApiFixture({
-    listCash: async () => ({
-      items: [
-        { ...receipt, receiptNumber: "RC-2026-000001" },
-        { ...receipt, id: "entry-2", revokedAt: "2026-08-16" },
-      ],
-      page: 1,
-      total: 2,
-      pageSize: 20,
-    }),
-  });
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <BillCashHistory
-        organizationId="org"
-        bill={bill}
-        api={api}
-        permissions={["rental_bills:read", "rental_properties:read", "rental_receipts:print"]}
-      />
-    </QueryClientProvider>,
-  );
-  expect(await screen.findAllByRole("button", { name: "开具收款单" })).toHaveLength(2);
-  expect(screen.getByText(/RC-2026-000001/)).toBeTruthy();
-});

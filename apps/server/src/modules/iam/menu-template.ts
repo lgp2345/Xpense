@@ -1,5 +1,4 @@
 import type { MenuIconKey, MenuType, PermissionKey, RouteKey } from "@xpense/shared";
-import { PRINT_MENU_TEMPLATE } from "./print-menu-template.js";
 
 import { RENTAL_MENU_TEMPLATE } from "./rental-menu-template.js";
 
@@ -42,7 +41,6 @@ export const DEFAULT_MENU_TEMPLATE: readonly MenuTemplateNode[] = [
     sortOrder: 0,
   },
   ...RENTAL_MENU_TEMPLATE,
-  ...PRINT_MENU_TEMPLATE,
   {
     templateKey: "organization-settings",
     parentTemplateKey: null,
