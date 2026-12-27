@@ -147,28 +147,6 @@ export function AppSidebar({ session }: { session: WebSessionDependency }) {
                 </SidebarMenu>
               </SidebarGroup>
             ))}
-        {platform && superAdmin && (
-          <SidebarGroup>
-            <SidebarGroupLabel>打印管理</SidebarGroupLabel>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  isActive={platformPath.startsWith("/platform/print/templates")}
-                  render={
-                    <Link
-                      to="/platform/print/templates"
-                      search={{ page: 1, pageSize: 20 }}
-                      onClick={() => setOpenMobile(false)}
-                    >
-                      <Printer />
-                      <span>打印模板</span>
-                    </Link>
-                  }
-                />
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroup>
-        )}
         {superAdmin && (
           <SidebarGroup>
             <SidebarGroupLabel>日志管理</SidebarGroupLabel>
@@ -204,6 +182,16 @@ export function AppSidebar({ session }: { session: WebSessionDependency }) {
             <SidebarMenu>
               {[
                 { href: "/platform/organizations", title: "组织管理", icon: Building2 },
+                ...(platform
+                  ? [
+                      {
+                        href: "/platform/print/templates",
+                        title: "打印管理",
+                        icon: Printer,
+                        search: { page: 1, pageSize: 20 },
+                      },
+                    ]
+                  : []),
                 { href: "/system/menu-reset", title: "菜单恢复", icon: RotateCcw },
               ].map((item) => (
                 <SidebarMenuItem key={item.href}>
@@ -211,7 +199,11 @@ export function AppSidebar({ session }: { session: WebSessionDependency }) {
                     isActive={platformPath.startsWith(item.href)}
                     tooltip={item.title}
                     render={
-                      <Link to={item.href} onClick={() => setOpenMobile(false)}>
+                      <Link
+                        to={item.href}
+                        search={item.search}
+                        onClick={() => setOpenMobile(false)}
+                      >
                         <item.icon />
                         <span>{item.title}</span>
                       </Link>

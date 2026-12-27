@@ -58,3 +58,36 @@ it("组织仅复制系统项，表格带修改人，提交后才应用查询", a
     expect(onSearchChange).toHaveBeenCalledWith({ page: 1, pageSize: 20, name: "押金" }),
   );
 });
+
+it("平台打印管理显示平台面包屑、空表头和新增入口", async () => {
+  const onCreate = vi.fn();
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <TemplateListPage
+        space="platform"
+        api={{
+          list: vi.fn().mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 20 }),
+          detail: vi.fn(),
+          scenes: vi.fn(),
+          fields: vi.fn(),
+          update: vi.fn(),
+          delete: vi.fn(),
+          create: vi.fn(),
+        }}
+        contextKey="platform"
+        search={validateTemplateSearch({})}
+        onSearchChange={vi.fn()}
+        onOpen={vi.fn()}
+        onCopy={vi.fn()}
+        onCreate={onCreate}
+        rights={{ read: true, create: true, update: true, delete: true }}
+      />
+    </QueryClientProvider>,
+  );
+  expect(await screen.findByText("暂无打印模板")).toBeVisible();
+  expect(screen.getByText("平台管理")).toBeVisible();
+  expect(screen.getByRole("heading", { name: "打印管理" })).toBeVisible();
+  expect(screen.getByRole("columnheader", { name: "模板名称" })).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "新增模板" }));
+  expect(onCreate).toHaveBeenCalledOnce();
+});

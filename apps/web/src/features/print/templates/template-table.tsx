@@ -15,7 +15,11 @@ export function TemplateTable({
 }: Omit<RowProps, "row"> & { items: TemplateSummary[] }) {
   const scenes = printScenes();
   return (
-    <div className="min-w-0 overflow-hidden rounded-lg border">
+    <div
+      className={
+        props.space === "platform" ? "min-w-0" : "min-w-0 overflow-hidden rounded-lg border"
+      }
+    >
       <Table>
         <TableHeader>
           <TableRow>

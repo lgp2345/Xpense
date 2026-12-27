@@ -72,6 +72,7 @@ export function TemplateFilters({
             <FieldLabel htmlFor="printName">模板名称</FieldLabel>
             <Input
               id="printName"
+              placeholder="搜索模板名称"
               value={values.name}
               onChange={(e) => form.setFieldValue("name", e.target.value)}
             />
@@ -95,6 +96,9 @@ export function TemplateFilters({
             </Field>
           ))}
           <FilterActions>
+            <Button type="submit" disabled={pending}>
+              查询
+            </Button>
             <Button
               variant="outline"
               type="button"
@@ -105,9 +109,6 @@ export function TemplateFilters({
               }}
             >
               重置
-            </Button>
-            <Button type="submit" disabled={pending}>
-              查询
             </Button>
           </FilterActions>
         </FilterFields>
