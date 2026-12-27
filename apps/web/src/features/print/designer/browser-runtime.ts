@@ -54,6 +54,29 @@ export async function loadBrowserRuntime(): Promise<PrintRuntime> {
   };
 }
 
+function designerTable(
+  host: HTMLElement,
+  table: typeof import("@pdfme/schemas").table,
+): typeof table {
+  return {
+    ...table,
+    ui(props) {
+      const { mode, rootElement, stopEditing } = props;
+      if (mode === "designer" && stopEditing) {
+        // pdfme 6.2.8 会在属性更新后重新聚焦上次编辑的单元格。切到属性栏时只退出编辑，保留选中。
+        const sidebar = host.querySelector(".pdfme-designer-right-sidebar");
+        sidebar?.addEventListener("focusin", stopEditing);
+        rootElement.addEventListener(
+          "beforeRemove",
+          () => sidebar?.removeEventListener("focusin", stopEditing),
+          { once: true },
+        );
+      }
+      return table.ui(props);
+    },
+  };
+}
+
 export async function loadDesigner() {
   const [{ Designer }, schemas, data] = await Promise.all([
     import("@pdfme/ui"),
@@ -68,7 +91,10 @@ export async function loadDesigner() {
   return (props: Pick<DesignerProps, "domContainer" | "template">) =>
     new Designer({
       ...props,
-      plugins,
+      plugins: {
+        ...plugins,
+        [printPluginLabels.table]: designerTable(props.domContainer, all.table),
+      },
       options: { font, lang: "zh", sidebarOpen: false },
     });
 }
