@@ -206,6 +206,7 @@ describe("seedRbac organization orchestration", () => {
     expect(result).toEqual({ printTemplates: "missing-actor" });
     expect(harness.printCalls).toEqual([]);
 
+    expect(harness.backfills).toEqual([harness.transactionExecutor]);
     expect(harness.menuCalls).toEqual([]);
   });
 
@@ -219,6 +220,7 @@ describe("seedRbac organization orchestration", () => {
     expect(result).toEqual({ printTemplates: "initialized" });
     expect(harness.printCalls).toEqual(["user-1"]);
 
+    expect(harness.backfills).toEqual([harness.transactionExecutor]);
     expect(harness.menuCalls).toEqual([]);
   });
 });
@@ -229,6 +231,7 @@ function createSeedHarness(bootstrap: BootstrapSeedResult | undefined) {
   const transactionExecutor: FakeTransactionExecutor = { kind: "transaction" };
   let insideTransaction = false;
   const printCalls: string[] = [];
+  const backfills: FakeTransactionExecutor[] = [];
   const menuCalls: Array<{
     executor: FakeTransactionExecutor;
     organizationId: string;
@@ -252,6 +255,11 @@ function createSeedHarness(bootstrap: BootstrapSeedResult | undefined) {
     async resolveBootstrap(executor) {
       workflowCalls.push({ step: "resolve-bootstrap", executor, insideTransaction });
       return bootstrap;
+    },
+    async backfillPrintMenus(executor) {
+      expect(executor).toBe(transactionExecutor);
+      expect(insideTransaction).toBe(true);
+      backfills.push(executor);
     },
     async initializePrintTemplates(executor, actor) {
       expect(executor).toBe(transactionExecutor);
@@ -278,6 +286,7 @@ function createSeedHarness(bootstrap: BootstrapSeedResult | undefined) {
     dependencies,
     transactionExecutor,
     printCalls,
+    backfills,
     workflowCalls,
     menuCalls,
   };

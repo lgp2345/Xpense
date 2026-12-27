@@ -113,6 +113,9 @@ describe("organization menu shared contract", () => {
       "RentalContracts",
       "RentalContractDetail",
       "RentalContractCreate",
+      "PrintTemplates",
+      "PrintTemplateCreate",
+      "PrintTemplateDesigner",
       "RentalBills",
       "RentalBillDetail",
       "RentalSettlement",
@@ -156,4 +159,12 @@ describe("organization menu shared contract", () => {
     expect(authorizedInternalMenu.path).toBe("/menus");
     expect(mismatchedAuthorizedInternalMenu.path).toBe("/menus");
   });
+});
+
+it("注册独立的模板列表、新增和详情路径", () => {
+  expect([
+    ROUTE_DEFINITIONS.PrintTemplates.path,
+    ROUTE_DEFINITIONS.PrintTemplateCreate.path,
+    ROUTE_DEFINITIONS.PrintTemplateDesigner.path,
+  ]).toEqual(["/print/templates", "/print/templates/new", "/print/templates/$templateId"]);
 });

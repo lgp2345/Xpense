@@ -7,6 +7,7 @@ import postgres from "postgres";
 import { parseServerEnv, type ServerEnv } from "../config/env.schema.js";
 import { copyMenuTemplate } from "../modules/iam/menu-template.js";
 import { createMenuTemplateExecutor } from "../modules/iam/menu-template-executor.js";
+import { backfillPrintMenus } from "./backfill-print-menus.js";
 import {
   organizationMemberships,
   organizations,
@@ -58,6 +59,7 @@ export type SeedRbacWorkflowDependencies<TExecutor> = {
     env: ServerEnv,
     roleIdByKey: Map<SystemRoleKey, string>,
   ): Promise<BootstrapSeedResult | undefined>;
+  backfillPrintMenus(executor: TExecutor): Promise<void>;
   initializePrintTemplates(executor: TExecutor, actorUserId: string): Promise<void>;
   /** 在当前事务中为本次新建的 bootstrap 组织复制菜单模板。 */
   initializeMenu(executor: TExecutor, organizationId: string): Promise<void>;
@@ -157,12 +159,16 @@ export async function seedRbac<TExecutor = SeedTransaction>(
     const roleIdByKey = await workflow.prepareRbac(tx, plan);
     const bootstrap = await workflow.resolveBootstrap(tx, env, roleIdByKey);
 
-    if (!bootstrap) return;
+    if (!bootstrap) {
+      await workflow.backfillPrintMenus(tx);
+      return;
+    }
     await workflow.initializePrintTemplates(tx, bootstrap.actorUserId);
     seeded = true;
     if (shouldInitializeMenuTemplate(bootstrap.organization.created)) {
       await workflow.initializeMenu(tx, bootstrap.organization.id);
     }
+    await workflow.backfillPrintMenus(tx);
   });
   return { printTemplates: seeded ? "initialized" : "missing-actor" };
 }
@@ -174,6 +180,7 @@ export function shouldInitializeMenuTemplate(organizationWasCreated: boolean): b
 /** seedRbac 在生产环境使用的真实事务工作流依赖。 */
 const defaultSeedRbacWorkflowDependencies: SeedRbacWorkflowDependencies<SeedTransaction> = {
   prepareRbac: prepareRbacSeed,
+  backfillPrintMenus,
   initializePrintTemplates: seedPrintTemplates,
   resolveBootstrap: seedBootstrapData,
   async initializeMenu(executor, organizationId) {

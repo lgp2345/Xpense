@@ -114,6 +114,7 @@ describe("统一侧栏导航", () => {
       "操作日志",
     ])
       expect(screen.getByRole("link", { name })).toBeVisible();
+    expect(screen.queryByRole("link", { name: "打印模板" })).toBeNull();
     const organizations = screen.getByRole("link", { name: "组织管理" });
     const reset = screen.getByRole("link", { name: "菜单恢复" });
     expect(
@@ -163,6 +164,10 @@ describe("统一侧栏导航", () => {
     });
     vi.spyOn(h.session.authApi, "getCurrentUser").mockResolvedValue(organizationContext);
     h.show();
+    expect(await screen.findByRole("link", { name: "打印模板" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("/platform/print/templates"),
+    );
     await userEvent.click(await screen.findByRole("button", { name: /未选择组织/ }));
     await userEvent.click(await screen.findByRole("menuitem", { name: organization.name }));
     await waitFor(() => expect(h.router.state.location.pathname).toBe("/"));
@@ -182,6 +187,10 @@ describe("统一侧栏导航", () => {
     });
     h.listOrganizations.mockRejectedValueOnce(new Error("offline"));
     h.show();
+    expect(await screen.findByRole("link", { name: "打印模板" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("/platform/print/templates"),
+    );
     await userEvent.click(await screen.findByRole("button", { name: /未选择组织/ }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "重试加载组织" }));
     await userEvent.click(screen.getByRole("button", { name: /未选择组织/ }));

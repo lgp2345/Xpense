@@ -1,6 +1,6 @@
 import { Link, useMatches, useNavigate, useRouterState } from "@tanstack/react-router";
 import type { RouteKey } from "@xpense/shared";
-import { Activity, Building2, ChevronRight, NotebookPen, RotateCcw } from "lucide-react";
+import { Activity, Building2, ChevronRight, NotebookPen, Printer, RotateCcw } from "lucide-react";
 import { type ComponentProps, useMemo } from "react";
 import { useStore } from "zustand";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -147,6 +147,28 @@ export function AppSidebar({ session }: { session: WebSessionDependency }) {
                 </SidebarMenu>
               </SidebarGroup>
             ))}
+        {platform && superAdmin && (
+          <SidebarGroup>
+            <SidebarGroupLabel>打印管理</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  isActive={platformPath.startsWith("/platform/print/templates")}
+                  render={
+                    <Link
+                      to="/platform/print/templates"
+                      search={{ page: 1, pageSize: 20 }}
+                      onClick={() => setOpenMobile(false)}
+                    >
+                      <Printer />
+                      <span>打印模板</span>
+                    </Link>
+                  }
+                />
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
         {superAdmin && (
           <SidebarGroup>
             <SidebarGroupLabel>日志管理</SidebarGroupLabel>

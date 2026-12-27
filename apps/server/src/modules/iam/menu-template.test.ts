@@ -35,6 +35,7 @@ describe("DEFAULT_MENU_TEMPLATE", () => {
     ).toEqual([
       "rental_bills:generate",
       "rental_bills:adjust",
+      "rental_bills:print",
       "rental_period_bills:generate",
       "rental_period_bills:void",
       "rental_receipts:create",
@@ -205,6 +206,9 @@ describe("DEFAULT_MENU_TEMPLATE", () => {
       "RentalBills",
       "RentalBillDetail",
       "RentalSettlement",
+      "PrintTemplates",
+      "PrintTemplateCreate",
+      "PrintTemplateDesigner",
       "OrganizationSettings",
       "Members",
       "Roles",
@@ -429,6 +433,7 @@ describe("DEFAULT_MENU_TEMPLATE", () => {
         keepAlive: null,
       },
       ...[
+        ["rental-bills.print", "rental-bills", "rental_bills:print"],
         ["rental-spaces.read", "rental-properties", "rental_spaces:read"],
         ["rental-charges.read", "rental-contracts", "rental_charges:read"],
         ["rental-charges.update", "rental-contracts", "rental_charges:update"],
@@ -506,6 +511,7 @@ describe("DEFAULT_MENU_TEMPLATE", () => {
       "rental_settlements:confirm",
       "rental_bills:generate",
       "rental_bills:adjust",
+      "rental_bills:print",
       "rental_spaces:read",
       "rental_charges:read",
       "rental_charges:update",
@@ -517,6 +523,8 @@ describe("DEFAULT_MENU_TEMPLATE", () => {
       "rental_receipts:revoke",
       "rental_refunds:create",
       "rental_refunds:revoke",
+      "print_templates:update",
+      "print_templates:delete",
       "organization_settings:update",
       "members:create",
       "members:update",
@@ -545,6 +553,7 @@ describe("copyMenuTemplate", () => {
     const executor = new InMemoryMenuTemplateExecutor();
     await copyMenuTemplate("organization-1", executor);
     const expected = [
+      ["rental_bills:print", "RentalBills"],
       ["rental_spaces:read", "RentalProperties"],
       ["rental_charges:read", "RentalContracts"],
       ["rental_charges:update", "RentalContracts"],
@@ -573,7 +582,24 @@ describe("copyMenuTemplate", () => {
       permissionKeys.map((key) => ({ key, name: key })),
     );
     const unmapped = tree.find((node) => node.name === "其他权限");
-    const newPermissions = expected.map(([key]) => key);
+    const newPermissions = [
+      ...expected.map(([key]) => key),
+      ...permissionKeys.filter((k) => k.startsWith("print_templates:")),
+    ];
+    const print = tree.find((n) => n.name === "打印模板");
+    expect(
+      print?.children
+        .flatMap((n) => [n.permissionCode, ...n.children.map((c) => c.permissionCode)])
+        .sort(),
+    ).toEqual([
+      "print_templates:create",
+      "print_templates:delete",
+      "print_templates:read",
+      "print_templates:update",
+    ]);
+    expect(completePermissionSelection(rows, ["print_templates:create"])).toEqual([
+      "print_templates:create",
+    ]);
     expect(
       unmapped?.children.filter((node) => newPermissions.includes(node.permissionCode ?? "")) ?? [],
     ).toEqual([]);

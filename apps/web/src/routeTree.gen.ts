@@ -25,6 +25,9 @@ import { Route as AuthenticatediamSessionsRouteImport } from './routes/_authenti
 import { Route as SessionShellAccountPasswordRouteImport } from './routes/_session/_shell/account/password'
 import { Route as SessionShellPersonalBookkeepingRouteImport } from './routes/_session/_shell/personal/bookkeeping'
 import { Route as SessionShellSystemMenuResetRouteImport } from './routes/_session/_shell/system/menu-reset'
+import { Route as AuthenticatedprintPrintTemplatesIndexRouteImport } from './routes/_authenticated/(print)/print/templates/index'
+import { Route as AuthenticatedprintPrintTemplatesTemplateIdRouteImport } from './routes/_authenticated/(print)/print/templates/$templateId'
+import { Route as AuthenticatedprintPrintTemplatesNewRouteImport } from './routes/_authenticated/(print)/print/templates/new'
 import { Route as AuthenticatedrentalRentalsBillsIndexRouteImport } from './routes/_authenticated/(rental)/rentals/bills/index'
 import { Route as AuthenticatedrentalRentalsBillsBillIdRouteImport } from './routes/_authenticated/(rental)/rentals/bills/$billId'
 import { Route as AuthenticatedrentalRentalsContractsIndexRouteImport } from './routes/_authenticated/(rental)/rentals/contracts/index'
@@ -44,6 +47,9 @@ import { Route as SessionShellPlatformLogsSqlRouteImport } from './routes/_sessi
 import { Route as SessionShellPlatformOrganizationsIndexRouteImport } from './routes/_session/_shell/platform/organizations/index'
 import { Route as SessionShellPlatformOrganizationsOrganizationIdRouteImport } from './routes/_session/_shell/platform/organizations/$organizationId'
 import { Route as SessionShellPlatformOrganizationsNewRouteImport } from './routes/_session/_shell/platform/organizations/new'
+import { Route as SessionShellPlatformPrintTemplatesIndexRouteImport } from './routes/_session/_shell/platform/print/templates/index'
+import { Route as SessionShellPlatformPrintTemplatesTemplateIdRouteImport } from './routes/_session/_shell/platform/print/templates/$templateId'
+import { Route as SessionShellPlatformPrintTemplatesNewRouteImport } from './routes/_session/_shell/platform/print/templates/new'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
@@ -127,6 +133,24 @@ const SessionShellSystemMenuResetRoute =
     id: '/system/menu-reset',
     path: '/system/menu-reset',
     getParentRoute: () => SessionShellRoute,
+  } as any)
+const AuthenticatedprintPrintTemplatesIndexRoute =
+  AuthenticatedprintPrintTemplatesIndexRouteImport.update({
+    id: '/(print)/print/templates/',
+    path: '/print/templates/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedprintPrintTemplatesTemplateIdRoute =
+  AuthenticatedprintPrintTemplatesTemplateIdRouteImport.update({
+    id: '/(print)/print/templates/$templateId',
+    path: '/print/templates/$templateId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedprintPrintTemplatesNewRoute =
+  AuthenticatedprintPrintTemplatesNewRouteImport.update({
+    id: '/(print)/print/templates/new',
+    path: '/print/templates/new',
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedrentalRentalsBillsIndexRoute =
   AuthenticatedrentalRentalsBillsIndexRouteImport.update({
@@ -242,6 +266,24 @@ const SessionShellPlatformOrganizationsNewRoute =
     path: '/platform/organizations/new',
     getParentRoute: () => SessionShellRoute,
   } as any)
+const SessionShellPlatformPrintTemplatesIndexRoute =
+  SessionShellPlatformPrintTemplatesIndexRouteImport.update({
+    id: '/platform/print/templates/',
+    path: '/platform/print/templates/',
+    getParentRoute: () => SessionShellRoute,
+  } as any)
+const SessionShellPlatformPrintTemplatesTemplateIdRoute =
+  SessionShellPlatformPrintTemplatesTemplateIdRouteImport.update({
+    id: '/platform/print/templates/$templateId',
+    path: '/platform/print/templates/$templateId',
+    getParentRoute: () => SessionShellRoute,
+  } as any)
+const SessionShellPlatformPrintTemplatesNewRoute =
+  SessionShellPlatformPrintTemplatesNewRouteImport.update({
+    id: '/platform/print/templates/new',
+    path: '/platform/print/templates/new',
+    getParentRoute: () => SessionShellRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedcoreIndexRoute
@@ -257,6 +299,8 @@ export interface FileRoutesByFullPath {
   '/account/password': typeof SessionShellAccountPasswordRoute
   '/personal/bookkeeping': typeof SessionShellPersonalBookkeepingRoute
   '/system/menu-reset': typeof SessionShellSystemMenuResetRoute
+  '/print/templates/$templateId': typeof AuthenticatedprintPrintTemplatesTemplateIdRoute
+  '/print/templates/new': typeof AuthenticatedprintPrintTemplatesNewRoute
   '/rentals/bills/$billId': typeof AuthenticatedrentalRentalsBillsBillIdRoute
   '/rentals/contracts/$contractId': typeof AuthenticatedrentalRentalsContractsContractIdRoute
   '/rentals/contracts/new': typeof AuthenticatedrentalRentalsContractsNewRoute
@@ -271,11 +315,15 @@ export interface FileRoutesByFullPath {
   '/platform/logs/sql': typeof SessionShellPlatformLogsSqlRoute
   '/platform/organizations/$organizationId': typeof SessionShellPlatformOrganizationsOrganizationIdRoute
   '/platform/organizations/new': typeof SessionShellPlatformOrganizationsNewRoute
+  '/print/templates/': typeof AuthenticatedprintPrintTemplatesIndexRoute
   '/rentals/bills/': typeof AuthenticatedrentalRentalsBillsIndexRoute
   '/rentals/contracts/': typeof AuthenticatedrentalRentalsContractsIndexRoute
   '/rentals/properties/': typeof AuthenticatedrentalRentalsPropertiesIndexRoute
   '/rentals/tenants/': typeof AuthenticatedrentalRentalsTenantsIndexRoute
   '/platform/organizations/': typeof SessionShellPlatformOrganizationsIndexRoute
+  '/platform/print/templates/$templateId': typeof SessionShellPlatformPrintTemplatesTemplateIdRoute
+  '/platform/print/templates/new': typeof SessionShellPlatformPrintTemplatesNewRoute
+  '/platform/print/templates/': typeof SessionShellPlatformPrintTemplatesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AuthenticatedcoreIndexRoute
@@ -291,6 +339,8 @@ export interface FileRoutesByTo {
   '/account/password': typeof SessionShellAccountPasswordRoute
   '/personal/bookkeeping': typeof SessionShellPersonalBookkeepingRoute
   '/system/menu-reset': typeof SessionShellSystemMenuResetRoute
+  '/print/templates/$templateId': typeof AuthenticatedprintPrintTemplatesTemplateIdRoute
+  '/print/templates/new': typeof AuthenticatedprintPrintTemplatesNewRoute
   '/rentals/bills/$billId': typeof AuthenticatedrentalRentalsBillsBillIdRoute
   '/rentals/contracts/$contractId': typeof AuthenticatedrentalRentalsContractsContractIdRoute
   '/rentals/contracts/new': typeof AuthenticatedrentalRentalsContractsNewRoute
@@ -305,11 +355,15 @@ export interface FileRoutesByTo {
   '/platform/logs/sql': typeof SessionShellPlatformLogsSqlRoute
   '/platform/organizations/$organizationId': typeof SessionShellPlatformOrganizationsOrganizationIdRoute
   '/platform/organizations/new': typeof SessionShellPlatformOrganizationsNewRoute
+  '/print/templates': typeof AuthenticatedprintPrintTemplatesIndexRoute
   '/rentals/bills': typeof AuthenticatedrentalRentalsBillsIndexRoute
   '/rentals/contracts': typeof AuthenticatedrentalRentalsContractsIndexRoute
   '/rentals/properties': typeof AuthenticatedrentalRentalsPropertiesIndexRoute
   '/rentals/tenants': typeof AuthenticatedrentalRentalsTenantsIndexRoute
   '/platform/organizations': typeof SessionShellPlatformOrganizationsIndexRoute
+  '/platform/print/templates/$templateId': typeof SessionShellPlatformPrintTemplatesTemplateIdRoute
+  '/platform/print/templates/new': typeof SessionShellPlatformPrintTemplatesNewRoute
+  '/platform/print/templates': typeof SessionShellPlatformPrintTemplatesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -329,6 +383,8 @@ export interface FileRoutesById {
   '/_session/_shell/account/password': typeof SessionShellAccountPasswordRoute
   '/_session/_shell/personal/bookkeeping': typeof SessionShellPersonalBookkeepingRoute
   '/_session/_shell/system/menu-reset': typeof SessionShellSystemMenuResetRoute
+  '/_authenticated/(print)/print/templates/$templateId': typeof AuthenticatedprintPrintTemplatesTemplateIdRoute
+  '/_authenticated/(print)/print/templates/new': typeof AuthenticatedprintPrintTemplatesNewRoute
   '/_authenticated/(rental)/rentals/bills/$billId': typeof AuthenticatedrentalRentalsBillsBillIdRoute
   '/_authenticated/(rental)/rentals/contracts/$contractId': typeof AuthenticatedrentalRentalsContractsContractIdRoute
   '/_authenticated/(rental)/rentals/contracts/new': typeof AuthenticatedrentalRentalsContractsNewRoute
@@ -343,11 +399,15 @@ export interface FileRoutesById {
   '/_session/_shell/platform/logs/sql': typeof SessionShellPlatformLogsSqlRoute
   '/_session/_shell/platform/organizations/$organizationId': typeof SessionShellPlatformOrganizationsOrganizationIdRoute
   '/_session/_shell/platform/organizations/new': typeof SessionShellPlatformOrganizationsNewRoute
+  '/_authenticated/(print)/print/templates/': typeof AuthenticatedprintPrintTemplatesIndexRoute
   '/_authenticated/(rental)/rentals/bills/': typeof AuthenticatedrentalRentalsBillsIndexRoute
   '/_authenticated/(rental)/rentals/contracts/': typeof AuthenticatedrentalRentalsContractsIndexRoute
   '/_authenticated/(rental)/rentals/properties/': typeof AuthenticatedrentalRentalsPropertiesIndexRoute
   '/_authenticated/(rental)/rentals/tenants/': typeof AuthenticatedrentalRentalsTenantsIndexRoute
   '/_session/_shell/platform/organizations/': typeof SessionShellPlatformOrganizationsIndexRoute
+  '/_session/_shell/platform/print/templates/$templateId': typeof SessionShellPlatformPrintTemplatesTemplateIdRoute
+  '/_session/_shell/platform/print/templates/new': typeof SessionShellPlatformPrintTemplatesNewRoute
+  '/_session/_shell/platform/print/templates/': typeof SessionShellPlatformPrintTemplatesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -365,6 +425,8 @@ export interface FileRouteTypes {
     | '/account/password'
     | '/personal/bookkeeping'
     | '/system/menu-reset'
+    | '/print/templates/$templateId'
+    | '/print/templates/new'
     | '/rentals/bills/$billId'
     | '/rentals/contracts/$contractId'
     | '/rentals/contracts/new'
@@ -379,11 +441,15 @@ export interface FileRouteTypes {
     | '/platform/logs/sql'
     | '/platform/organizations/$organizationId'
     | '/platform/organizations/new'
+    | '/print/templates/'
     | '/rentals/bills/'
     | '/rentals/contracts/'
     | '/rentals/properties/'
     | '/rentals/tenants/'
     | '/platform/organizations/'
+    | '/platform/print/templates/$templateId'
+    | '/platform/print/templates/new'
+    | '/platform/print/templates/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -399,6 +465,8 @@ export interface FileRouteTypes {
     | '/account/password'
     | '/personal/bookkeeping'
     | '/system/menu-reset'
+    | '/print/templates/$templateId'
+    | '/print/templates/new'
     | '/rentals/bills/$billId'
     | '/rentals/contracts/$contractId'
     | '/rentals/contracts/new'
@@ -413,11 +481,15 @@ export interface FileRouteTypes {
     | '/platform/logs/sql'
     | '/platform/organizations/$organizationId'
     | '/platform/organizations/new'
+    | '/print/templates'
     | '/rentals/bills'
     | '/rentals/contracts'
     | '/rentals/properties'
     | '/rentals/tenants'
     | '/platform/organizations'
+    | '/platform/print/templates/$templateId'
+    | '/platform/print/templates/new'
+    | '/platform/print/templates'
   id:
     | '__root__'
     | '/_authenticated'
@@ -436,6 +508,8 @@ export interface FileRouteTypes {
     | '/_session/_shell/account/password'
     | '/_session/_shell/personal/bookkeeping'
     | '/_session/_shell/system/menu-reset'
+    | '/_authenticated/(print)/print/templates/$templateId'
+    | '/_authenticated/(print)/print/templates/new'
     | '/_authenticated/(rental)/rentals/bills/$billId'
     | '/_authenticated/(rental)/rentals/contracts/$contractId'
     | '/_authenticated/(rental)/rentals/contracts/new'
@@ -450,11 +524,15 @@ export interface FileRouteTypes {
     | '/_session/_shell/platform/logs/sql'
     | '/_session/_shell/platform/organizations/$organizationId'
     | '/_session/_shell/platform/organizations/new'
+    | '/_authenticated/(print)/print/templates/'
     | '/_authenticated/(rental)/rentals/bills/'
     | '/_authenticated/(rental)/rentals/contracts/'
     | '/_authenticated/(rental)/rentals/properties/'
     | '/_authenticated/(rental)/rentals/tenants/'
     | '/_session/_shell/platform/organizations/'
+    | '/_session/_shell/platform/print/templates/$templateId'
+    | '/_session/_shell/platform/print/templates/new'
+    | '/_session/_shell/platform/print/templates/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -577,6 +655,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/system/menu-reset'
       preLoaderRoute: typeof SessionShellSystemMenuResetRouteImport
       parentRoute: typeof SessionShellRoute
+    }
+    '/_authenticated/(print)/print/templates/': {
+      id: '/_authenticated/(print)/print/templates/'
+      path: '/print/templates'
+      fullPath: '/print/templates/'
+      preLoaderRoute: typeof AuthenticatedprintPrintTemplatesIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/(print)/print/templates/$templateId': {
+      id: '/_authenticated/(print)/print/templates/$templateId'
+      path: '/print/templates/$templateId'
+      fullPath: '/print/templates/$templateId'
+      preLoaderRoute: typeof AuthenticatedprintPrintTemplatesTemplateIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/(print)/print/templates/new': {
+      id: '/_authenticated/(print)/print/templates/new'
+      path: '/print/templates/new'
+      fullPath: '/print/templates/new'
+      preLoaderRoute: typeof AuthenticatedprintPrintTemplatesNewRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/(rental)/rentals/bills/': {
       id: '/_authenticated/(rental)/rentals/bills/'
@@ -711,6 +810,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SessionShellPlatformOrganizationsNewRouteImport
       parentRoute: typeof SessionShellRoute
     }
+    '/_session/_shell/platform/print/templates/': {
+      id: '/_session/_shell/platform/print/templates/'
+      path: '/platform/print/templates'
+      fullPath: '/platform/print/templates/'
+      preLoaderRoute: typeof SessionShellPlatformPrintTemplatesIndexRouteImport
+      parentRoute: typeof SessionShellRoute
+    }
+    '/_session/_shell/platform/print/templates/$templateId': {
+      id: '/_session/_shell/platform/print/templates/$templateId'
+      path: '/platform/print/templates/$templateId'
+      fullPath: '/platform/print/templates/$templateId'
+      preLoaderRoute: typeof SessionShellPlatformPrintTemplatesTemplateIdRouteImport
+      parentRoute: typeof SessionShellRoute
+    }
+    '/_session/_shell/platform/print/templates/new': {
+      id: '/_session/_shell/platform/print/templates/new'
+      path: '/platform/print/templates/new'
+      fullPath: '/platform/print/templates/new'
+      preLoaderRoute: typeof SessionShellPlatformPrintTemplatesNewRouteImport
+      parentRoute: typeof SessionShellRoute
+    }
   }
 }
 
@@ -722,12 +842,15 @@ interface AuthenticatedRouteChildren {
   AuthenticatediamRolesRoute: typeof AuthenticatediamRolesRoute
   AuthenticatediamSessionsRoute: typeof AuthenticatediamSessionsRoute
   AuthenticatedcoreIndexRoute: typeof AuthenticatedcoreIndexRoute
+  AuthenticatedprintPrintTemplatesTemplateIdRoute: typeof AuthenticatedprintPrintTemplatesTemplateIdRoute
+  AuthenticatedprintPrintTemplatesNewRoute: typeof AuthenticatedprintPrintTemplatesNewRoute
   AuthenticatedrentalRentalsBillsBillIdRoute: typeof AuthenticatedrentalRentalsBillsBillIdRoute
   AuthenticatedrentalRentalsContractsContractIdRoute: typeof AuthenticatedrentalRentalsContractsContractIdRoute
   AuthenticatedrentalRentalsContractsNewRoute: typeof AuthenticatedrentalRentalsContractsNewRoute
   AuthenticatedrentalRentalsPropertiesPropertyIdRoute: typeof AuthenticatedrentalRentalsPropertiesPropertyIdRoute
   AuthenticatedrentalRentalsSettlementsContractIdRoute: typeof AuthenticatedrentalRentalsSettlementsContractIdRoute
   AuthenticatedrentalRentalsTenantsTenantIdRoute: typeof AuthenticatedrentalRentalsTenantsTenantIdRoute
+  AuthenticatedprintPrintTemplatesIndexRoute: typeof AuthenticatedprintPrintTemplatesIndexRoute
   AuthenticatedrentalRentalsBillsIndexRoute: typeof AuthenticatedrentalRentalsBillsIndexRoute
   AuthenticatedrentalRentalsContractsIndexRoute: typeof AuthenticatedrentalRentalsContractsIndexRoute
   AuthenticatedrentalRentalsPropertiesIndexRoute: typeof AuthenticatedrentalRentalsPropertiesIndexRoute
@@ -743,6 +866,10 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatediamRolesRoute: AuthenticatediamRolesRoute,
   AuthenticatediamSessionsRoute: AuthenticatediamSessionsRoute,
   AuthenticatedcoreIndexRoute: AuthenticatedcoreIndexRoute,
+  AuthenticatedprintPrintTemplatesTemplateIdRoute:
+    AuthenticatedprintPrintTemplatesTemplateIdRoute,
+  AuthenticatedprintPrintTemplatesNewRoute:
+    AuthenticatedprintPrintTemplatesNewRoute,
   AuthenticatedrentalRentalsBillsBillIdRoute:
     AuthenticatedrentalRentalsBillsBillIdRoute,
   AuthenticatedrentalRentalsContractsContractIdRoute:
@@ -755,6 +882,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
     AuthenticatedrentalRentalsSettlementsContractIdRoute,
   AuthenticatedrentalRentalsTenantsTenantIdRoute:
     AuthenticatedrentalRentalsTenantsTenantIdRoute,
+  AuthenticatedprintPrintTemplatesIndexRoute:
+    AuthenticatedprintPrintTemplatesIndexRoute,
   AuthenticatedrentalRentalsBillsIndexRoute:
     AuthenticatedrentalRentalsBillsIndexRoute,
   AuthenticatedrentalRentalsContractsIndexRoute:
@@ -782,6 +911,9 @@ interface SessionShellRouteChildren {
   SessionShellPlatformOrganizationsOrganizationIdRoute: typeof SessionShellPlatformOrganizationsOrganizationIdRoute
   SessionShellPlatformOrganizationsNewRoute: typeof SessionShellPlatformOrganizationsNewRoute
   SessionShellPlatformOrganizationsIndexRoute: typeof SessionShellPlatformOrganizationsIndexRoute
+  SessionShellPlatformPrintTemplatesTemplateIdRoute: typeof SessionShellPlatformPrintTemplatesTemplateIdRoute
+  SessionShellPlatformPrintTemplatesNewRoute: typeof SessionShellPlatformPrintTemplatesNewRoute
+  SessionShellPlatformPrintTemplatesIndexRoute: typeof SessionShellPlatformPrintTemplatesIndexRoute
 }
 
 const SessionShellRouteChildren: SessionShellRouteChildren = {
@@ -801,6 +933,12 @@ const SessionShellRouteChildren: SessionShellRouteChildren = {
     SessionShellPlatformOrganizationsNewRoute,
   SessionShellPlatformOrganizationsIndexRoute:
     SessionShellPlatformOrganizationsIndexRoute,
+  SessionShellPlatformPrintTemplatesTemplateIdRoute:
+    SessionShellPlatformPrintTemplatesTemplateIdRoute,
+  SessionShellPlatformPrintTemplatesNewRoute:
+    SessionShellPlatformPrintTemplatesNewRoute,
+  SessionShellPlatformPrintTemplatesIndexRoute:
+    SessionShellPlatformPrintTemplatesIndexRoute,
 }
 
 const SessionShellRouteWithChildren = SessionShellRoute._addFileChildren(

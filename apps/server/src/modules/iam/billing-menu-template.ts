@@ -80,4 +80,17 @@ export const BILLING_MENU_TEMPLATE: readonly MenuTemplateNode[] = [
     keepAlive: null,
     sortOrder: 110,
   },
+  {
+    templateKey: "rental-bills.print",
+    parentTemplateKey: "rental-bills",
+    type: "button",
+    name: "打印收款单",
+    routeKey: null,
+    icon: null,
+    permissionCode: "rental_bills:print",
+    isExternal: null,
+    isVisible: null,
+    keepAlive: null,
+    sortOrder: 120,
+  },
 ];
