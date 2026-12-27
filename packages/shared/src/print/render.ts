@@ -25,6 +25,25 @@ function verifyRows(job: RenderJob, pages: MeasuredBox[][]) {
 }
 
 async function generateChecked(runtime: PrintRuntime, job: RenderJob, limit?: number) {
+  // pdfme 的只读表达式会把 0.00 和前导零编号当作数字。只在排版副本中
+  // 一次性替换白名单占位符，以普通输入交给原生插件，避免二次解析业务值。
+  const raw = job.inputs[0];
+  const formatted = { ...raw };
+  for (const c of job.template.schemas.flat()) {
+    if (
+      !c.readOnly ||
+      (c.type !== "text" && c.type !== "qrcode") ||
+      typeof c.content !== "string" ||
+      !c.content.includes("{")
+    )
+      continue;
+    formatted[c.name] = c.content.replace(
+      /\{([A-Za-z][A-Za-z0-9_]*)\}/g,
+      (_, key: string) => raw[key] ?? "—",
+    );
+    c.readOnly = false;
+  }
+  job = { ...job, inputs: [formatted] };
   // pdfme 的重复表头算法提前 0.5 mm 预留续页表头，恰满时会误拆页。
   // 先测量不重复的布局，仅当实际发生分页时才启动重复表头策略。
   const repeating = job.template.schemas.flat().filter((c) => c.type === "table" && c.repeatHead);

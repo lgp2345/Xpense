@@ -52,6 +52,7 @@ export * from "./print/layout.js";
 export * from "./print/limits.js";
 export * from "./print/plugins.js";
 export * from "./print/render.js";
+export * from "./print/render-cases.js";
 export * from "./print/runtime.js";
 export * from "./print/samples.js";
 export * from "./print/scenes.js";

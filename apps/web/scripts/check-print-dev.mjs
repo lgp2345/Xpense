@@ -27,6 +27,11 @@ async function readModule(path) {
 
 for (const path of [
   "/src/routes/login.tsx",
+  "/src/routes/_authenticated/(rental)/rentals/bills/index.tsx",
+  "/src/routes/_authenticated/(print)/print/templates/index.tsx",
+  "/src/routes/_session/_shell/platform/print/templates/index.tsx",
+  "/src/features/print/templates/template-list-page.tsx",
+  "/src/features/print/preview/print-preview-dialog.tsx",
   "/src/routes/_authenticated.tsx",
   "/src/routes/_authenticated.tsx?tsr-split=component",
 ]) {
@@ -34,6 +39,12 @@ for (const path of [
   if (/(?:@pdfme|\/pdfme\/|NotoSansCJKsc-Regular\.otf)/.test(code))
     throw new Error(`普通路由提前加载了打印依赖 ${path}`);
 }
+for (const path of [
+  "/src/routes/_authenticated/(print)/print/templates/new.tsx",
+  "/src/routes/_session/_shell/platform/print/templates/new.tsx",
+  "/src/features/print/designer/template-designer-page.tsx",
+])
+  await readModule(path);
 const runtime = await readModule("/src/features/print/designer/browser-runtime.ts");
 const imports = [...runtime.matchAll(/import\(\s*["'](\/[^"']+)["']\s*\)/g)].map(
   (match) => match[1],
