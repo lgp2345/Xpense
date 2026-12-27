@@ -82,7 +82,7 @@ it("设默认需要显式声明当前默认模板，不接受不完整的设计�
   }
   for (const patch of [{}, { sceneCode }, { template: draft.template }])
     expect(updateTemplateSchema.safeParse({ ...versioned, ...patch }).success).toBe(false);
-  for (const basePdf of ["data:application/pdf", { ...draft.template.basePdf, staticSchema: [] }])
+  for (const basePdf of ["data:application/pdf", { ...draft.template.basePdf, staticSchema: [{}] }])
     expect(
       createTemplateSchema.safeParse({
         ...draft,
@@ -90,4 +90,19 @@ it("设默认需要显式声明当前默认模板，不接受不完整的设计�
         template: { ...draft.template, basePdf },
       }).success,
     ).toBe(false);
+});
+
+it("新建和更新可保存单层静态组件，拒绝嵌套分页", () => {
+  const item = { name: "logoLine", type: "line", position: { x: 1, y: 1 }, width: 30, height: 0.5 };
+  for (const staticSchema of [[], [item], [[item]]]) {
+    const template = { ...draft.template, basePdf: { ...draft.template.basePdf, staticSchema } };
+    const value = { ...draft, template, isDefault: false };
+    for (const result of [
+      createTemplateSchema.safeParse(value),
+      updateTemplateSchema.safeParse({ ...versioned, ...value }),
+    ]) {
+      if (Array.isArray(staticSchema[0])) expect(result.success).toBe(false);
+      else expect(result.data).toMatchObject({ template });
+    }
+  }
 });

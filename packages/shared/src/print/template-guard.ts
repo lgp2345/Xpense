@@ -15,6 +15,8 @@ export const printPluginNames = [
   "line",
   "rectangle",
 ] as const;
+export const staticPluginNames = ["text", "image", "qrcode", "line", "rectangle"] as const;
+const staticAllowed = new Set<string>(staticPluginNames);
 const allowed = new Set<string>(printPluginNames);
 const reserved = new Set(["__proto__", "prototype", "constructor"]);
 const unsafe =
@@ -119,6 +121,8 @@ function componentFailure(c: PrintComponent) {
     (!c.width && !c.height)
   )
     return "组件位置或尺寸无效";
+  if ("__splitRange" in c || "__isSplit" in c) return "不能指定渲染分页区间";
+  if (content !== undefined && typeof content !== "string") return "组件内容必须为字符串";
   if (unsafeTree(props)) return "禁止脚本、外部资源、危险键或未注册字体";
   if (
     (type === "line" || type === "rectangle") &&
@@ -161,6 +165,18 @@ export function guardTemplate(d: PrintDraft): BindingIssue[] {
     issues.push({ kind: "fatal", component: "template", reason: "边距或配置无效" });
   for (const c of d.template.schemas.flat()) {
     const reason = names.has(c.name) ? "组件名称重复" : componentFailure(c);
+    if (reason) issues.push({ kind: "fatal", component: c.name, reason });
+    names.add(c.name);
+  }
+  for (const c of d.template.basePdf.staticSchema ?? []) {
+    let reason = names.has(c.name) ? "组件名称重复" : componentFailure(c);
+    if (!reason && !staticAllowed.has(c.type))
+      reason = "静态层仅支持文本、图片、二维码、线条和矩形";
+    if (
+      !reason &&
+      (c.position.x + c.width > width + 0.01 || c.position.y + c.height > height + 0.01)
+    )
+      reason = "静态组件超出纸张范围";
     if (reason) issues.push({ kind: "fatal", component: c.name, reason });
     names.add(c.name);
   }

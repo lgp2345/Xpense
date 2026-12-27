@@ -56,7 +56,8 @@ async function generateChecked(runtime: PrintRuntime, job: RenderJob, limit?: nu
   assertPageLimit(pages.length);
   if (limit !== undefined && pages.length > limit) throw new Error(overflowMessage);
   for (const page of pages) {
-    if (!page.length) throw new Error("排版产生空白页，请调整组件位置");
+    if (!page.length && !job.template.basePdf.staticSchema?.length)
+      throw new Error("排版产生空白页，请调整组件位置");
     checkBoxes(page, job.template.basePdf);
   }
   verifyRows(job, pages);
@@ -77,15 +78,35 @@ export async function renderDocument(runtime: PrintRuntime, draft: PrintDraft, d
     data.values.currencyCode,
   );
 
+  // 业务值按原字符串替换一次；仅将物理页码交给 pdfme 求值。
+  for (const c of plan.body.basePdf.staticSchema ?? []) {
+    if (!c.readOnly || (c.type !== "text" && c.type !== "qrcode") || typeof c.content !== "string")
+      continue;
+    const paged = /\{(currentPage|totalPages)\}/.test(c.content);
+    c.content = c.content.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (token, code: string) => {
+      if (code === "currentPage" || code === "totalPages") return token;
+      const value = data.values[code];
+      if (typeof value !== "string") throw new Error(`缺少打印字段 ${code}`);
+      if (!value) return "—";
+      if (!paged || !value.includes("{")) return value;
+      // 数据中的左花括号是字面量，不能成为第二次解析的表达式。
+      inputs[0].__literalBrace = "{";
+      return value.replaceAll("{", "{__literalBrace}");
+    });
+    c.readOnly = paged;
+  }
+
   const limit = plan.settings.overflow === "limit" ? draft.template.schemas.length : undefined;
   const body = await generateChecked(runtime, { template: plan.body, inputs }, limit);
   const pages = overlayPages(plan, body.count);
   if (!pages.length) return body.bytes;
+  const footerPaper = structuredClone(draft.template.basePdf);
+  delete footerPaper.staticSchema;
   const layer = await generateChecked(
     runtime,
     {
       template: {
-        basePdf: structuredClone(draft.template.basePdf),
+        basePdf: footerPaper,
         schemas: pages.map((p) => p.components),
       },
       inputs,

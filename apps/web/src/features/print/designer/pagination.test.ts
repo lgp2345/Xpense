@@ -42,8 +42,19 @@ it("浏览器按原始画布页数限制，透明页尾层只叠加到末页", a
       signatures: { names: ["签字"], mode: "last" },
     },
   };
+  draft.template.basePdf.staticSchema = [{ ...text("表单编号", 80), content: "编号 {billNumber}" }];
+  const generate = vi.spyOn(rt, "generate");
   const overlay = vi.spyOn(rt, "overlay");
   const bytes = await renderDocument(rt, draft, sampleFor(draft.sceneCode, "normal"));
   expect(await rt.pageCount(bytes)).toBe(2);
+  expect(generate.mock.calls[0]?.[0].template.basePdf.staticSchema?.[0]?.content).toBe(
+    `编号 ${sampleFor(draft.sceneCode, "normal").values.billNumber}`,
+  );
+  expect(generate.mock.calls[1]?.[0].template.basePdf.staticSchema).toBeUndefined();
+  draft.template.schemas = [[]];
+  draft.paginationSettings.signatures.names = [];
+  expect(
+    await rt.pageCount(await renderDocument(rt, draft, sampleFor(draft.sceneCode, "normal"))),
+  ).toBe(1);
   expect(overlay.mock.calls[0]?.[1].map((p) => p.pageNumber)).toEqual([2]);
 });

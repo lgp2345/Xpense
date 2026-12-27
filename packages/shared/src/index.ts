@@ -57,7 +57,12 @@ export * from "./print/runtime.js";
 export * from "./print/samples.js";
 export * from "./print/scenes.js";
 export * from "./print/standard-templates.js";
-export { type PrintComponent, printFontName, printPluginNames } from "./print/template-guard.js";
+export {
+  type PrintComponent,
+  printFontName,
+  printPluginNames,
+  staticPluginNames,
+} from "./print/template-guard.js";
 export * from "./rbac.js";
 export * from "./rental.js";
 export * from "./rental-bills.js";

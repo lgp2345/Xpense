@@ -21,28 +21,25 @@ export type WriteResult = z.infer<typeof writeResultSchema>;
 const size = z.number().positive();
 const edge = z.number().nonnegative();
 
-/** 限定空白纸张和原生组件的几何结构，组件样式由绑定校验按插件逐项检查。 */
+const printComponentSchema = z
+  .object({
+    name: z.string(),
+    type: z.string(),
+    position: z.strictObject({ x: z.number(), y: z.number() }),
+    width: edge,
+    height: edge,
+  })
+  .catchall(z.json());
+
+/** 正文按页保存，静态层由 pdfme 在每个物理页面绘制一次。 */
 export const printTemplateSchema = z.strictObject({
   basePdf: z.strictObject({
     width: size,
     height: size,
     padding: z.tuple([edge, edge, edge, edge]),
+    staticSchema: z.array(printComponentSchema).optional(),
   }),
-  schemas: z
-    .array(
-      z.array(
-        z
-          .object({
-            name: z.string(),
-            type: z.string(),
-            position: z.strictObject({ x: z.number(), y: z.number() }),
-            width: edge,
-            height: edge,
-          })
-          .catchall(z.json()),
-      ),
-    )
-    .min(1),
+  schemas: z.array(z.array(printComponentSchema)).min(1),
 });
 export type PrintTemplate = z.infer<typeof printTemplateSchema>;
 const tableBinding = z.strictObject({

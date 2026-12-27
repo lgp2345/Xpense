@@ -2,18 +2,21 @@ import { type PrintDraft, printTemplateSchema } from "@xpense/shared";
 import { loadDesigner } from "./browser-runtime";
 import { reconcileDraft } from "./table-mappings";
 import type { DesignSession } from "./use-design-session";
+export type CanvasSession = Pick<DesignSession, "draft" | "change" | "revision"> & {
+  staticLayer?: boolean;
+};
 export type DesignerHandle = {
   getDraft: () => PrintDraft;
   destroy: () => void;
-  update: (session: DesignSession) => void;
+  update: (session: CanvasSession) => void;
 };
 export async function mountDesigner(
   host: HTMLElement,
-  session: DesignSession,
+  session: CanvasSession,
   onSave?: () => void,
   signal?: AbortSignal,
 ): Promise<DesignerHandle> {
-  const mount = await loadDesigner();
+  const mount = await loadDesigner(session.staticLayer);
   if (signal?.aborted) throw new DOMException("已取消挂载", "AbortError");
   let current = session;
   let draft = current.draft;
@@ -21,7 +24,10 @@ export async function mountDesigner(
   let disposed = false;
   const designer = mount({ domContainer: host, template: structuredClone(draft.template) });
   function read(input: ReturnType<typeof designer.getTemplate>, event = false) {
-    const template = printTemplateSchema.parse({ basePdf: input.basePdf, schemas: input.schemas });
+    // pdfme 新增组件会带有 dynamicFontSize: undefined 等可选属性，按实际保存的 JSON 校验。
+    const template = printTemplateSchema.parse(
+      JSON.parse(JSON.stringify({ basePdf: input.basePdf, schemas: input.schemas })),
+    );
     const identical = JSON.stringify(template) === JSON.stringify(draft.template);
     if (identical && !event) return draft;
     const next = reconcileDraft(draft, { ...draft, template }, event && identical);

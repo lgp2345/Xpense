@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useBlocker } from "@tanstack/react-router";
 import { fieldsFor, inspectDraft, type PrintDraft, printScenes } from "@xpense/shared";
-import { ArrowLeft, PanelLeft } from "lucide-react";
+import { ArrowLeft, Braces, Layers, PanelLeft } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   AlertDialog,
@@ -13,19 +13,17 @@ import {
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { clearPrintQueries, invalidatePrintQueries, printKeys } from "@/services/print-query";
 import { DesignerCanvas } from "./designer-canvas";
 import type { DesignerHandle } from "./designer-loader";
-import { FieldReference } from "./field-reference";
+import { DesignerToolbox } from "./designer-toolbox";
 import { LeaveDialog } from "./leave-dialog";
 import { SamplePreview } from "./sample-preview";
-import { TableMappings } from "./table-mappings";
+import { StaticSchemaEditor, TemplateJsonEditor } from "./template-editors";
 import { TemplateSettings } from "./template-settings";
-import { TemplateSwitcher } from "./template-switcher";
 import { type DesignSessionOptions, useDesignSession } from "./use-design-session";
 export type DesignerPageProps = DesignSessionOptions & {
   contextKey: string;
@@ -34,7 +32,7 @@ export type DesignerPageProps = DesignSessionOptions & {
 };
 type Action = "save" | "leave" | "switch";
 export function TemplateDesignerPage(props: DesignerPageProps) {
-  const { contextKey, api, rights, onBack } = props;
+  const { contextKey, api, onBack } = props;
   const client = useQueryClient();
   const [saved, setSaved] = useState<Parameters<NonNullable<DesignerPageProps["onSaved"]>>[0]>();
   const session = useDesignSession({
@@ -56,11 +54,12 @@ export function TemplateDesignerPage(props: DesignerPageProps) {
   const canvas = useRef<DesignerHandle>(null);
   const [open, setOpen] = useState(true);
   const [settings, setSettings] = useState(false);
+  const [editor, setEditor] = useState<{ kind: "static" | "json"; draft: PrintDraft }>();
   const [preview, setPreview] = useState<PrintDraft>();
   const [confirm, setConfirm] = useState<Action>();
   const [problem, setProblem] = useState("");
   const blocker = useBlocker({
-    shouldBlockFn: () => dirty || saving,
+    shouldBlockFn: () => !!editor || dirty || saving,
     enableBeforeUnload: false,
     withResolver: true,
   });
@@ -82,6 +81,26 @@ export function TemplateDesignerPage(props: DesignerPageProps) {
   const issues = inspectDraft(draft);
   const panel = { session, fields: catalog.data ?? fieldsFor(draft.sceneCode), issues };
   const blocked = blocker.status === "blocked";
+  useEffect(() => {
+    if (editor && blocker.status === "blocked") {
+      blocker.reset();
+      toast.error("请先应用或取消当前编辑");
+    }
+  }, [blocker, editor]);
+  function edit(kind: "static" | "json") {
+    try {
+      const current = canvas.current?.getDraft() ?? draft;
+      setEditor({ kind, draft: current });
+      setProblem("");
+    } catch {
+      setProblem("无法读取画布，请检查当前组件");
+    }
+  }
+  function apply(next: PrintDraft) {
+    session.change(next);
+    setEditor(undefined);
+    setProblem("");
+  }
   function snapshot() {
     if (view) return draft;
     if (!canvas.current) throw Error("请等待设计器加载完成");
@@ -119,35 +138,19 @@ export function TemplateDesignerPage(props: DesignerPageProps) {
         </Button>
       </div>
     );
-  const sidebar = (
-    <Tabs defaultValue="fields" className="h-full min-h-0">
-      <TabsList className="w-full">
-        {rights.read && <TabsTrigger value="list">模板</TabsTrigger>}
-        <TabsTrigger value="fields">字段</TabsTrigger>
-        <TabsTrigger value="mapping">映射{issues.length ? ` (${issues.length})` : ""}</TabsTrigger>
-      </TabsList>
-      {rights.read && (
-        <TabsContent value="list" className="min-h-0 overflow-auto">
-          <TemplateSwitcher session={session} api={api} contextKey={contextKey} />
-        </TabsContent>
-      )}
-      <TabsContent value="fields" className="min-h-0 overflow-auto">
-        {catalog.isError && <p role="alert">字段加载失败，已显示内置字段</p>}
-        <FieldReference {...panel} />
-      </TabsContent>
-      <TabsContent value="mapping" className="min-h-0 overflow-auto">
-        <TableMappings {...panel} />
-      </TabsContent>
-    </Tabs>
+  const pending = session.pending || (blocked && !editor);
+  const layout = cn(
+    "flex min-h-[32rem] min-w-0 flex-col gap-3",
+    props.fullscreen ? "h-dvh bg-background p-3" : "h-[calc(100dvh-9rem)]",
   );
-  const pending = session.pending || blocked;
+  if (editor?.kind === "static")
+    return (
+      <main className={layout}>
+        <StaticSchemaEditor draft={editor.draft} apply={apply} close={() => setEditor(undefined)} />
+      </main>
+    );
   return (
-    <main
-      className={cn(
-        "flex min-h-[32rem] min-w-0 flex-col gap-3",
-        props.fullscreen ? "h-dvh bg-background p-3" : "h-[calc(100dvh-9rem)]",
-      )}
-    >
+    <main className={layout}>
       <header className="flex flex-wrap items-center gap-2">
         <Button size="icon" variant="ghost" aria-label="返回" onClick={onBack}>
           <ArrowLeft />
@@ -168,6 +171,28 @@ export function TemplateDesignerPage(props: DesignerPageProps) {
             {loading ? "加载中" : view ? "只读" : dirty ? "未保存" : "无修改"}
           </p>
         </div>
+        {!view && (
+          <>
+            <Button
+              variant="outline"
+              disabled={saving || loading}
+              onClick={() => edit("static")}
+              title="Static schema · 编辑每页重复显示的内容"
+            >
+              <Layers />
+              静态层
+            </Button>
+            <Button
+              variant="outline"
+              disabled={saving || loading}
+              onClick={() => edit("json")}
+              title="编辑模板 JSON"
+            >
+              <Braces />
+              JSON
+            </Button>
+          </>
+        )}
         {session.saved && session.canCopy && (
           <Button
             variant="outline"
@@ -224,25 +249,15 @@ export function TemplateDesignerPage(props: DesignerPageProps) {
         </Button>
       )}
       <div className="@container relative flex min-h-0 flex-1 gap-3" inert={saving || loading}>
-        {mobile ? (
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetContent side="left" className="p-4">
-              <SheetHeader>
-                <SheetTitle>工具箱</SheetTitle>
-              </SheetHeader>
-              {sidebar}
-            </SheetContent>
-          </Sheet>
-        ) : (
-          open && (
-            <aside
-              aria-label="工具箱"
-              className="absolute inset-y-0 left-0 z-10 w-80 shrink-0 rounded-md border bg-background p-3 shadow-lg @min-[1100px]:static @min-[1100px]:border-0 @min-[1100px]:p-0 @min-[1100px]:shadow-none"
-            >
-              {sidebar}
-            </aside>
-          )
-        )}
+        <DesignerToolbox
+          panel={panel}
+          api={api}
+          contextKey={contextKey}
+          failed={catalog.isError}
+          open={open}
+          setOpen={setOpen}
+          mobile={mobile}
+        />
         <div className="min-w-0 flex-1">
           {view ? (
             <SamplePreview draft={draft} />
@@ -251,11 +266,16 @@ export function TemplateDesignerPage(props: DesignerPageProps) {
               key={revision}
               ref={canvas}
               session={session}
-              onSave={() => void run("save")}
+              onSave={() => {
+                if (!editor) void run("save");
+              }}
             />
           )}
         </div>
       </div>
+      {editor?.kind === "json" && (
+        <TemplateJsonEditor draft={editor.draft} apply={apply} close={() => setEditor(undefined)} />
+      )}
       <Sheet open={settings} onOpenChange={setSettings}>
         <SheetContent className="w-full gap-0 sm:max-w-lg">
           <SheetHeader>

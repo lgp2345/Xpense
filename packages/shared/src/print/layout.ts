@@ -81,10 +81,6 @@ export function planLayout(draft: PrintDraft): LayoutPlan {
   if (issue) throw new Error(`${issue.component}：${issue.reason}`);
   const { template: body, paginationSettings: settings } = structuredClone(draft);
   const all = body.schemas.flat();
-  for (const component of all) {
-    if ("__splitRange" in component || "__isSplit" in component)
-      throw new Error(`${component.name}：不能指定渲染分页区间`);
-  }
   const totals = all.filter((c) => settings.totals.names.includes(c.name));
   const signatures = all.filter((c) => settings.signatures.names.includes(c.name));
   const footer = [...totals, ...signatures];
@@ -100,7 +96,8 @@ export function planLayout(draft: PrintDraft): LayoutPlan {
   paper.padding[2] = paper.height - footerTop;
   body.schemas = body.schemas.map((page, index) => {
     const components = page.filter((c) => !footer.includes(c));
-    if (!components.length) throw new Error(`第 ${index + 1} 页缺少正文`);
+    if (!components.length && !(body.schemas.length === 1 && paper.staticSchema?.length))
+      throw new Error(`第 ${index + 1} 页缺少正文`);
     for (const c of components) {
       if (c.type === "table") c.repeatHead = c.showHead !== false && settings.repeatHead;
     }

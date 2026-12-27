@@ -5,6 +5,7 @@ import {
   type PrintRuntime,
   printFontName,
   selectPrintPlugins,
+  staticPluginNames,
 } from "@xpense/shared";
 
 async function loadFont() {
@@ -52,17 +53,21 @@ export async function loadBrowserRuntime(): Promise<PrintRuntime> {
   };
 }
 
-export async function loadDesigner() {
+export async function loadDesigner(staticLayer = false) {
   const [{ Designer }, schemas, data] = await Promise.all([
     import("@pdfme/ui"),
     import("@pdfme/schemas"),
     loadFont(),
   ]);
   const font = { [printFontName]: { data, fallback: true, subset: true } };
+  const all = selectPrintPlugins(schemas);
+  const plugins = staticLayer
+    ? Object.fromEntries(staticPluginNames.map((type) => [type, all[type]]))
+    : all;
   return (props: Pick<DesignerProps, "domContainer" | "template">) =>
     new Designer({
       ...props,
-      plugins: selectPrintPlugins(schemas),
+      plugins,
       options: { font, lang: "zh", sidebarOpen: false },
     });
 }

@@ -79,6 +79,17 @@ export function resolveFields(d: PrintDraft, issues: BindingIssue[]) {
       else resolved.set(JSON.stringify([c.name, code]), field);
     }
   }
+  for (const c of d.template.basePdf.staticSchema ?? []) {
+    // 原生静态组件始终绘制 content，只有只读模式会解析其中的占位符。
+    if (!c.readOnly) continue;
+    for (const code of textFields(c)) {
+      if (code === "currentPage" || code === "totalPages") continue;
+      const field = catalog.get(code);
+      if (!field || field.type === "table") {
+        issues.push({ kind: "rebind", component: c.name, reason: `当前场景缺少文本字段 ${code}` });
+      } else resolved.set(JSON.stringify([c.name, code]), field);
+    }
+  }
   for (const name of Object.keys(d.fieldBindings.tables)) {
     if (!tables.has(name))
       issues.push({ kind: "rebind", component: name, reason: "原表格已移除或改名" });

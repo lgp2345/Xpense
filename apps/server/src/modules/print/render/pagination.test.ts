@@ -1,5 +1,5 @@
 import { PDFDocument, PDFName } from "@pdfme/pdf-lib";
-import { table } from "@pdfme/schemas";
+import { table, text } from "@pdfme/schemas";
 import {
   type MeasuredBox,
   type PrintDraft,
@@ -157,4 +157,33 @@ it("不接受预先注入的分页区间或重复表格相互遮挡", async () =
   if (!binding) throw new Error("缺少绑定");
   d.fieldBindings.tables.otherGrid = binding;
   expect(() => planLayout(d)).toThrow("otherGrid");
+});
+
+it("静态层随明细自动分页，每张纸只绘制一次且变量不递归", async () => {
+  const rt = await loadNodeRuntime();
+  const d = fixture();
+  d.template.basePdf.staticSchema = [
+    {
+      type: "text",
+      name: "header",
+      readOnly: true,
+      content: "{billNumber} · {currentPage}/{totalPages}",
+      width: 110,
+      height: 5,
+      position: { x: 5, y: 0 },
+      fontSize: 9,
+    },
+  ];
+  const input = data("房租".repeat(36));
+  input.values.billNumber = "001{currentPage}";
+  const draw = vi.spyOn(text, "pdf");
+  try {
+    const bytes = await renderDocument(rt, d, input);
+    expect(await rt.pageCount(bytes)).toBe(2);
+    expect(
+      draw.mock.calls.filter(([p]) => p.schema.name === "header").map(([p]) => p.value),
+    ).toEqual(["001{currentPage} · 1/2", "001{currentPage} · 2/2"]);
+  } finally {
+    draw.mockRestore();
+  }
 });

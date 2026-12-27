@@ -1,14 +1,13 @@
 import { type Ref, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { type DesignerHandle, mountDesigner } from "./designer-loader";
-import type { DesignSession } from "./use-design-session";
+import { type CanvasSession, type DesignerHandle, mountDesigner } from "./designer-loader";
 export function DesignerCanvas({
   ref,
   session,
   onSave,
 }: {
   ref: Ref<DesignerHandle>;
-  session: DesignSession;
+  session: CanvasSession;
   onSave: () => void;
 }) {
   const host = useRef<HTMLDivElement>(null);

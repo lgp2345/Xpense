@@ -90,3 +90,31 @@ it("校验内嵌图像的文件结构，拒绝只有签名或被截断的图片"
   ])
     expect(inspectDraft(draft({ type: "image", content }))[0]?.kind).toBe("fatal");
 });
+
+it("静态层校验固定组件、页码和场景字段，不允许动态表格、危险表达式及重名", () => {
+  const d = draft({});
+  const fixed = {
+    ...box,
+    name: "header",
+    content: "{billNumber} 第 {currentPage} / {totalPages} 页",
+  };
+  d.template.basePdf.staticSchema = [fixed];
+  expect(inspectDraft(d)).toEqual([]);
+  d.template.basePdf.staticSchema = [{ ...fixed, content: "固定标题", readOnly: false }];
+  expect(inspectDraft(d)).toEqual([]);
+  d.template.basePdf.staticSchema = [{ ...fixed, content: "{unknown}" }];
+  expect(inspectDraft(d)[0]?.kind).toBe("rebind");
+  const patches: Partial<PrintTemplate["schemas"][number][number]>[] = [
+    { name: box.name },
+    { type: "image", content: "https://invalid.example/" },
+    { type: "table", head: ["金额"], readOnly: false },
+    { content: "{1+1}" },
+    { position: { x: 241, y: 0 } },
+    { type: "bad" },
+    { __isSplit: true },
+  ];
+  for (const patch of patches) {
+    d.template.basePdf.staticSchema = [{ ...fixed, ...patch }];
+    expect(inspectDraft(d)[0]?.kind).toBe("fatal");
+  }
+});

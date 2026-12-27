@@ -7,10 +7,13 @@ export function printLimit(message: string) {
 export function assertPageLimit(count: number) {
   if (count > 30) throw printLimit("打印页数不能超过 30 页");
 }
-export function assertPrintLimits({ draft, data }: RenderInput) {
+export function assertTemplateLimits(draft: PrintDraft) {
   assertPageLimit(draft.template.schemas.length);
   if (new TextEncoder().encode(JSON.stringify(draft)).length > 1048576)
     throw printLimit("打印模板不能超过 1 MiB");
+}
+export function assertPrintLimits({ draft, data }: RenderInput) {
+  assertTemplateLimits(draft);
   const problem = guardTemplate(draft)[0];
   if (problem) throw printLimit(problem.reason);
   let rows = 0;
