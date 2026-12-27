@@ -1,5 +1,15 @@
-import { standardTemplates } from "@xpense/shared";
-import { expect, it } from "vitest";
+import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import * as schemas from "@pdfme/schemas";
+import {
+  inspectDraft,
+  renderDocument,
+  sampleFor,
+  selectPrintPlugins,
+  standardTemplates,
+} from "@xpense/shared";
+import { expect, it, vi } from "vitest";
+import { loadBrowserRuntime } from "./browser-runtime";
 import { blankDesign } from "./design-session";
 import { applyStaticSchema, applyTemplateJson, staticCanvas } from "./template-edit";
 
@@ -72,3 +82,29 @@ it("分开两张画布的默认组件名，重复编辑时保留静态名称", (
   expect(next.template.basePdf.staticSchema?.[0]?.name).toBe("静态字段1");
   expect(applyStaticSchema(next, staticCanvas(next).template)).toEqual(next);
 });
+
+it("Playground 全部原生组件均能从静态画布返回、导出和重新应用 JSON", async () => {
+  const { draft } = blankDesign();
+  const canvas = staticCanvas(draft);
+  canvas.template.schemas = [
+    Object.entries(selectPrintPlugins(schemas)).map(([name, plugin]) =>
+      JSON.parse(JSON.stringify({ ...plugin.propPanel.defaultSchema, name })),
+    ),
+  ];
+  const next = applyStaticSchema(draft, canvas.template);
+  const restored = await applyTemplateJson(draft, JSON.stringify(next.template));
+  expect(restored.template.basePdf.staticSchema).toHaveLength(20);
+  expect(restored.template).toEqual(next.template);
+  expect(inspectDraft(restored)).toEqual([]);
+  const font = await readFile(
+    createRequire(import.meta.url).resolve("@xpense/shared/print/font.otf"),
+  );
+  vi.stubGlobal("fetch", async () => new Response(Uint8Array.from(font)));
+  try {
+    const runtime = await loadBrowserRuntime();
+    const bytes = await renderDocument(runtime, restored, sampleFor(restored.sceneCode, "normal"));
+    expect(await runtime.pageCount(bytes)).toBe(1);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+}, 20000);

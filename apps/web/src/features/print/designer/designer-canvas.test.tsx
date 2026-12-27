@@ -51,7 +51,6 @@ it("新建的静态文本忽略 pdfme 未设置的可选属性，保留组件内
   const handle = await mountDesigner(document.createElement("div"), {
     draft,
     revision: 1,
-    staticLayer: true,
     change,
   });
   try {

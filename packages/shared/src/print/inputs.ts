@@ -1,7 +1,9 @@
 import { inspectDraft, textFields } from "./bindings.js";
+import { valueTypes } from "./component-values.js";
 import type { PrintData, PrintDraft } from "./contracts.js";
+import { fieldsFor } from "./fields.js";
 
-function required(row: Record<string, string>, key: string) {
+export function required(row: Record<string, string>, key: string) {
   const value = row[key];
   if (!Object.hasOwn(row, key) || typeof value !== "string") throw new Error(`缺少打印字段 ${key}`);
   return value || "—";
@@ -10,6 +12,7 @@ function required(row: Record<string, string>, key: string) {
 export function toInputs(d: PrintDraft, data: PrintData): [Record<string, string>] {
   const issue = inspectDraft(d)[0];
   if (issue) throw new Error(`${issue.component}：${issue.reason}`);
+  const catalog = new Map(fieldsFor(d.sceneCode).map((f) => [f.code, f]));
   const input: Record<string, string> = {};
   for (const c of d.template.schemas.flat()) {
     if (c.type === "table") {
@@ -23,10 +26,16 @@ export function toInputs(d: PrintDraft, data: PrintData): [Record<string, string
           ? rows.map((row) => t.columns.map((key) => required(row, key)))
           : [t.columns.map((_, i) => (i ? "" : label))],
       );
-    } else if (c.type === "image" && typeof c.content === "string") input[c.name] = c.content;
+    } else if (
+      ["image", "svg", "signature", "list"].includes(c.type) &&
+      typeof c.content === "string"
+    )
+      input[c.name] = c.content;
+    else if (valueTypes.has(c.type) && !c.readOnly && !catalog.has(c.name))
+      input[c.name] = String(c.content ?? "");
     else {
       const values = Object.fromEntries(
-        textFields(c).map((code) => [code, required(data.values, code)]),
+        textFields(c, catalog).map((code) => [code, required(data.values, code)]),
       );
       if (c.type === "multiVariableText") input[c.name] = JSON.stringify(values);
       else Object.assign(input, values);

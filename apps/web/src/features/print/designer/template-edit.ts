@@ -63,7 +63,7 @@ export function applyStaticSchema(draft: PrintDraft, canvas: PrintTemplate) {
       const component = { ...c };
       if (!existing.has(c.name) && /^字段\d+$/.test(c.name)) component.name = `静态${c.name}`;
       if (
-        (c.type === "text" || c.type === "qrcode") &&
+        ["text", "qrcode", "code128", "ean13"].includes(c.type) &&
         typeof c.content === "string" &&
         c.content.includes("{")
       )

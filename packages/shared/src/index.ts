@@ -60,8 +60,6 @@ export * from "./print/standard-templates.js";
 export {
   type PrintComponent,
   printFontName,
-  printPluginNames,
-  staticPluginNames,
 } from "./print/template-guard.js";
 export * from "./rbac.js";
 export * from "./rental.js";

@@ -33,3 +33,18 @@ it("限制实际映射行、UTF8 字节、画布页数和图片像素", () => {
   first.content = `data:image/png;base64,${btoa(String.fromCharCode(...bytes))}`;
   expect(run).toThrow(/图片/);
 });
+
+it("静态表格、列表与业务表格一起计入行数限制", () => {
+  const draft = standardTemplates()[0]?.draft;
+  if (!draft) throw Error("缺少样单");
+  const data = sampleFor(draft.sceneCode, "normal");
+  data.tables.feeItems = Array(998).fill({});
+  const box = { width: 45, height: 8, position: { x: 0, y: 0 } };
+  draft.template.basePdf.staticSchema = [
+    { ...box, type: "table", name: "staticTable", head: ["备注"], content: '[["一"]]' },
+    { ...box, type: "list", name: "staticList", content: '["二"]' },
+  ];
+  expect(() => assertPrintLimits({ draft, data })).not.toThrow();
+  data.tables.feeItems.push({});
+  expect(() => assertPrintLimits({ draft, data })).toThrow("1000");
+});

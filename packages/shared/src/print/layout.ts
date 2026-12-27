@@ -19,7 +19,8 @@ export type MeasuredBox = Pick<
 };
 const pageNumberHeight = 7;
 const tolerance = 0.01;
-const shape = (c: MeasuredBox) => c.type === "line" || c.type === "rectangle";
+const shape = (c: MeasuredBox) =>
+  c.type === "line" || c.type === "rectangle" || c.type === "ellipse";
 
 /** pdfme 以组件中心为旋转轴。换算轴对齐外接框，保留原生绘制坐标。 */
 function bounds(box: MeasuredBox) {
@@ -88,6 +89,7 @@ export function planLayout(draft: PrintDraft): LayoutPlan {
   if (settings.showPageNumber) paper.padding[2] += pageNumberHeight;
   for (const c of footer) {
     if (c.type === "table") throw new Error(`${c.name}：动态表格不能作为固定页尾`);
+    if (c.type === "list") throw new Error(`${c.name}：动态列表不能作为固定页尾`);
     if (c.overflow === "expand") delete c.overflow;
   }
   const pageNumberTop = paper.height - paper.padding[2];

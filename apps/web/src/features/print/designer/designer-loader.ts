@@ -2,9 +2,7 @@ import { type PrintDraft, printTemplateSchema } from "@xpense/shared";
 import { loadDesigner } from "./browser-runtime";
 import { reconcileDraft } from "./table-mappings";
 import type { DesignSession } from "./use-design-session";
-export type CanvasSession = Pick<DesignSession, "draft" | "change" | "revision"> & {
-  staticLayer?: boolean;
-};
+export type CanvasSession = Pick<DesignSession, "draft" | "change" | "revision">;
 export type DesignerHandle = {
   getDraft: () => PrintDraft;
   destroy: () => void;
@@ -16,7 +14,7 @@ export async function mountDesigner(
   onSave?: () => void,
   signal?: AbortSignal,
 ): Promise<DesignerHandle> {
-  const mount = await loadDesigner(session.staticLayer);
+  const mount = await loadDesigner();
   if (signal?.aborted) throw new DOMException("已取消挂载", "AbortError");
   let current = session;
   let draft = current.draft;

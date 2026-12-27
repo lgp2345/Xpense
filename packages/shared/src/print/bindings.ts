@@ -1,10 +1,17 @@
+import { valueTypes } from "./component-values.js";
 import type { BindingIssue, PrintDraft } from "./contracts.js";
 import { type FieldColumn, fieldsFor } from "./fields.js";
 import { guardTemplate, type PrintComponent, references, stringArray } from "./template-guard.js";
 
-export function textFields(c: PrintComponent): string[] {
+export function textFields(
+  c: PrintComponent,
+  catalog: ReadonlyMap<string, unknown>,
+  fixed = false,
+): string[] {
   if (c.type === "multiVariableText") return stringArray(c.variables) ? c.variables : [];
-  if (c.type !== "text" && c.type !== "qrcode") return [];
+  if (valueTypes.has(c.type) && !c.readOnly) return !fixed && catalog.has(c.name) ? [c.name] : [];
+  if (c.type !== "text" && c.type !== "qrcode" && !valueTypes.has(c.type)) return [];
+  if (fixed && !c.readOnly) return [];
   if (!c.readOnly) return [c.name];
   return typeof c.content === "string" ? references(c.content) : [];
 }
@@ -26,10 +33,13 @@ export function resolveFields(d: PrintDraft, issues: BindingIssue[]) {
   const components = d.template.schemas.flat();
   const tables = new Set<string>();
   const resolved = new Map<string, FieldColumn | (Omit<FieldColumn, "type"> & { type: "table" })>();
-  for (const c of components) {
+  const staticComponents = d.template.basePdf.staticSchema ?? [];
+  for (const [index, c] of [...components, ...staticComponents].entries()) {
+    const fixed = index >= components.length;
     const add = (reason: string, column?: number) =>
       issues.push({ kind: "rebind", component: c.name, reason, column });
     if (c.type === "table") {
+      if (fixed) continue;
       tables.add(c.name);
       const t = Object.hasOwn(d.fieldBindings.tables, c.name)
         ? d.fieldBindings.tables[c.name]
@@ -56,7 +66,7 @@ export function resolveFields(d: PrintDraft, issues: BindingIssue[]) {
       });
       continue;
     }
-    const codes = textFields(c);
+    const codes = textFields(c, catalog, fixed);
     if (c.type === "multiVariableText" && typeof c.text === "string") {
       const used = new Set(references(c.text));
       if (
@@ -67,27 +77,20 @@ export function resolveFields(d: PrintDraft, issues: BindingIssue[]) {
         add("多变量声明与占位符不一致");
     }
     for (const code of codes) {
+      if (fixed && (code === "currentPage" || code === "totalPages")) continue;
       const field = catalog.get(code);
       if (!field || field.type === "table") add(`当前场景缺少文本字段 ${code}`);
       else if (
+        !fixed &&
         c.readOnly &&
         components.some(
-          (x) => x.name === code && (x.readOnly || (x.type !== "text" && x.type !== "qrcode")),
+          (x) =>
+            x.name === code &&
+            (x.readOnly || (x.type !== "text" && x.type !== "qrcode" && !valueTypes.has(x.type))),
         )
       )
         add("只读引用与其他组件名称冲突");
       else resolved.set(JSON.stringify([c.name, code]), field);
-    }
-  }
-  for (const c of d.template.basePdf.staticSchema ?? []) {
-    // 原生静态组件始终绘制 content，只有只读模式会解析其中的占位符。
-    if (!c.readOnly) continue;
-    for (const code of textFields(c)) {
-      if (code === "currentPage" || code === "totalPages") continue;
-      const field = catalog.get(code);
-      if (!field || field.type === "table") {
-        issues.push({ kind: "rebind", component: c.name, reason: `当前场景缺少文本字段 ${code}` });
-      } else resolved.set(JSON.stringify([c.name, code]), field);
     }
   }
   for (const name of Object.keys(d.fieldBindings.tables)) {

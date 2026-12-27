@@ -37,7 +37,7 @@ export function FieldReference({ fields }: PanelProps) {
     <section className="space-y-3 break-words text-sm">
       <p className="text-muted-foreground">
         开启 Editable 时把编码填入 Field
-        Name。只读文本直接粘贴表达式，多变量文本中的变量名需与占位符一致。表格请在列映射中选择数据源。
+        Name。日期、时间、条码和选择类控件也可保留设计值。只读文本粘贴表达式，多变量文本的变量名需与占位符一致。表格请在列映射中选择数据源。
       </p>
       <Input
         aria-label="查找字段"

@@ -1,17 +1,21 @@
+import { componentValue, listItems, valueTypes } from "./component-values.js";
 import type { PrintData, PrintDraft } from "./contracts.js";
-import { toInputs } from "./inputs.js";
+import { required, toInputs } from "./inputs.js";
 import { checkBoxes, type MeasuredBox, overlayPages, planLayout } from "./layout.js";
 import { assertPageLimit, assertPrintLimits } from "./limits.js";
 import { localizeReceipt } from "./receipt-layout.js";
 import type { PrintRuntime, RenderJob } from "./runtime.js";
+import { type PrintComponent, stringArray } from "./template-guard.js";
 
 const overflowMessage = "内容超出模板范围，请调整版式、开启自动分页或切换模板";
 
-/** 逐段核对原生表格拆分区间，首行、末行及中间段均不得丢失。 */
+/** 逐段核对原生表格和列表拆分区间，首行、末行及中间段均不得丢失。 */
 function verifyRows(job: RenderJob, pages: MeasuredBox[][]) {
   for (const c of job.template.schemas.flat()) {
-    if (c.type !== "table") continue;
-    const count = JSON.parse(job.inputs[0][c.name] ?? "[]").length;
+    if (c.type !== "table" && c.type !== "list") continue;
+    const value = c.readOnly ? String(c.content ?? "") : (job.inputs[0][c.name] ?? "");
+    const count = c.type === "list" ? listItems(value).length : JSON.parse(value || "[]").length;
+    if (!count) continue;
     let offset = 0;
     for (const box of pages.flat()) {
       if (box.name !== c.name) continue;
@@ -24,23 +28,33 @@ function verifyRows(job: RenderJob, pages: MeasuredBox[][]) {
   }
 }
 
+function formattedValue(c: PrintComponent, value: string) {
+  try {
+    return componentValue(c, value);
+  } catch (error) {
+    throw Error(`${c.name}：${error instanceof Error ? error.message : "控件内容无效"}`);
+  }
+}
+
 async function generateChecked(runtime: PrintRuntime, job: RenderJob, limit?: number) {
   // pdfme 的只读表达式会把 0.00 和前导零编号当作数字。只在排版副本中
   // 一次性替换白名单占位符，以普通输入交给原生插件，避免二次解析业务值。
   const raw = job.inputs[0];
   const formatted = { ...raw };
   for (const c of job.template.schemas.flat()) {
-    if (
-      !c.readOnly ||
-      (c.type !== "text" && c.type !== "qrcode") ||
-      typeof c.content !== "string" ||
-      !c.content.includes("{")
-    )
-      continue;
-    formatted[c.name] = c.content.replace(
-      /\{([A-Za-z][A-Za-z0-9_]*)\}/g,
-      (_, key: string) => raw[key] ?? "—",
-    );
+    const placeholder =
+      c.readOnly &&
+      (c.type === "text" || c.type === "qrcode") &&
+      typeof c.content === "string" &&
+      c.content.includes("{");
+    if (!placeholder && !valueTypes.has(c.type)) continue;
+    const value = c.readOnly
+      ? String(c.content ?? "").replace(
+          /\{([A-Za-z][A-Za-z0-9_]*)\}/g,
+          (_, key: string) => raw[key] ?? "—",
+        )
+      : (raw[c.name] ?? "");
+    formatted[c.name] = formattedValue(c, value);
     c.readOnly = false;
   }
   job = { ...job, inputs: [formatted] };
@@ -67,6 +81,51 @@ async function generateChecked(runtime: PrintRuntime, job: RenderJob, limit?: nu
   return { bytes, count };
 }
 
+function prepareStaticSchema(
+  components: PrintComponent[],
+  data: PrintData,
+  input: Record<string, string>,
+) {
+  // 业务值按原字符串替换一次；仅将物理页码交给 pdfme 求值。
+  for (const c of components) {
+    // 静态表格和列表逐页复用设计内容，不取正文业务明细。
+    if (c.type === "table" || c.type === "list") c.readOnly = false;
+    if (c.type === "multiVariableText" && typeof c.text === "string" && stringArray(c.variables)) {
+      if (!c.variables.some((code) => code === "currentPage" || code === "totalPages")) {
+        c.content = JSON.stringify(
+          Object.fromEntries(c.variables.map((code) => [code, required(data.values, code)])),
+        );
+        continue;
+      }
+      // 多变量插件不解析物理页码，按同样的文本样式交给原生只读文本绘制。
+      c.type = "text";
+      c.content = c.text;
+      c.readOnly = true;
+    }
+    if (valueTypes.has(c.type) && !c.readOnly) {
+      c.content = formattedValue(c, String(c.content ?? ""));
+      continue;
+    }
+    if (
+      !c.readOnly ||
+      (c.type !== "text" && c.type !== "qrcode" && !valueTypes.has(c.type)) ||
+      typeof c.content !== "string"
+    )
+      continue;
+    const paged = /\{(currentPage|totalPages)\}/.test(c.content);
+    c.content = c.content.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (token, code: string) => {
+      if (code === "currentPage" || code === "totalPages") return token;
+      const value = required(data.values, code);
+      if (!paged || !value.includes("{")) return value;
+      // 数据中的左花括号是字面量，不能成为第二次解析的表达式。
+      input.__literalBrace = "{";
+      return value.replaceAll("{", "{__literalBrace}");
+    });
+    if (!paged && valueTypes.has(c.type)) c.content = formattedValue(c, c.content);
+    c.readOnly = paged;
+  }
+}
+
 /** 正文由原生插件拆页，页数确定后在相同纸型上单独绘制透明页尾。 */
 export async function renderDocument(runtime: PrintRuntime, draft: PrintDraft, data: PrintData) {
   assertPrintLimits({ draft, data });
@@ -78,23 +137,7 @@ export async function renderDocument(runtime: PrintRuntime, draft: PrintDraft, d
     data.values.currencyCode,
   );
 
-  // 业务值按原字符串替换一次；仅将物理页码交给 pdfme 求值。
-  for (const c of plan.body.basePdf.staticSchema ?? []) {
-    if (!c.readOnly || (c.type !== "text" && c.type !== "qrcode") || typeof c.content !== "string")
-      continue;
-    const paged = /\{(currentPage|totalPages)\}/.test(c.content);
-    c.content = c.content.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (token, code: string) => {
-      if (code === "currentPage" || code === "totalPages") return token;
-      const value = data.values[code];
-      if (typeof value !== "string") throw new Error(`缺少打印字段 ${code}`);
-      if (!value) return "—";
-      if (!paged || !value.includes("{")) return value;
-      // 数据中的左花括号是字面量，不能成为第二次解析的表达式。
-      inputs[0].__literalBrace = "{";
-      return value.replaceAll("{", "{__literalBrace}");
-    });
-    c.readOnly = paged;
-  }
+  prepareStaticSchema(plan.body.basePdf.staticSchema ?? [], data, inputs[0]);
 
   const limit = plan.settings.overflow === "limit" ? draft.template.schemas.length : undefined;
   const body = await generateChecked(runtime, { template: plan.body, inputs }, limit);

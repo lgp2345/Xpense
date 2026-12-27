@@ -1,22 +1,14 @@
+import { componentValue, fixedRows, listItems, valueTypes } from "./component-values.js";
 import {
   type BindingIssue,
   type PrintDraft,
   type PrintTemplate,
   printTemplateSchema,
 } from "./contracts.js";
+import { printPluginNames } from "./plugins.js";
+import { isInlineSvg } from "./svg.js";
 export type PrintComponent = PrintTemplate["schemas"][number][number];
 export const printFontName = "NotoSansCJKsc-Regular";
-export const printPluginNames = [
-  "text",
-  "multiVariableText",
-  "table",
-  "image",
-  "qrcode",
-  "line",
-  "rectangle",
-] as const;
-export const staticPluginNames = ["text", "image", "qrcode", "line", "rectangle"] as const;
-const staticAllowed = new Set<string>(staticPluginNames);
 const allowed = new Set<string>(printPluginNames);
 const reserved = new Set(["__proto__", "prototype", "constructor"]);
 const unsafe =
@@ -110,7 +102,7 @@ function invalidExpression(content: unknown) {
     typeof content !== "string" || /[{}]/.test(content.replace(/\{[A-Za-z][A-Za-z0-9_]*\}/g, ""))
   );
 }
-function componentFailure(c: PrintComponent) {
+function componentFailure(c: PrintComponent, fixed = false) {
   const { name, type, content, ...props } = c;
   if (!name.trim() || reserved.has(name) || unsafe.test(name)) return "组件名称无效";
   if (!allowed.has(type)) return "不支持此组件";
@@ -125,22 +117,57 @@ function componentFailure(c: PrintComponent) {
   if (content !== undefined && typeof content !== "string") return "组件内容必须为字符串";
   if (unsafeTree(props)) return "禁止脚本、外部资源、危险键或未注册字体";
   if (
-    (type === "line" || type === "rectangle") &&
+    (type === "line" || type === "rectangle" || type === "ellipse") &&
     typeof content === "string" &&
     /[{}]/.test(content)
   )
     return "图形不支持表达式";
-  if (type === "image")
-    return embedded(content) ? undefined : "仅允许内嵌 PNG 或 JPEG 图片，单图最多 400 万像素";
-  if (unsafeTree(content) || (typeof content === "string" && unsafe.test(content)))
-    return "不允许引用脚本或外部资源";
+
   if (c.readOnly !== undefined && typeof c.readOnly !== "boolean") return "只读设置无效";
+  if (type === "svg") return isInlineSvg(content) ? undefined : "仅允许安全的内联 SVG 图形";
+  if (type === "signature" && !content) return;
+  if (type === "image" || type === "signature")
+    return embedded(content) ? undefined : "仅允许内嵌 PNG 或 JPEG 图片，单图最多 400 万像素";
+  // 二维码编码的是文本，不会请求其中的网址。
+  if (
+    typeof content === "string" &&
+    unsafe.test(type === "qrcode" ? content.replace(/^https?:\/\//i, "") : content)
+  )
+    return "不允许引用脚本或外部资源";
+  if (type === "select" && (!stringArray(c.options) || !c.options.length))
+    return "下拉选项不能为空";
+  if (type === "radioGroup" && (typeof c.group !== "string" || !c.group.trim()))
+    return "单选组件需要分组";
+  if (type === "list") {
+    try {
+      listItems(content ?? "");
+    } catch {
+      return "列表需要逐行文字或字符串数组";
+    }
+  }
+  if (valueTypes.has(type) && !(c.readOnly && references(content ?? "").length)) {
+    try {
+      componentValue(c, content ?? "");
+    } catch (e) {
+      return e instanceof Error ? e.message : "控件内容无效";
+    }
+  }
   if (type === "table") {
     if (!stringArray(c.head) || !c.head.length || c.head.some((h) => /[{}]/.test(h)))
       return "表头必须为固定文本";
-    if (c.readOnly) return "明细表格必须可绑定";
+    if (fixed) {
+      try {
+        fixedRows(content ?? "", c.head.length);
+      } catch {
+        return "静态表格需要与表头列数相同的固定行";
+      }
+    } else if (c.readOnly) return "明细表格必须可绑定";
   } else if (type === "multiVariableText") {
-    if (!stringArray(c.variables) || invalidExpression(c.text) || c.readOnly)
+    if (
+      !stringArray(c.variables) ||
+      invalidExpression(typeof c.text === "string" ? c.text.replaceAll("{}", "") : c.text) ||
+      c.readOnly
+    )
       return "多变量声明或内容无效";
   } else if (c.readOnly && invalidExpression(content ?? "")) return "只允许使用字段占位符";
   return undefined;
@@ -169,9 +196,7 @@ export function guardTemplate(d: PrintDraft): BindingIssue[] {
     names.add(c.name);
   }
   for (const c of d.template.basePdf.staticSchema ?? []) {
-    let reason = names.has(c.name) ? "组件名称重复" : componentFailure(c);
-    if (!reason && !staticAllowed.has(c.type))
-      reason = "静态层仅支持文本、图片、二维码、线条和矩形";
+    let reason = names.has(c.name) ? "组件名称重复" : componentFailure(c, true);
     if (
       !reason &&
       (c.position.x + c.width > width + 0.01 || c.position.y + c.height > height + 0.01)

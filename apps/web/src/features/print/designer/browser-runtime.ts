@@ -4,8 +4,9 @@ import {
   glyphChecker,
   type PrintRuntime,
   printFontName,
+  printPluginLabels,
+  printPluginNames,
   selectPrintPlugins,
-  staticPluginNames,
 } from "@xpense/shared";
 
 async function loadFont() {
@@ -53,7 +54,7 @@ export async function loadBrowserRuntime(): Promise<PrintRuntime> {
   };
 }
 
-export async function loadDesigner(staticLayer = false) {
+export async function loadDesigner() {
   const [{ Designer }, schemas, data] = await Promise.all([
     import("@pdfme/ui"),
     import("@pdfme/schemas"),
@@ -61,9 +62,9 @@ export async function loadDesigner(staticLayer = false) {
   ]);
   const font = { [printFontName]: { data, fallback: true, subset: true } };
   const all = selectPrintPlugins(schemas);
-  const plugins = staticLayer
-    ? Object.fromEntries(staticPluginNames.map((type) => [type, all[type]]))
-    : all;
+  const plugins = Object.fromEntries(
+    printPluginNames.map((type) => [printPluginLabels[type], all[type]]),
+  );
   return (props: Pick<DesignerProps, "domContainer" | "template">) =>
     new Designer({
       ...props,

@@ -84,7 +84,8 @@ export function StaticSchemaEditor({ draft, apply, close }: EditorProps) {
         <div className="min-w-44 flex-1">
           <h1 className="text-lg font-semibold">编辑静态层</h1>
           <p className="text-xs text-muted-foreground">
-            内容在每页重复显示。页码可用 <code>{"{currentPage} / {totalPages}"}</code>，业务字段可用{" "}
+            内容在每页重复显示，表格使用固定行。页码可用{" "}
+            <code>{"{currentPage} / {totalPages}"}</code>，业务字段可用{" "}
             <code>{"{billNumber}"}</code>。
           </p>
         </div>
@@ -101,7 +102,7 @@ export function StaticSchemaEditor({ draft, apply, close }: EditorProps) {
       <div className="min-h-0 flex-1">
         <DesignerCanvas
           ref={canvas}
-          session={{ draft: work, change, revision: 1, staticLayer: true }}
+          session={{ draft: work, change, revision: 1 }}
           onSave={finish}
         />
       </div>
