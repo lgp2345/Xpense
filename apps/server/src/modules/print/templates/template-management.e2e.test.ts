@@ -52,7 +52,10 @@ it.skipIf(!url)(
             headers: { authorization: `Bearer ${token}` },
             payload,
           });
+        auth.mockResolvedValue({ ...org, isSuperAdmin: false, permissions: [...permissionKeys] });
         expect((await call("platform/print/templates/list")).statusCode).toBe(403);
+        auth.mockResolvedValue(org);
+        expect((await call("platform/print/templates/list")).statusCode).toBe(200);
         expect((await call("print/scenes/list")).statusCode).toBe(200);
         expect((await call("print/templates/list")).statusCode).toBe(403);
         const create = (input: object) => call("print/templates/create", input);

@@ -114,7 +114,10 @@ describe("统一侧栏导航", () => {
       "操作日志",
     ])
       expect(screen.getByRole("link", { name })).toBeVisible();
-    expect(screen.queryByRole("link", { name: "打印管理" })).toBeNull();
+    expect(screen.getByRole("link", { name: "打印管理" })).toHaveAttribute(
+      "href",
+      "/platform/print/templates?page=1&pageSize=20",
+    );
     const organizations = screen.getByRole("link", { name: "组织管理" });
     const reset = screen.getByRole("link", { name: "菜单恢复" });
     expect(
@@ -147,6 +150,7 @@ describe("统一侧栏导航", () => {
     });
     h.show();
     expect(await screen.findByRole("link", { name: "房产管理" })).toBeVisible();
+    expect(screen.queryByRole("link", { name: "打印管理" })).toBeNull();
     expect(screen.queryByText("日志管理")).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "组织管理" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "菜单恢复" })).not.toBeInTheDocument();

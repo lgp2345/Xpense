@@ -60,5 +60,9 @@ export async function loadDesigner() {
   ]);
   const font = { [printFontName]: { data, fallback: true, subset: true } };
   return (props: Pick<DesignerProps, "domContainer" | "template">) =>
-    new Designer({ ...props, plugins: selectPrintPlugins(schemas), options: { font, lang: "zh" } });
+    new Designer({
+      ...props,
+      plugins: selectPrintPlugins(schemas),
+      options: { font, lang: "zh", sidebarOpen: false },
+    });
 }

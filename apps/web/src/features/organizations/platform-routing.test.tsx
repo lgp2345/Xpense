@@ -151,3 +151,75 @@ describe("platform file routes", () => {
     }
   });
 });
+
+vi.mock("@/features/print/designer/template-designer-page", () => ({
+  TemplateDesignerPage: () => <h1>新增打印模板</h1>,
+}));
+
+it("平台新增模板在新标签打开并保留原列表筛选", async () => {
+  const h = setup("/platform/print/templates?page=1&pageSize=20&name=test");
+  const api = h.session.printApi.manage("platform");
+  vi.spyOn(api, "list").mockResolvedValue({ items: [], page: 1, pageSize: 20, total: 0 });
+  vi.spyOn(h.session.printApi, "manage").mockReturnValue(api);
+  const open = vi.spyOn(window, "open").mockReturnValue(null);
+  try {
+    render(
+      <AppProviders queryClient={new QueryClient()}>
+        <RouterProvider router={h.router} />
+      </AppProviders>,
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "新增模板" }));
+    expect(open).toHaveBeenCalledWith(
+      "/platform/print/templates/new",
+      "_blank",
+      "noopener,noreferrer",
+    );
+    expect(h.router.state.location.search).toMatchObject({ name: "test" });
+    expect(screen.getByRole("link", { name: "组织管理" })).toBeVisible();
+  } finally {
+    open.mockRestore();
+  }
+});
+
+it("直接打开平台新增打印模板只显示设计器", async () => {
+  const h = setup("/platform/print/templates/new");
+  render(
+    <AppProviders queryClient={new QueryClient()}>
+      <RouterProvider router={h.router} />
+    </AppProviders>,
+  );
+  expect(await screen.findByRole("heading", { name: "新增打印模板" })).toBeVisible();
+  expect(screen.queryByRole("link", { name: "组织管理" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "切换主题" })).toBeNull();
+});
+
+it("组织内超级管理员从平台管理进入系统打印列表并保留组织", async () => {
+  const h = setup("/platform/organizations?page=1&pageSize=20");
+  h.store.getState().setCurrentUserContext({
+    ...context,
+    accessScope: "organization",
+    organization: {
+      id: "org",
+      name: "当前测试组织",
+      baseCurrency: "CNY",
+      timezone: "Asia/Shanghai",
+      status: "active",
+    },
+  });
+  const api = h.session.printApi.manage("platform");
+  vi.spyOn(api, "list").mockResolvedValue({ items: [], page: 1, pageSize: 20, total: 0 });
+  const manage = vi.spyOn(h.session.printApi, "manage").mockReturnValue(api);
+  render(
+    <AppProviders queryClient={new QueryClient()}>
+      <RouterProvider router={h.router} />
+    </AppProviders>,
+  );
+  await userEvent.click(await screen.findByRole("link", { name: "打印管理" }));
+  expect(await screen.findByRole("heading", { name: "打印管理" })).toBeVisible();
+  expect(await screen.findByText("暂无打印模板")).toBeVisible();
+  expect(manage).toHaveBeenCalledWith("platform");
+  expect(h.store.getState()).toMatchObject({
+    accessScope: "organization",
+    currentOrganization: { id: "org" },
+  });
+});

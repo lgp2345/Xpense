@@ -182,16 +182,12 @@ export function AppSidebar({ session }: { session: WebSessionDependency }) {
             <SidebarMenu>
               {[
                 { href: "/platform/organizations", title: "组织管理", icon: Building2 },
-                ...(platform
-                  ? [
-                      {
-                        href: "/platform/print/templates",
-                        title: "打印管理",
-                        icon: Printer,
-                        search: { page: 1, pageSize: 20 },
-                      },
-                    ]
-                  : []),
+                {
+                  href: "/platform/print/templates",
+                  title: "打印管理",
+                  icon: Printer,
+                  search: { page: 1, pageSize: 20 },
+                },
                 { href: "/system/menu-reset", title: "菜单恢复", icon: RotateCcw },
               ].map((item) => (
                 <SidebarMenuItem key={item.href}>

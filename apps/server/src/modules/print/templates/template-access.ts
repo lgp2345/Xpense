@@ -11,7 +11,7 @@ export function organizationScope(ctx: AuthContext): Scope {
   };
 }
 export function platformScope(ctx: SessionAuthContext): Scope {
-  if (ctx.accessScope !== "platform" || !ctx.isSuperAdmin) throw new ForbiddenException();
+  if (!ctx.isSuperAdmin) throw new ForbiddenException();
   return {
     space: "platform",
     organizationId: null,

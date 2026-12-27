@@ -30,7 +30,7 @@ it("真实生成中文联单，按字形映射检查缺字", async () => {
   expect(await runtime.pageCount(bytes)).toBe(1);
 });
 
-it("原生 Designer 仅返回完整模板，不能通过同名表头推断被移动的列", async () => {
+it("原生 Designer 默认收起字段列表且仅返回完整模板，不能通过同名表头推断被移动的列", async () => {
   const bytes = await readFile(
     createRequire(import.meta.url).resolve("@xpense/shared/print/font.otf"),
   );
@@ -46,6 +46,7 @@ it("原生 Designer 仅返回完整模板，不能通过同名表头推断被移
   };
   const designer = mount({ domContainer, template });
   try {
+    expect(designer.getOptions().sidebarOpen).toBe(false);
     const changed = vi.fn();
     designer.onChangeTemplate(changed);
     const renamed = { ...schema, name: "renamed" };

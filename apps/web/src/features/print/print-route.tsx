@@ -1,10 +1,9 @@
-import { lazyRouteComponent, redirect, useNavigate } from "@tanstack/react-router";
+import { lazyRouteComponent, useNavigate, useRouter } from "@tanstack/react-router";
 import type { ListQuery, PermissionKey, Space } from "@xpense/shared";
 import { useMemo } from "react";
 import { z } from "zod";
 import { useStore } from "zustand";
 import { useSecondaryPageBack } from "@/hooks/use-secondary-page-back";
-import { type RouteGuardLocation, requirePlatformRouteAccess } from "@/routes/-shared/access";
 import { printContextKey } from "@/services/print-query";
 import type { WebSessionDependency } from "@/services/web-session";
 import type { DesignIntent } from "./designer/design-session";
@@ -21,14 +20,8 @@ export function printRights(space: Space, permissions: PermissionKey[]) {
     space === "platform" || permissions.includes(`print_templates:${action}`);
   return { read: can("read"), create: can("create"), update: can("update"), delete: can("delete") };
 }
-export function requirePlatformPrintAccess(
-  context: { session: WebSessionDependency },
-  location: RouteGuardLocation,
-) {
-  requirePlatformRouteAccess(context, location);
-  if (context.session.authStore.getState().accessScope !== "platform")
-    throw redirect({ to: "/forbidden" });
-}
+export { requirePlatformRouteAccess as requirePlatformPrintAccess } from "@/routes/-shared/access";
+
 const copySearch = z
   .object({
     sourceId: z.uuid().optional(),
@@ -69,6 +62,7 @@ export function PrintRoute({
   const org = useStore(authStore, (s) => s.currentOrganization?.id ?? null);
   const sessionId = useStore(authStore, (s) => s.session?.id);
   const navigate = useNavigate();
+  const router = useRouter();
   const api = useMemo(() => printApi.manage(space), [printApi, space]);
   const platform = space === "platform";
   const rights = printRights(space, permissions);
@@ -82,8 +76,8 @@ export function PrintRoute({
       ? void navigate({ to: list, search: { page: 1, pageSize: 20 } })
       : void navigate({ to: "/" }),
   );
-  if (!sessionId || scope !== space || (platform ? !admin : !org)) return null;
-  const contextKey = printContextKey(sessionId, space, org);
+  if (!sessionId || (platform ? !admin : scope !== "organization" || !org)) return null;
+  const contextKey = printContextKey(sessionId, space, platform ? null : org);
   if (initial) {
     if ((initial.mode !== "new" && !rights.read) || (initial.mode !== "open" && !rights.create))
       return <p role="alert">没有操作权限</p>;
@@ -91,6 +85,7 @@ export function PrintRoute({
       <PrintDesigner
         key={contextKey}
         initial={initial}
+        fullscreen={platform && initial.mode !== "open"}
         api={api}
         contextKey={contextKey}
         rights={rights}
@@ -116,7 +111,14 @@ export function PrintRoute({
       rights={rights}
       search={search}
       onSearchChange={(next) => void navigate({ to: list, search: next, replace: true })}
-      onCreate={() => void navigate({ to: create, search: {} })}
+      onCreate={() => {
+        if (platform) {
+          const { href } = router.buildLocation({ to: create, search: {} });
+          window.open(href, "_blank", "noopener,noreferrer");
+          return;
+        }
+        void navigate({ to: create, search: {} });
+      }}
       onOpen={(templateId) => void navigate({ to: detail, params: { templateId } })}
       onCopy={({ id, version }) => void navigate({ to: create, search: { sourceId: id, version } })}
     />

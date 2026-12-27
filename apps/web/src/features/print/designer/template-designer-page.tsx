@@ -16,6 +16,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { toast } from "@/lib/toast";
+import { cn } from "@/lib/utils";
 import { clearPrintQueries, invalidatePrintQueries, printKeys } from "@/services/print-query";
 import { DesignerCanvas } from "./designer-canvas";
 import type { DesignerHandle } from "./designer-loader";
@@ -26,7 +27,11 @@ import { TableMappings } from "./table-mappings";
 import { TemplateSettings } from "./template-settings";
 import { TemplateSwitcher } from "./template-switcher";
 import { type DesignSessionOptions, useDesignSession } from "./use-design-session";
-export type DesignerPageProps = DesignSessionOptions & { contextKey: string; onBack: () => void };
+export type DesignerPageProps = DesignSessionOptions & {
+  contextKey: string;
+  fullscreen?: boolean;
+  onBack: () => void;
+};
 type Action = "save" | "leave" | "switch";
 export function TemplateDesignerPage(props: DesignerPageProps) {
   const { contextKey, api, rights, onBack } = props;
@@ -49,7 +54,7 @@ export function TemplateDesignerPage(props: DesignerPageProps) {
   const view = mode === "view";
   const mobile = useIsMobile();
   const canvas = useRef<DesignerHandle>(null);
-  const [open, setOpen] = useState(!mobile);
+  const [open, setOpen] = useState(true);
   const [settings, setSettings] = useState(false);
   const [preview, setPreview] = useState<PrintDraft>();
   const [confirm, setConfirm] = useState<Action>();
@@ -62,11 +67,11 @@ export function TemplateDesignerPage(props: DesignerPageProps) {
   useEffect(() => () => clearPrintQueries(client, contextKey), [client, contextKey]);
   useEffect(() => {
     if (!revision) return;
-    setSettings(mode === "new");
+    setSettings(false);
     setProblem("");
     setPreview(undefined);
-    if (mobile) setOpen(false);
-  }, [revision, mobile, mode]);
+    if (mobile && revision > 1) setOpen(false);
+  }, [revision, mobile]);
   const catalog = useQuery({
     queryKey: printKeys.fields(contextKey, draft.sceneCode),
     queryFn: ({ signal }) => api.fields(draft.sceneCode, signal),
@@ -137,19 +142,24 @@ export function TemplateDesignerPage(props: DesignerPageProps) {
   );
   const pending = session.pending || blocked;
   return (
-    <main className="flex h-[calc(100dvh-9rem)] min-h-[32rem] min-w-0 flex-col gap-3">
+    <main
+      className={cn(
+        "flex min-h-[32rem] min-w-0 flex-col gap-3",
+        props.fullscreen ? "h-dvh bg-background p-3" : "h-[calc(100dvh-9rem)]",
+      )}
+    >
       <header className="flex flex-wrap items-center gap-2">
         <Button size="icon" variant="ghost" aria-label="返回" onClick={onBack}>
           <ArrowLeft />
         </Button>
         <Button
-          size="icon"
-          variant="outline"
-          aria-label="模板和业务字段"
+          variant={open ? "secondary" : "outline"}
+          title={open ? "收起工具箱" : "查看模板、字段和映射"}
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
           <PanelLeft />
+          工具箱
         </Button>
         <div className="min-w-32 flex-1">
           <h1 className="truncate text-lg font-semibold">{draft.name || "新增打印模板"}</h1>
@@ -213,18 +223,25 @@ export function TemplateDesignerPage(props: DesignerPageProps) {
           {issues.length} 项需检查 · {issues[0]?.component} {issues[0]?.reason}
         </Button>
       )}
-      <div className="flex min-h-0 flex-1 gap-3" inert={saving || loading}>
+      <div className="@container relative flex min-h-0 flex-1 gap-3" inert={saving || loading}>
         {mobile ? (
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetContent side="left" className="p-4">
               <SheetHeader>
-                <SheetTitle>模板和业务字段</SheetTitle>
+                <SheetTitle>工具箱</SheetTitle>
               </SheetHeader>
               {sidebar}
             </SheetContent>
           </Sheet>
         ) : (
-          open && <aside className="w-80 max-w-[36%] shrink-0">{sidebar}</aside>
+          open && (
+            <aside
+              aria-label="工具箱"
+              className="absolute inset-y-0 left-0 z-10 w-80 shrink-0 rounded-md border bg-background p-3 shadow-lg @min-[1100px]:static @min-[1100px]:border-0 @min-[1100px]:p-0 @min-[1100px]:shadow-none"
+            >
+              {sidebar}
+            </aside>
+          )
         )}
         <div className="min-w-0 flex-1">
           {view ? (
