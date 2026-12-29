@@ -42,7 +42,7 @@ function identifier(text: string) {
 }
 
 /** 解析有限的 pdfme 表达式。字段只经 Scope 读取，不执行脚本或任意属性访问。 */
-function compileExpression(source: string) {
+export function compileExpression(source: string) {
   if (source.length > 512) throw Error("单个公式不能超过 512 个字符");
   const tokens =
     source.match(

@@ -1,12 +1,14 @@
 import {
+  type ColumnBinding,
   diffBindings,
   type FieldBindings,
   type PrintComponent,
   type PrintDraft,
 } from "@xpense/shared";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Field, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel, FieldSet } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -15,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { IssueList, type PanelProps } from "./field-reference";
+import { FormulaColumn } from "./formula-column";
 
 type Binding = FieldBindings["tables"][string];
 const tablesOf = (d: PrintDraft) => d.template.schemas.flat().filter((c) => c.type === "table");
@@ -90,11 +93,19 @@ export function reconcileDraft(
   }
   return { ...next, fieldBindings: { tables }, isDefault: scene ? false : next.isDefault };
 }
-function Mapping({ component, session, fields }: PanelProps & { component: PrintComponent }) {
+function Mapping({
+  component,
+  session,
+  fields,
+  issues,
+}: PanelProps & { component: PrintComponent }) {
   const { draft, change } = session;
   const tables = draft.fieldBindings.tables;
   const name = component.name,
     head = headers(component);
+  const id = useId();
+  const tableIssues = issues.filter((issue) => !issue.column || issue.column > head.length);
+  const sourceErrorId = tableIssues.length ? `${id}-source-error` : undefined;
   const binding = Object.hasOwn(tables, name) ? tables[name] : undefined;
   const choices = fields.filter((f) => f.type === "table");
   const source = choices.find((f) => f.code === binding?.dataSource);
@@ -104,13 +115,13 @@ function Mapping({ component, session, fields }: PanelProps & { component: Print
     change({ ...draft, fieldBindings: { tables: { ...tables, [name]: value } } });
   }
   const verify = binding?.needsConfirmation || !equal(head, binding?.confirmedHeaders);
-  function choose(index: number, code: string) {
+  function choose(index: number, code: ColumnBinding) {
     if (!binding || !source) return;
     const columns = head.map((_, i) => (i === index ? code : (binding.columns[i] ?? "")));
-    const checked = [...new Set([...confirmed, index])];
+    const checked = verify ? [...new Set([...confirmed, index])] : head.map((_, i) => i);
     const done =
       (!verify || checked.length === head.length) &&
-      columns.every((k) => source.columns.some((f) => f.code === k));
+      columns.every((k) => typeof k !== "string" || source.columns.some((f) => f.code === k));
     setConfirmed(checked);
     update({
       ...binding,
@@ -137,7 +148,12 @@ function Mapping({ component, session, fields }: PanelProps & { component: Print
             });
           }}
         >
-          <SelectTrigger aria-label={`${name}数据源`} className="w-full">
+          <SelectTrigger
+            aria-label={`${name}数据源`}
+            aria-describedby={sourceErrorId}
+            aria-invalid={!!sourceErrorId}
+            className="w-full"
+          >
             <SelectValue placeholder={binding?.dataSource || "选择数据源"} />
           </SelectTrigger>
           <SelectContent>
@@ -148,6 +164,13 @@ function Mapping({ component, session, fields }: PanelProps & { component: Print
             ))}
           </SelectContent>
         </Select>
+        <FieldError
+          id={sourceErrorId}
+          className="text-xs leading-5"
+          errors={tableIssues.map(({ reason, column }) => ({
+            message: column ? `第${column}列 · ${reason}` : reason,
+          }))}
+        />
       </Field>
       {binding && (
         <p className="text-muted-foreground break-words">
@@ -155,20 +178,71 @@ function Mapping({ component, session, fields }: PanelProps & { component: Print
         </p>
       )}
       {head.map((title, i) => {
+        const reasons = issues
+          .filter((issue) => issue.column === i + 1)
+          .map((issue) => issue.reason);
+        const errorId = reasons.length ? `${id}-error-${i}` : undefined;
         const code = binding?.columns[i] ?? "";
-        const valid = source?.columns.some((f) => f.code === code);
+        const kind = typeof code === "string" ? "field" : code.type;
+        const valid = typeof code !== "string" || source?.columns.some((f) => f.code === code);
         const label = `第${i + 1}列 · ${title}`;
+        function setKind(next: string) {
+          if (!binding || kind === next) return;
+          if (next === "field") choose(i, "");
+          if (next === "constant") choose(i, { type: "constant", value: "" });
+          if (next === "formula") {
+            let n = i + 1;
+            while (
+              binding.columns.some(
+                (c) => typeof c !== "string" && c.type === "formula" && c.code === `calc${n}`,
+              )
+            )
+              n++;
+            choose(i, {
+              type: "formula",
+              code: `calc${n}`,
+              expression: typeof code === "string" && valid ? `{${code}}` : "",
+              precision: null,
+              emptyValue: "dash",
+            });
+          }
+        }
         return (
-          <Field key={label}>
-            <FieldLabel>{label}</FieldLabel>
-            <div className="flex gap-1">
+          <FieldSet
+            key={label}
+            aria-label={label}
+            aria-describedby={errorId}
+            className={
+              kind !== "formula" && verify && !locked
+                ? "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"
+                : "block space-y-2"
+            }
+          >
+            <div className="col-span-full flex items-center justify-between gap-2">
+              <span className="min-w-0 break-words font-medium">{label}</span>
+              <Select value={kind} disabled={!source || locked} onValueChange={setKind}>
+                <SelectTrigger
+                  size="sm"
+                  aria-label={`${label}取值方式`}
+                  className="shrink-0 text-xs"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="field">字段映射</SelectItem>
+                  <SelectItem value="formula">自定义公式</SelectItem>
+                  <SelectItem value="constant">固定内容</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {typeof code === "string" ? (
               <Select
                 disabled={!source || locked}
                 value={valid ? code : ""}
                 onValueChange={(v) => choose(i, v)}
               >
-                <SelectTrigger aria-label={label} className="min-w-0 flex-1">
-                  <SelectValue placeholder={code || "请选择业务字段"} />
+                <SelectTrigger aria-label={label} className="w-full min-w-0">
+                  <SelectValue className="truncate" placeholder={code || "请选择业务字段"} />
                 </SelectTrigger>
                 <SelectContent>
                   {source?.columns.map((f) => (
@@ -178,18 +252,47 @@ function Mapping({ component, session, fields }: PanelProps & { component: Print
                   ))}
                 </SelectContent>
               </Select>
-              {verify && !locked && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={!valid || confirmed.includes(i)}
-                  onClick={() => choose(i, code)}
-                >
-                  {confirmed.includes(i) ? "已确认" : "确认"}
-                </Button>
-              )}
-            </div>
-          </Field>
+            ) : code.type === "constant" ? (
+              <Input
+                aria-label={`${label}固定内容`}
+                disabled={locked || !source}
+                maxLength={2048}
+                placeholder="输入每行显示的内容"
+                value={code.value}
+                onChange={(e) => choose(i, { ...code, value: e.target.value })}
+              />
+            ) : (
+              binding && (
+                <FormulaColumn
+                  label={label}
+                  index={i}
+                  scene={draft.sceneCode}
+                  reasons={reasons}
+                  formula={code}
+                  binding={binding}
+                  fields={fields}
+                  locked={locked || !source}
+                  change={(value) => choose(i, value)}
+                />
+              )
+            )}
+            {verify && !locked && (
+              <Button
+                variant="outline"
+                size="sm"
+                className={kind !== "formula" ? "h-9" : undefined}
+                disabled={!valid || confirmed.includes(i)}
+                onClick={() => choose(i, code)}
+              >
+                {confirmed.includes(i) ? "已确认" : "确认"}
+              </Button>
+            )}
+            <FieldError
+              id={errorId}
+              className="col-span-full text-xs leading-5"
+              errors={reasons.map((message) => ({ message }))}
+            />
+          </FieldSet>
         );
       })}
     </section>
@@ -201,13 +304,14 @@ export function TableMappings(props: PanelProps) {
     issues,
   } = props;
   const components = tablesOf(draft);
+  const remaining = issues.filter((issue) => !components.some((c) => c.name === issue.component));
   return (
     <div className="space-y-4 break-words">
-      <IssueList issues={issues} />
       {!components.length && <p className="text-sm text-muted-foreground">画布中还没有表格</p>}
       {components.map((component) => (
         <Mapping
           {...props}
+          issues={issues.filter((issue) => issue.component === component.name)}
           component={component}
           key={JSON.stringify([component, draft.sceneCode])}
         />
@@ -228,6 +332,7 @@ export function TableMappings(props: PanelProps) {
             移除失效映射 · {name}
           </Button>
         ))}
+      {remaining.length > 0 && <IssueList issues={remaining} />}
     </div>
   );
 }

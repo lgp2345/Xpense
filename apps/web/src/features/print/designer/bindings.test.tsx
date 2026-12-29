@@ -98,3 +98,113 @@ it("只读文本示例使用实际的表格组件名和映射列序号", async (
   );
   await screen.findByText(/已复制/);
 });
+
+it("映射面板可插入字段试算并复制计算列汇总，重排列时保留公式", async () => {
+  const { default: userEvent } = await import("@testing-library/user-event");
+  const user = userEvent.setup();
+  const seed = standardTemplates().find((s) => s.draft.sceneCode === "rental.bill.collection");
+  if (!seed) throw Error("缺少模板");
+  let current = structuredClone(seed.draft);
+  const table = current.template.schemas.flat().find((c) => c.type === "table");
+  if (!table || !Array.isArray(table.head)) throw Error("缺少表格");
+  const binding = current.fieldBindings.tables[table.name];
+  if (!binding) throw Error("缺少映射");
+  binding.dataSource = "meterItems";
+  table.head = ["费用", "差值"];
+  binding.confirmedHeaders = ["费用", "差值"];
+  binding.columns = ["feeName", "quantity"];
+  const props = () => ({
+    fields: fieldsFor(current.sceneCode),
+    issues: inspectDraft(current),
+    session: {
+      draft: current,
+      change: (d: typeof current) => {
+        current = d;
+      },
+    } as DesignSession,
+  });
+  const panel = () => <TableMappings {...props()} />;
+  const view = render(panel());
+  async function select(label: string, value: RegExp) {
+    await user.click(screen.getByRole("combobox", { name: `第2列 · 差值${label}` }));
+    await user.click(await screen.findByRole("option", { name: value }));
+    view.rerender(panel());
+  }
+  await select("取值方式", /自定义公式/);
+  const help = screen.getByRole("button", { name: "第2列 · 差值计算编码说明" });
+  await user.hover(help);
+  expect(await screen.findByRole("tooltip")).toHaveTextContent("{difference * unitPrice}");
+  await user.unhover(help);
+  const edit = (label: string, value: string) => {
+    fireEvent.change(screen.getByLabelText(`第2列 · 差值${label}`), { target: { value } });
+    view.rerender(panel());
+  };
+  edit("计算编码", "difference");
+  edit("计算公式", "");
+  await select("插入字段", /本期读数/);
+  expect(screen.getByLabelText("第2列 · 差值计算公式")).toHaveValue("{currentReading}");
+  const area = screen.getByLabelText<HTMLTextAreaElement>("第2列 · 差值计算公式");
+  area.setSelectionRange(3, 3);
+  await select("插入字段", /上期读数/);
+  expect(area).toHaveValue("{currentReading previousReading}");
+  expect(screen.queryByText(/请选择运算符/)).toBeNull();
+  expect(screen.queryByRole("button", { name: /^(减|撤销|清空|四舍五入)$/ })).toBeNull();
+  edit("计算公式", "{currentReading - previousReading}");
+  await select("小数位", /^2 位$/);
+  expect(screen.getByText("10.00")).toBeVisible();
+  expect(screen.getByText("200.00")).toBeVisible();
+  const moved = structuredClone(current);
+  const grid = moved.template.schemas.flat().find((c) => c.type === "table");
+  if (!grid || !Array.isArray(grid.head)) throw Error("缺少表格");
+  grid.head.reverse();
+  expect(reconcileDraft(current, moved).fieldBindings.tables[table.name]?.columns[0]).toMatchObject(
+    { code: "difference", precision: 2 },
+  );
+  view.rerender(<FieldReference {...props()} />);
+  fireEvent.click(screen.getByRole("button", { name: "只读文本公式示例" }));
+  expect(await screen.findByText(/reduce.*row\[1\].*toFixed/)).toBeVisible();
+  view.rerender(panel());
+  await select("取值方式", /固定内容/);
+  edit("固定内容", "吨");
+  expect(current.fieldBindings.tables[table.name]?.columns[1]).toEqual({
+    type: "constant",
+    value: "吨",
+  });
+});
+
+it("映射错误按表格和列定位，显示在对应控件之后，未定位项保留在末尾", () => {
+  const current = structuredClone(draft);
+  const table = current.template.schemas.flat().find((c) => c.type === "table");
+  if (!table || !Array.isArray(table.head)) throw Error("缺少表格");
+  const binding = current.fieldBindings.tables[table.name];
+  if (!binding) throw Error("缺少映射");
+  binding.needsConfirmation = true;
+  const issues = ["第一列提示", "第二列提示", "第一列提示"].map((reason, index) => ({
+    component: table.name,
+    kind: "rebind" as const,
+    column: index === 1 ? 2 : 1,
+    reason,
+  }));
+  render(
+    <TableMappings
+      session={{ draft: current } as DesignSession}
+      fields={fieldsFor(current.sceneCode)}
+      issues={[
+        ...issues,
+        { component: table.name, kind: "rebind", reason: "表格未绑定" },
+        { component: "失效表", kind: "rebind", reason: "未定位提示" },
+      ]}
+    />,
+  );
+  for (const [i, message] of ["第一列提示", "第二列提示"].entries()) {
+    const group = screen.getByRole("group", { name: `第${i + 1}列 · ${table.head[i]}` });
+    expect(group.lastElementChild).toHaveTextContent(message);
+    expect(group.lastElementChild).toHaveAttribute("role", "alert");
+    expect(screen.getAllByText(message)).toHaveLength(1);
+  }
+  const source = screen.getByRole("combobox", { name: `${table.name}数据源` });
+  const error = screen.getByText("表格未绑定");
+  expect(source.closest('[data-slot="field"]')?.lastElementChild).toBe(error);
+  expect(source).toHaveAccessibleDescription("表格未绑定");
+  expect(screen.getByText(/未定位提示/).closest("section")).toBeNull();
+});

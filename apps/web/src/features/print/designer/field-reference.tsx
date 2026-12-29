@@ -29,6 +29,13 @@ export function FieldReference({ fields, session: { draft } }: PanelProps) {
     if (type !== "table" || !/^\p{L}[\p{L}\p{N}_]*$/u.test(name)) continue;
     const binding = draft.fieldBindings.tables[name];
     if (!binding || binding.needsConfirmation) continue;
+    binding.columns.forEach((column, index) => {
+      if (typeof column === "string" || column.type !== "formula" || !column.code) return;
+      examples.push({
+        label: `${name} · ${column.code} 合计`,
+        value: `{${name}.reduce((sum,row) => sum + Number(row[${index}] || 0), 0)${column.precision === null ? "" : `.toFixed(${column.precision})`}}`,
+      });
+    });
     const current = binding.columns.indexOf("currentReading"),
       previous = binding.columns.indexOf("previousReading"),
       amount = binding.columns.indexOf("amount");

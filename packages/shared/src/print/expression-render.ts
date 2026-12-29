@@ -2,11 +2,11 @@ import type { PrintData, PrintDraft } from "./contracts.js";
 import { evaluateText } from "./expression.js";
 import { numeric } from "./expression-values.js";
 import { fieldsFor } from "./fields.js";
-import { required } from "./inputs.js";
+import { required, tableRows } from "./table-columns.js";
 import type { PrintComponent } from "./template-guard.js";
 
 /** 汇总读取映射后的原始行，跳过空表占位行和分页表头。 */
-export function textRenderer(draft: PrintDraft, data: PrintData) {
+export function textRenderer(draft: PrintDraft, data: PrintData, inputs?: Record<string, string>) {
   const fields = new Map(fieldsFor(draft.sceneCode).map((f) => [f.code, f.type]));
   const cache = new Map<string, string[][]>();
   const computed = new Map(
@@ -40,12 +40,11 @@ export function textRenderer(draft: PrintDraft, data: PrintData) {
       if (remainingRows < 0) throw Error("表格公式累计计算不能超过 10 万行");
       const existing = cache.get(name);
       if (existing) return existing;
-      const rows = source.map((row) =>
-        table.columns.map((key) => {
-          const cell = required(row, key);
-          return cell === "—" ? "" : cell;
-        }),
-      );
+      // 使用分页前的同一份结果，空表不计占位行。
+      const serialized = inputs?.[name];
+      const rendered: string[][] =
+        serialized && source.length ? JSON.parse(serialized) : tableRows(draft, data, name);
+      const rows = rendered.map((row) => row.map((cell) => (cell === "—" ? "" : cell)));
       cache.set(name, rows);
       return rows;
     },

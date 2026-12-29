@@ -47,9 +47,22 @@ export const printTemplateSchema = z.strictObject({
   schemas: z.array(z.array(printComponentSchema)).min(1),
 });
 export type PrintTemplate = z.infer<typeof printTemplateSchema>;
+/** 旧模板使用字段编码字符串。公式编码只在当前表格内有效。 */
+const columnBinding = z.union([
+  z.string(),
+  z.strictObject({ type: z.literal("constant"), value: z.string().max(2048) }),
+  z.strictObject({
+    type: z.literal("formula"),
+    code: z.string().max(64),
+    expression: z.string().max(514),
+    precision: z.int().min(0).max(12).nullable(),
+    emptyValue: z.enum(["dash", "blank", "zero"]),
+  }),
+]);
+export type ColumnBinding = z.infer<typeof columnBinding>;
 const tableBinding = z.strictObject({
   dataSource: z.string(),
-  columns: z.array(z.string()),
+  columns: z.array(columnBinding),
   confirmedHeaders: z.array(z.string()),
   needsConfirmation: z.boolean(),
 });

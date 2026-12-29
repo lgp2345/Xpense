@@ -2,6 +2,7 @@ import { valueTypes } from "./component-values.js";
 import type { BindingIssue, PrintDraft } from "./contracts.js";
 import { expressions } from "./expression.js";
 import { type FieldColumn, fieldsFor } from "./fields.js";
+import { columnPlan } from "./table-columns.js";
 import { guardTemplate, type PrintComponent, references, stringArray } from "./template-guard.js";
 
 export function textFields(
@@ -66,10 +67,15 @@ export function resolveFields(d: PrintDraft, issues: BindingIssue[]) {
       for (const i of columnChanges(t.confirmedHeaders, head)) add("表头顺序或列数改变", i);
       if (t.columns.length !== head.length)
         add("映射列数不匹配", Math.min(head.length, t.columns.length) + 1);
-      t.columns.forEach((code, i) => {
-        const column = source.columns.find((f) => f.code === code);
-        if (column) resolved.set(JSON.stringify([c.name, i]), column);
-        else add("列字段不适用于此数据源", i + 1);
+      const plan = columnPlan(d.sceneCode, t);
+      for (const [i, reason] of plan.errors) add(reason, i + 1);
+      t.columns.forEach((column, i) => {
+        const keys =
+          typeof column === "string" ? [column] : [...(plan.formulas.get(i)?.fields ?? [])];
+        for (const key of keys) {
+          const def = source.columns.find((f) => f.code === key) ?? catalog.get(key);
+          if (def && def.type !== "table") resolved.set(JSON.stringify([c.name, i, key]), def);
+        }
       });
       continue;
     }

@@ -221,3 +221,36 @@ it("按映射后的原表汇总一次，页尾和静态层支持只读公式，�
     draw.mockRestore();
   }
 });
+
+it("跨页前完成计算列和整表汇总，重复表头不计入签字区总计", async () => {
+  const d = fixture();
+  const binding = d.fieldBindings.tables.grid;
+  const sign = d.template.schemas.flat().find((c) => c.name === "sign");
+  if (!binding || !sign) throw Error("缺少表格或页尾");
+  binding.columns = [
+    {
+      type: "formula",
+      code: "double",
+      expression: "{rowNumber * 2}",
+      precision: 2,
+      emptyValue: "dash",
+    },
+    "feeName",
+  ];
+  sign.content = "{grid.reduce((s,r)=>s+Number(r[0]),0).toFixed(2)}";
+  const rt = await loadNodeRuntime();
+  const generate = vi.spyOn(rt, "generate");
+  const before = structuredClone(d);
+  const bytes = await renderDocument(rt, d, data("房租".repeat(36)));
+  expect(await rt.pageCount(bytes)).toBe(2);
+  const inputs = generate.mock.calls.map(([job]) => job.inputs[0]);
+  expect(JSON.parse(inputs[0]?.grid ?? "").map((r: string[]) => r[0])).toEqual([
+    "2.00",
+    "4.00",
+    "6.00",
+    "8.00",
+    "10.00",
+  ]);
+  expect(inputs.at(-1)?.sign).toBe("30.00");
+  expect(d).toEqual(before);
+});

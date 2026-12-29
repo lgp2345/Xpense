@@ -58,6 +58,7 @@ export * from "./print/runtime.js";
 export * from "./print/samples.js";
 export * from "./print/scenes.js";
 export * from "./print/standard-templates.js";
+export { previewColumn } from "./print/table-columns.js";
 export {
   type PrintComponent,
   printFontName,

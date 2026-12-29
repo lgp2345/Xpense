@@ -1,11 +1,12 @@
 import { componentValue, listItems, valueTypes } from "./component-values.js";
 import type { PrintData, PrintDraft } from "./contracts.js";
 import { textRenderer } from "./expression-render.js";
-import { required, toInputs } from "./inputs.js";
+import { toInputs } from "./inputs.js";
 import { checkBoxes, type MeasuredBox, overlayPages, planLayout } from "./layout.js";
 import { assertPageLimit, assertPrintLimits } from "./limits.js";
 import { localizeReceipt } from "./receipt-layout.js";
 import type { PrintRuntime, RenderJob } from "./runtime.js";
+import { required } from "./table-columns.js";
 import { type PrintComponent, stringArray } from "./template-guard.js";
 
 const overflowMessage = "内容超出模板范围，请调整版式、开启自动分页或切换模板";
@@ -154,7 +155,7 @@ export async function renderDocument(runtime: PrintRuntime, draft: PrintDraft, d
     data.values.currencyCode,
   );
 
-  const renderText = textRenderer(draft, data);
+  const renderText = textRenderer(draft, data, inputs[0]);
   prepareStaticSchema(plan.body.basePdf.staticSchema ?? [], data, inputs[0], renderText);
 
   const limit = plan.settings.overflow === "limit" ? draft.template.schemas.length : undefined;
