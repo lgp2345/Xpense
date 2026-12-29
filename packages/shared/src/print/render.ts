@@ -1,5 +1,6 @@
 import { componentValue, listItems, valueTypes } from "./component-values.js";
 import type { PrintData, PrintDraft } from "./contracts.js";
+import { textRenderer } from "./expression-render.js";
 import { required, toInputs } from "./inputs.js";
 import { checkBoxes, type MeasuredBox, overlayPages, planLayout } from "./layout.js";
 import { assertPageLimit, assertPrintLimits } from "./limits.js";
@@ -36,7 +37,12 @@ function formattedValue(c: PrintComponent, value: string) {
   }
 }
 
-async function generateChecked(runtime: PrintRuntime, job: RenderJob, limit?: number) {
+async function generateChecked(
+  runtime: PrintRuntime,
+  job: RenderJob,
+  renderText: ReturnType<typeof textRenderer>,
+  limit?: number,
+) {
   // pdfme 的只读表达式会把 0.00 和前导零编号当作数字。只在排版副本中
   // 一次性替换白名单占位符，以普通输入交给原生插件，避免二次解析业务值。
   const raw = job.inputs[0];
@@ -48,12 +54,15 @@ async function generateChecked(runtime: PrintRuntime, job: RenderJob, limit?: nu
       typeof c.content === "string" &&
       c.content.includes("{");
     if (!placeholder && !valueTypes.has(c.type)) continue;
-    const value = c.readOnly
-      ? String(c.content ?? "").replace(
-          /\{([A-Za-z][A-Za-z0-9_]*)\}/g,
-          (_, key: string) => raw[key] ?? "—",
-        )
-      : (raw[c.name] ?? "");
+    const value =
+      placeholder && c.type === "text"
+        ? renderText(c)
+        : c.readOnly
+          ? String(c.content ?? "").replace(
+              /\{([A-Za-z][A-Za-z0-9_]*)\}/g,
+              (_, key: string) => raw[key] ?? "—",
+            )
+          : (raw[c.name] ?? "");
     formatted[c.name] = formattedValue(c, value);
     c.readOnly = false;
   }
@@ -87,6 +96,7 @@ function prepareStaticSchema(
   components: PrintComponent[],
   data: PrintData,
   input: Record<string, string>,
+  renderText: ReturnType<typeof textRenderer>,
 ) {
   // 业务值按原字符串替换一次；仅将物理页码交给 pdfme 求值。
   for (const c of components) {
@@ -114,15 +124,20 @@ function prepareStaticSchema(
       typeof c.content !== "string"
     )
       continue;
-    const paged = /\{(currentPage|totalPages)\}/.test(c.content);
-    c.content = c.content.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (token, code: string) => {
-      if (code === "currentPage" || code === "totalPages") return token;
-      const value = required(data.values, code);
+    const paged = /\{\s*(currentPage|totalPages)\s*\}/.test(c.content);
+    const escapeValue = (value: string) => {
       if (!paged || !value.includes("{")) return value;
-      // 数据中的左花括号是字面量，不能成为第二次解析的表达式。
       input.__literalBrace = "{";
       return value.replaceAll("{", "{__literalBrace}");
-    });
+    };
+    c.content =
+      c.type === "text"
+        ? renderText(c, escapeValue)
+        : c.content.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (token, code: string) =>
+            code === "currentPage" || code === "totalPages"
+              ? token
+              : escapeValue(required(data.values, code)),
+          );
     if (!paged && valueTypes.has(c.type)) c.content = formattedValue(c, c.content);
     c.readOnly = paged;
   }
@@ -139,10 +154,11 @@ export async function renderDocument(runtime: PrintRuntime, draft: PrintDraft, d
     data.values.currencyCode,
   );
 
-  prepareStaticSchema(plan.body.basePdf.staticSchema ?? [], data, inputs[0]);
+  const renderText = textRenderer(draft, data);
+  prepareStaticSchema(plan.body.basePdf.staticSchema ?? [], data, inputs[0], renderText);
 
   const limit = plan.settings.overflow === "limit" ? draft.template.schemas.length : undefined;
-  const body = await generateChecked(runtime, { template: plan.body, inputs }, limit);
+  const body = await generateChecked(runtime, { template: plan.body, inputs }, renderText, limit);
   const pages = overlayPages(plan, body.count);
   if (!pages.length) return body.bytes;
   const footerPaper = structuredClone(draft.template.basePdf);
@@ -156,6 +172,7 @@ export async function renderDocument(runtime: PrintRuntime, draft: PrintDraft, d
       },
       inputs,
     },
+    renderText,
     pages.length,
   );
   return runtime.overlay(

@@ -83,3 +83,18 @@ it("同名表头的原生编辑即使没有可观察差异也须逐列核对，�
     expect(inspectDraft(current)).toHaveLength(i === table.head.length - 1 ? 0 : 1);
   }
 });
+
+it("只读文本示例使用实际的表格组件名和映射列序号", async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+  render(<FieldReference session={{ draft } as DesignSession} issues={[]} fields={[]} />);
+  fireEvent.click(screen.getByRole("button", { name: "只读文本公式示例" }));
+  fireEvent.click(await screen.findByRole("button", { name: /复制.*金额合计公式/ }));
+  const table = draft.template.schemas.flat().find((c) => c.type === "table");
+  if (!table) throw Error("缺少表格");
+  const index = draft.fieldBindings.tables[table.name]?.columns.indexOf("amount");
+  expect(writeText).toHaveBeenCalledWith(
+    `{${table.name}.reduce((sum,row) => sum + Number(row[${index}] || 0), 0).toFixed(2)}`,
+  );
+  await screen.findByText(/已复制/);
+});

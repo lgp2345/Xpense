@@ -5,6 +5,7 @@ import {
   type PrintTemplate,
   printTemplateSchema,
 } from "./contracts.js";
+import { expressions } from "./expression.js";
 import { printPluginNames } from "./plugins.js";
 import { isInlineSvg } from "./svg.js";
 export type PrintComponent = PrintTemplate["schemas"][number][number];
@@ -169,6 +170,12 @@ function componentFailure(c: PrintComponent, fixed = false) {
       c.readOnly
     )
       return "多变量声明或内容无效";
+  } else if (type === "text" && c.readOnly) {
+    try {
+      expressions(content ?? "");
+    } catch (e) {
+      return e instanceof Error ? e.message : "公式无效";
+    }
   } else if (c.readOnly && invalidExpression(content ?? "")) return "只允许使用字段占位符";
   return undefined;
 }

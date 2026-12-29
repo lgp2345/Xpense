@@ -44,7 +44,7 @@ it("拒绝非法资源、表达式及几何", () => {
     { position: { x: -1, y: 1 } },
     { bodyStyles: { fontName: "unknown" } },
     { content: "{foo.bar}" },
-    { content: "{1+2}" },
+    { content: "{1+eval(2)}" },
     { content: "<script>bad()</script>" },
     { style: JSON.parse('{"__proto__":{}}') },
   ]) {
@@ -108,7 +108,7 @@ it("静态层校验固定组件、页码和场景字段，不允许动态表格�
     { name: box.name },
     { type: "image", content: "https://invalid.example/" },
     { type: "table", head: ["金额"], readOnly: false },
-    { content: "{1+1}" },
+    { content: "{1+Function()}" },
     { position: { x: 241, y: 0 } },
     { type: "bad" },
     { __isSplit: true },
@@ -116,5 +116,34 @@ it("静态层校验固定组件、页码和场景字段，不允许动态表格�
   for (const patch of patches) {
     d.template.basePdf.staticSchema = [{ ...fixed, ...patch }];
     expect(inspectDraft(d)[0]?.kind).toBe("fatal");
+  }
+});
+
+it("只读正文和静态层允许算术、条件与金额格式化，继续限制其他组件", () => {
+  const d = draft({ content: "{1+2} {(receivableAmount - receivedAmount).toFixed(2)}" });
+  d.template.basePdf.staticSchema = [
+    {
+      ...box,
+      name: "footer",
+      content: '{Math.round(Number(spaceCount)) > 0 ? "有" : "无"} {currentPage}',
+    },
+  ];
+  expect(inspectDraft(d)).toEqual([]);
+  expect(inspectDraft(draft({ type: "qrcode", content: "{1+2}" }))[0]?.kind).toBe("fatal");
+  expect(inspectDraft(draft({ content: "{unknownAmount + 1}" }))[0]?.kind).toBe("rebind");
+  for (const expr of [
+    "eval(1)",
+    "Math.constructor(1)",
+    "billNote[0]",
+    "globalThis.process",
+    "1;2",
+    "x = 1",
+    "{}.prototype",
+    "a.repeat(100)",
+    "1 +",
+    "1 + 2)",
+    "grid.reduce((s,r)=>s+r.constructor,0)",
+  ]) {
+    expect(inspectDraft(draft({ content: `{${expr}}` }))[0]?.kind, expr).toBe("fatal");
   }
 });

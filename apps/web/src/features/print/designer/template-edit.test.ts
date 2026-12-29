@@ -64,7 +64,7 @@ it("错误 JSON、危险资源、越权配置和非法组件均不能改变原�
       { type: "iframe" },
       { type: "image", content: "https://invalid.example" },
       { rotate: "bad" },
-      { readOnly: true, content: "{1+2}" },
+      { readOnly: true, content: "{1+window.alert()}" },
     ].map((patch) => JSON.stringify({ basePdf, schemas: [[{ ...header, ...patch }]] })),
   ]) {
     await expect(applyTemplateJson(draft, source)).rejects.toThrow();
@@ -146,3 +146,33 @@ it("官网资源占位符需要选择底图或空白 A4，忽略列清单并保�
     applyTemplateJson(draft, JSON.stringify({ basePdf: pdf, schemas: [...schemas, []] })),
   ).rejects.toThrow(/页数/);
 });
+
+it("只读公式经 JSON 导入后可按样例金额模拟打印", async () => {
+  const { draft } = blankDesign();
+  const formula = {
+    ...header,
+    readOnly: true,
+    name: "diff",
+    position: { x: 10, y: 10 },
+    height: 12,
+    content: "{(receivableAmount - receivedAmount).toFixed(2)}",
+  };
+  const imported = await applyTemplateJson(
+    draft,
+    JSON.stringify({ ...draft.template, schemas: [[formula]] }),
+  );
+  const font = await readFile(
+    createRequire(import.meta.url).resolve("@xpense/shared/print/font.otf"),
+  );
+  vi.stubGlobal("fetch", async () => new Response(Uint8Array.from(font)));
+  const draw = vi.spyOn(schemas.text, "pdf");
+  try {
+    const runtime = await loadBrowserRuntime();
+    await renderDocument(runtime, imported, sampleFor(imported.sceneCode, "normal"));
+    expect(draw.mock.calls.find(([p]) => p.schema.name === "diff")?.[0].value).toBe("1450.00");
+    expect(imported.template.schemas[0]?.[0]?.content).toBe(formula.content);
+  } finally {
+    draw.mockRestore();
+    vi.unstubAllGlobals();
+  }
+}, 20000);

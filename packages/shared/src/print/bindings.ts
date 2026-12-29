@@ -1,5 +1,6 @@
 import { valueTypes } from "./component-values.js";
 import type { BindingIssue, PrintDraft } from "./contracts.js";
+import { expressions } from "./expression.js";
 import { type FieldColumn, fieldsFor } from "./fields.js";
 import { guardTemplate, type PrintComponent, references, stringArray } from "./template-guard.js";
 
@@ -33,6 +34,12 @@ export function resolveFields(d: PrintDraft, issues: BindingIssue[]) {
   const components = d.template.schemas.flat();
   const tables = new Set<string>();
   const resolved = new Map<string, FieldColumn | (Omit<FieldColumn, "type"> & { type: "table" })>();
+  const calculated = new Set(
+    components
+      .filter((c) => c.type === "text" && c.readOnly && !catalog.has(c.name))
+      .map((c) => c.name),
+  );
+  const dependencies = new Map<string, string[]>();
   const staticComponents = d.template.basePdf.staticSchema ?? [];
   for (const [index, c] of [...components, ...staticComponents].entries()) {
     const fixed = index >= components.length;
@@ -66,7 +73,33 @@ export function resolveFields(d: PrintDraft, issues: BindingIssue[]) {
       });
       continue;
     }
-    const codes = textFields(c, catalog, fixed);
+    let codes = textFields(c, catalog, fixed);
+    if (c.readOnly && c.type === "text" && typeof c.content === "string") {
+      const fields = new Set<string>();
+      try {
+        for (const expr of expressions(c.content)) {
+          for (const code of expr.fields)
+            fields.add(
+              code === "date" ? "printDate" : code === "dateTime" ? "printDateTime" : code,
+            );
+          for (const [name, indices] of expr.tables) {
+            const table = components.find((item) => item.type === "table" && item.name === name);
+            if (!table || !stringArray(table.head)) add(`找不到表格组件 ${name}`);
+            else
+              for (const i of indices)
+                if (i >= table.head.length) add(`表格 ${name} 没有第 ${i + 1} 列`);
+          }
+        }
+      } catch {
+        // 场景变更时旧草稿可能仍在编辑，语法问题由 guardTemplate 定位。
+        continue;
+      }
+      const refs = [...fields].filter(
+        (code) => calculated.has(code) && code !== "currentPage" && code !== "totalPages",
+      );
+      if (!fixed && refs.length) dependencies.set(c.name, refs);
+      codes = [...fields].filter((code) => !refs.includes(code));
+    }
     if (c.type === "multiVariableText" && typeof c.text === "string") {
       const used = new Set(references(c.text));
       if (
@@ -91,6 +124,28 @@ export function resolveFields(d: PrintDraft, issues: BindingIssue[]) {
       )
         add("只读引用与其他组件名称冲突");
       else resolved.set(JSON.stringify([c.name, code]), field);
+    }
+  }
+  const depths = new Map<string, number>();
+  function depth(key: string, path: Set<string>): number {
+    if (path.has(key) || path.size >= 32) return 33;
+    const cached = depths.get(key);
+    if (cached !== undefined) return cached;
+    path.add(key);
+    const result =
+      1 + Math.max(0, ...(dependencies.get(key) ?? []).map((next) => depth(next, path)));
+    path.delete(key);
+    depths.set(key, result);
+    return result;
+  }
+  for (const key of dependencies.keys()) {
+    if (depth(key, new Set()) > 32) {
+      issues.push({
+        kind: "fatal",
+        component: key,
+        reason: "公式存在循环引用或引用层级超过 32 层",
+      });
+      break;
     }
   }
   for (const name of Object.keys(d.fieldBindings.tables)) {

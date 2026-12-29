@@ -187,3 +187,37 @@ it("静态层随明细自动分页，每张纸只绘制一次且变量不递归"
     draw.mockRestore();
   }
 });
+
+it("按映射后的原表汇总一次，页尾和静态层支持只读公式，保留业务字面量", async () => {
+  const d = fixture(),
+    rt = await loadNodeRuntime();
+  const sign = d.template.schemas.flat().find((c) => c.name === "sign");
+  if (!sign) throw Error("缺少页尾");
+  sign.content = "{grid.reduce((sum,row)=>sum+Number(row[0]),0)}";
+  d.template.basePdf.staticSchema = [
+    {
+      ...sign,
+      name: "calc",
+      position: { x: 5, y: 125 },
+      width: 110,
+      content:
+        "{billNumber} {(receivableAmount-receivedAmount).toFixed(2)} {currentPage}/{totalPages}",
+    },
+  ];
+  const input = data("房租");
+  Object.assign(input.values, {
+    billNumber: "001{1+2}",
+    receivableAmount: "1,100.30",
+    receivedAmount: "100.10",
+  });
+  const draw = vi.spyOn(text, "pdf");
+  try {
+    await renderDocument(rt, d, input);
+    expect(draw.mock.calls.find(([p]) => p.schema.name === "sign")?.[0].value).toBe("15");
+    expect(draw.mock.calls.find(([p]) => p.schema.name === "calc")?.[0].value).toBe(
+      "001{1+2} 1000.20 1/1",
+    );
+  } finally {
+    draw.mockRestore();
+  }
+});

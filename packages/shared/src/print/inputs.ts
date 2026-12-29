@@ -26,6 +26,10 @@ export function toInputs(d: PrintDraft, data: PrintData): [Record<string, string
           ? rows.map((row) => t.columns.map((key) => required(row, key)))
           : [t.columns.map((_, i) => (i ? "" : label))],
       );
+    } else if (c.type === "text" && c.readOnly) {
+      for (const code of textFields(c, catalog)) {
+        if (catalog.has(code)) input[code] = required(data.values, code);
+      }
     } else if (
       ["image", "svg", "signature", "list"].includes(c.type) &&
       typeof c.content === "string"
