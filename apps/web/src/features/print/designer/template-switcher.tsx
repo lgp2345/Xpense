@@ -1,8 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ListQuery } from "@xpense/shared";
+import { FileSearch } from "lucide-react";
 import { useState } from "react";
 import { Pagination } from "@/components/pagination";
 import { Button } from "@/components/ui/button";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import type { ManagementApi } from "@/services/print-api";
 import { printKeys } from "@/services/print-query";
 import { TemplateFilters } from "../templates/template-filters";
@@ -39,7 +47,17 @@ export function TemplateSwitcher({
       ) : isPending ? (
         "正在加载…"
       ) : !data.items.length ? (
-        "暂无模板"
+        <Empty role="status" className="px-3 py-8">
+          <EmptyHeader className="gap-1">
+            <EmptyMedia variant="icon" className="mb-2 text-muted-foreground">
+              <FileSearch aria-hidden="true" className="size-5" />
+            </EmptyMedia>
+            <EmptyTitle className="text-sm font-medium">暂无模板</EmptyTitle>
+            <EmptyDescription className="text-xs leading-5">
+              试试调整筛选条件或重置筛选
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : (
         data.items.map((item) => (
           <div key={item.id} className="flex items-center gap-1">

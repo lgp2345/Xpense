@@ -68,6 +68,8 @@ async function generateChecked(runtime: PrintRuntime, job: RenderJob, limit?: nu
     pages = await runtime.layout(job);
   }
   assertPageLimit(pages.length);
+  if (job.template.backgroundPdf && pages.length !== job.template.schemas.length)
+    throw Error("PDF 底图页数固定，请缩减内容或调整版式");
   if (limit !== undefined && pages.length > limit) throw new Error(overflowMessage);
   for (const page of pages) {
     if (!page.length && !job.template.basePdf.staticSchema?.length)

@@ -137,3 +137,38 @@ it("放弃 JSON 修改保留已应用的静态层，仅在保存时提交完整�
     expect(api.create).toHaveBeenCalledWith(expect.objectContaining({ name: "收款联", template })),
   );
 });
+
+it("底图缺失时等待用户选择，明确选择 A4 后应用原组件", async () => {
+  renderDesigner(true);
+  await screen.findByText("设计画布");
+  const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+  click("JSON");
+  const editor = await screen.findByLabelText("模板 JSON");
+  const schemas = [
+    [
+      {
+        type: "text",
+        name: "No",
+        content: "123",
+        position: { x: 10, y: 25 },
+        width: 50,
+        height: 10,
+      },
+    ],
+  ];
+  fireEvent.change(editor, {
+    target: {
+      value: JSON.stringify({ schemas, columns: ["No"], basePdf: "__PDFME_ASSET__:asset_1" }),
+    },
+  });
+  click("应用到画布");
+  expect(await screen.findByLabelText("补充 PDF 底图")).toBeVisible();
+  click("使用 A4 空白画布");
+  await screen.findByText(/未保存/);
+  click("JSON");
+  const result = await screen.findByLabelText<HTMLTextAreaElement>("模板 JSON");
+  expect(JSON.parse(result.value)).toEqual({
+    basePdf: { width: 210, height: 297, padding: [0, 0, 0, 0] },
+    schemas,
+  });
+});

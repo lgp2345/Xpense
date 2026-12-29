@@ -43,6 +43,7 @@ export * from "./organizations.js";
 export * from "./pagination.js";
 export * from "./personal-bookkeeping.js";
 export * from "./personal-bookkeeping-rules.js";
+export * from "./print/background.js";
 export { diffBindings } from "./print/binding-diff.js";
 export { inspectDraft } from "./print/bindings.js";
 export * from "./print/contracts.js";

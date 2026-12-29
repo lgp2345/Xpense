@@ -6,12 +6,14 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import {
+  assertTemplateLimits,
   type CreateTemplate,
   type DeleteTemplate,
   inspectDraft,
   type PrintDraft,
   printDraftSchema,
   type UpdateTemplate,
+  verifyBackground,
   type WriteResult,
 } from "@xpense/shared";
 import { and, eq, isNull, or, sql } from "drizzle-orm";
@@ -75,6 +77,15 @@ export class TemplateWriteService {
   constructor(private readonly transactions: DatabaseTransactionService) {}
   async write(scope: Scope, cmd: WriteCommand): Promise<WriteResult> {
     authorize(scope, cmd);
+    if ("template" in cmd.input && cmd.input.template.backgroundPdf) {
+      const { PDFDocument } = await import("@pdfme/pdf-lib");
+      try {
+        assertTemplateLimits(cmd.input);
+        await verifyBackground(PDFDocument, cmd.input.template);
+      } catch (e) {
+        throw new BadRequestException(e instanceof Error ? e.message : "PDF 底图无效");
+      }
+    }
     try {
       return await this.transactions.run((tx) => this.apply(tx, scope, cmd));
     } catch (error) {

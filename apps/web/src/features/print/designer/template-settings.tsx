@@ -25,7 +25,11 @@ export function TemplateSettings(props: PanelProps) {
   });
   const { basePdf } = draft.template;
   const fixed = mode === "view" || !rights.update;
-  const paper = basePdf.width === 241 && basePdf.height === 140 ? "横向联单纸" : "自定义纸张";
+  const paper = draft.template.backgroundPdf
+    ? "PDF 底图（尺寸和边距固定）"
+    : basePdf.width === 241 && basePdf.height === 140
+      ? "横向联单纸"
+      : "自定义纸张";
   return (
     <fieldset disabled={mode === "view"} className="space-y-4">
       <Field>
@@ -76,6 +80,7 @@ export function TemplateSettings(props: PanelProps) {
             <Input
               id={`edge${i}`}
               type="number"
+              readOnly={!!draft.template.backgroundPdf}
               min={0}
               step="any"
               value={[basePdf.width, basePdf.height, ...basePdf.padding][i] ?? ""}

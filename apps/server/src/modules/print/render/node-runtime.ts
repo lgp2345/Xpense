@@ -8,8 +8,10 @@ import {
   checkedMeasurement,
   glyphChecker,
   type PrintRuntime,
+  pdfmeTemplate,
   printFontName,
   selectPrintPlugins,
+  verifyBackground,
 } from "@xpense/shared";
 import { overlay } from "./node-overlay.js";
 
@@ -34,7 +36,15 @@ export async function loadNodeRuntime(): Promise<PrintRuntime> {
       ).schemas,
     overlay,
     missingGlyphs: glyphChecker(data),
-    generate: (job) => generate({ ...job, plugins, options: { font } }),
+    generate: async (job) => {
+      await verifyBackground(PDFDocument, job.template);
+      return generate({
+        ...job,
+        template: pdfmeTemplate(job.template),
+        plugins,
+        options: { font },
+      });
+    },
     pageCount: async (pdf) => (await PDFDocument.load(pdf)).getPageCount(),
   };
 }

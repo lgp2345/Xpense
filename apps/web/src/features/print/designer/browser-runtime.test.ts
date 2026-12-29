@@ -98,3 +98,57 @@ it("Vite 可冷启动并解析设计器及其浏览器依赖", async () => {
     await server.close();
   }
 }, 30000);
+
+it("导入的 PDF 底图经设计器读取后可模拟预览并保留背景", async () => {
+  const { PDFDocument, PDFName } = await import("@pdfme/pdf-lib");
+  const { blankDesign } = await import("./design-session");
+  const { applyTemplateJson } = await import("./template-edit");
+  const { mountDesigner } = await import("./designer-loader");
+  const { renderDocument, sampleFor } = await import("@xpense/shared");
+  const doc = await PDFDocument.create();
+  doc.addPage([360, 720]).drawText("Invoice");
+  const basePdf = await doc.saveAsBase64({ dataUri: true });
+  const schemas = [
+    [
+      {
+        name: "title",
+        type: "text",
+        content: "收款单",
+        readOnly: true,
+        position: { x: 10, y: 20 },
+        width: 80,
+        height: 12,
+      },
+    ],
+  ];
+  const draft = await applyTemplateJson(blankDesign().draft, JSON.stringify({ basePdf, schemas }));
+  const font = await readFile(
+    createRequire(import.meta.url).resolve("@xpense/shared/print/font.otf"),
+  );
+  vi.stubGlobal("fetch", async () => new Response(Uint8Array.from(font)));
+  const designer = await mountDesigner(document.createElement("div"), {
+    draft,
+    change: vi.fn(),
+    revision: 1,
+  });
+  try {
+    const current = designer.getDraft();
+    expect(current.template.backgroundPdf).toBe(basePdf);
+    const bytes = await renderDocument(
+      await loadBrowserRuntime(),
+      current,
+      sampleFor(current.sceneCode, "normal"),
+    );
+    const page = (await PDFDocument.load(bytes)).getPage(0);
+    expect(page.getWidth()).toBeCloseTo(360, 1);
+    expect(
+      page.node
+        .Resources()
+        ?.lookup(PDFName.of("XObject"))
+        ?.toString()
+        .match(/\d+ 0 R/g),
+    ).toHaveLength(2);
+  } finally {
+    designer.destroy();
+  }
+}, 20000);

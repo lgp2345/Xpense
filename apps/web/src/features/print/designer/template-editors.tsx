@@ -1,4 +1,4 @@
-import type { PrintDraft } from "@xpense/shared";
+import { type PrintDraft, pdfmeTemplate } from "@xpense/shared";
 import { Braces, Copy, IndentIncrease, Layers } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -16,11 +16,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/lib/toast";
 import { DesignerCanvas } from "./designer-canvas";
 import type { DesignerHandle } from "./designer-loader";
-import { applyStaticSchema, applyTemplateJson, staticCanvas } from "./template-edit";
+import {
+  applyStaticSchema,
+  applyTemplateJson,
+  MissingBackground,
+  staticCanvas,
+} from "./template-edit";
 
 type EditorProps = {
   draft: PrintDraft;
@@ -112,9 +118,10 @@ export function StaticSchemaEditor({ draft, apply, close }: EditorProps) {
 }
 
 export function TemplateJsonEditor({ draft, apply, close }: EditorProps) {
-  const initial = useMemo(() => JSON.stringify(draft.template, null, 2), [draft]);
+  const initial = useMemo(() => JSON.stringify(pdfmeTemplate(draft.template), null, 2), [draft]);
   const [source, setSource] = useState(initial);
   const [error, setError] = useState("");
+  const [missing, setMissing] = useState(false);
   const [busy, setBusy] = useState(false);
   const discard = useDiscard(source !== initial, close);
   const gutter = useRef<HTMLPreElement>(null);
@@ -127,15 +134,17 @@ export function TemplateJsonEditor({ draft, apply, close }: EditorProps) {
     [source],
   );
   function update(value: string) {
+    setMissing(false);
     setSource(value);
     setError("");
   }
-  async function commit(format = false) {
+  async function commit(format = false, choice?: File | "blank") {
     setBusy(true);
     try {
       if (format) update(JSON.stringify(JSON.parse(source), null, 2));
-      else apply(await applyTemplateJson(draft, source));
+      else apply(await applyTemplateJson(draft, source, choice));
     } catch (e) {
+      if (e instanceof MissingBackground) setMissing(true);
       if (e instanceof SyntaxError) {
         const at = e.message.match(/line (\d+) column (\d+)/);
         setError(
@@ -217,6 +226,28 @@ export function TemplateJsonEditor({ draft, apply, close }: EditorProps) {
             />
           </div>
         </div>
+        {missing && (
+          <div className="flex flex-wrap items-center gap-2 rounded-md border p-3">
+            <p className="w-full text-sm text-muted-foreground">
+              选择原 PDF 后自动应用。使用 A4 空白画布仅保留组件和原坐标，不含底图。
+            </p>
+            <Input
+              type="file"
+              accept="application/pdf,.pdf"
+              aria-label="补充 PDF 底图"
+              disabled={busy}
+              className="min-w-0 flex-1 basis-52"
+              onChange={(e) => {
+                const file = e.currentTarget.files?.[0];
+                e.currentTarget.value = "";
+                if (file) void commit(false, file);
+              }}
+            />
+            <Button variant="outline" disabled={busy} onClick={() => void commit(false, "blank")}>
+              使用 A4 空白画布
+            </Button>
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-end gap-2">
           {error ? (
             <p role="alert" className="mr-auto min-w-0 break-all text-destructive text-sm">
@@ -230,9 +261,11 @@ export function TemplateJsonEditor({ draft, apply, close }: EditorProps) {
           <Button variant="outline" onClick={discard.cancel} disabled={busy}>
             取消
           </Button>
-          <Button disabled={busy} onClick={() => void commit()}>
-            应用到画布
-          </Button>
+          {!missing && (
+            <Button disabled={busy} onClick={() => void commit()}>
+              应用到画布
+            </Button>
+          )}
         </div>
         {discard.dialog}
       </DialogContent>

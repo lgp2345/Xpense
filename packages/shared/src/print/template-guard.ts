@@ -178,6 +178,8 @@ export function guardTemplate(d: PrintDraft): BindingIssue[] {
   const names = new Set<string>();
   if (!printTemplateSchema.safeParse(d.template).success)
     return [{ kind: "fatal", component: "template", reason: "底稿或组件结构不合法" }];
+  if (d.template.backgroundPdf && d.template.basePdf.staticSchema?.length)
+    issues.push({ kind: "fatal", component: "basePdf", reason: "PDF 底图不支持叠加静态层" });
   const {
     width,
     height,

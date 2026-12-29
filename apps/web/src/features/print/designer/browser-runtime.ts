@@ -3,10 +3,12 @@ import {
   checkedMeasurement,
   glyphChecker,
   type PrintRuntime,
+  pdfmeTemplate,
   printFontName,
   printPluginLabels,
   printPluginNames,
   selectPrintPlugins,
+  verifyBackground,
 } from "@xpense/shared";
 
 async function loadFont() {
@@ -49,7 +51,15 @@ export async function loadBrowserRuntime(): Promise<PrintRuntime> {
       ).schemas,
     overlay,
     missingGlyphs: glyphChecker(data),
-    generate: (job) => generate({ ...job, plugins, options: { font } }),
+    generate: async (job) => {
+      await verifyBackground(PDFDocument, job.template);
+      return generate({
+        ...job,
+        template: pdfmeTemplate(job.template),
+        plugins,
+        options: { font },
+      });
+    },
     pageCount: async (pdf) => (await PDFDocument.load(pdf)).getPageCount(),
   };
 }

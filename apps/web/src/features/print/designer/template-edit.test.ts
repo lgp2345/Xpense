@@ -108,3 +108,41 @@ it("Playground 全部原生组件均能从静态画布返回、导出和重新�
     vi.unstubAllGlobals();
   }
 }, 20000);
+
+it("官网资源占位符需要选择底图或空白 A4，忽略列清单并保留原布局", async () => {
+  const { draft } = blankDesign();
+  const schemas = [[{ ...header, name: "No", content: "123", position: { x: 134.16, y: 30.24 } }]];
+  const source = JSON.stringify({
+    basePdf: "__PDFME_ASSET__:asset_1",
+    columns: ["No"],
+    pdfmeVersion: "6.2.8",
+    schemas,
+  });
+  await expect(applyTemplateJson(draft, source)).rejects.toThrow(/补充 PDF/);
+  const blank = await applyTemplateJson(draft, source, "blank");
+  expect(blank.template).toEqual({
+    basePdf: { width: 210, height: 297, padding: [0, 0, 0, 0] },
+    schemas,
+  });
+  const { PDFDocument } = await import("@pdfme/pdf-lib");
+  const doc = await PDFDocument.create();
+  doc.addPage([612, 792]).drawText("invoice");
+  const pdf = await doc.saveAsBase64({ dataUri: true });
+  const linked = await applyTemplateJson(
+    draft,
+    source,
+    new File([Uint8Array.from(await doc.save())], "form.pdf", { type: "application/pdf" }),
+  );
+  expect(linked.template.basePdf).toMatchObject({ width: 215.9, height: 279.4 });
+  expect(linked.template.backgroundPdf).toMatch(/^data:application\/pdf;base64,/);
+  const direct = await applyTemplateJson(draft, JSON.stringify({ basePdf: pdf, schemas }));
+  expect(direct.template.backgroundPdf).toBe(pdf);
+  for (const basePdf of ["https://example.org/form.pdf", "data:application/pdf;base64,JVBERi0x"]) {
+    await expect(applyTemplateJson(draft, JSON.stringify({ basePdf, schemas }))).rejects.toThrow(
+      /PDF/,
+    );
+  }
+  await expect(
+    applyTemplateJson(draft, JSON.stringify({ basePdf: pdf, schemas: [...schemas, []] })),
+  ).rejects.toThrow(/页数/);
+});

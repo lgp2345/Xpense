@@ -173,15 +173,19 @@ export function TemplateDesignerPage(props: DesignerPageProps) {
         </div>
         {!view && (
           <>
-            <Button
-              variant="outline"
-              disabled={saving || loading}
-              onClick={() => edit("static")}
-              title="Static schema · 编辑每页重复显示的内容"
-            >
-              <Layers />
-              静态层
-            </Button>
+            {draft.template.backgroundPdf ? (
+              <span className="text-xs text-muted-foreground">PDF 底图 · 固定页数</span>
+            ) : (
+              <Button
+                variant="outline"
+                disabled={saving || loading}
+                onClick={() => edit("static")}
+                title="Static schema · 编辑每页重复显示的内容"
+              >
+                <Layers />
+                静态层
+              </Button>
+            )}
             <Button
               variant="outline"
               disabled={saving || loading}

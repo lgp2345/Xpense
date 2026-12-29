@@ -33,6 +33,11 @@ const printComponentSchema = z
 
 /** 正文按页保存，静态层由 pdfme 在每个物理页面绘制一次。 */
 export const printTemplateSchema = z.strictObject({
+  backgroundPdf: z
+    .string()
+    .max(1048576)
+    .regex(/^data:application\/pdf;base64,JVBERi0[A-Za-z0-9+/]*={0,2}$/)
+    .optional(),
   basePdf: z.strictObject({
     width: size,
     height: size,

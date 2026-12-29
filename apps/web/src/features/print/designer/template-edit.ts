@@ -3,7 +3,9 @@ import {
   inspectDraft,
   type PrintDraft,
   type PrintTemplate,
+  pdfmeTemplate,
   printTemplateSchema,
+  readBackground,
 } from "@xpense/shared";
 import { reconcileDraft } from "./table-mappings";
 
@@ -13,16 +15,59 @@ function validateLayout(draft: PrintDraft) {
   if (issue) throw Error(`${issue.component}：${issue.reason}`);
 }
 
-/** 仅替换 pdfme 版式。名称、场景、页尾及业务列映射由原草稿管理。 */
-export async function applyTemplateJson(draft: PrintDraft, source: string) {
+export class MissingBackground extends Error {
+  constructor() {
+    super("模板仅包含底图引用，请补充 PDF 或选择空白画布");
+  }
+}
+
+async function fileData(file: File) {
+  if (file.size > 786432) throw Error("PDF 太大，编码后的完整模板不能超过 1 MiB");
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(Error("读取文件失败，请重新选择 PDF"));
+    reader.onload = () =>
+      resolve(`data:application/pdf;base64,${String(reader.result).split(",")[1]}`);
+    reader.readAsDataURL(file);
+  });
+}
+
+/** 仅消费官网版式元数据，业务设置仍由当前草稿管理。 */
+export async function applyTemplateJson(
+  draft: PrintDraft,
+  source: string,
+  choice?: File | "blank",
+) {
   const raw: unknown = JSON.parse(source);
-  if (
-    raw &&
-    typeof raw === "object" &&
-    "pdfmeVersion" in raw &&
-    typeof raw.pdfmeVersion === "string"
-  )
-    Reflect.deleteProperty(raw, "pdfmeVersion");
+  if (raw && typeof raw === "object") {
+    if ("pdfmeVersion" in raw && typeof raw.pdfmeVersion === "string")
+      Reflect.deleteProperty(raw, "pdfmeVersion");
+    if (
+      "columns" in raw &&
+      Array.isArray(raw.columns) &&
+      raw.columns.every((v) => typeof v === "string")
+    )
+      Reflect.deleteProperty(raw, "columns");
+    if ("backgroundPdf" in raw) throw Error("请通过 basePdf 指定 PDF 底图");
+    if ("basePdf" in raw && typeof raw.basePdf === "string") {
+      const ref = /^__PDFME_ASSET__:[\w.-]+$/.test(raw.basePdf);
+      if (ref && !choice) throw new MissingBackground();
+      if (ref && choice === "blank")
+        raw.basePdf = { width: 210, height: 297, padding: [0, 0, 0, 0] };
+      else {
+        let data = ref && choice && choice !== "blank" ? await fileData(choice) : raw.basePdf;
+        if (data.startsWith("JVBERi0")) data = `data:application/pdf;base64,${data}`;
+        const { PDFDocument } = await import("@pdfme/pdf-lib");
+        const size = await readBackground(
+          PDFDocument,
+          data,
+          "schemas" in raw && Array.isArray(raw.schemas) ? raw.schemas.length : 0,
+        );
+        raw.basePdf = { ...size, padding: [0, 0, 0, 0] };
+        Object.assign(raw, { backgroundPdf: data });
+      }
+    }
+  }
   const parsed = printTemplateSchema.safeParse(raw);
   if (!parsed.success) {
     const path = parsed.error.issues[0]?.path.join(".");
@@ -32,7 +77,7 @@ export async function applyTemplateJson(draft: PrintDraft, source: string) {
   validateLayout(next);
   const { checkTemplate } = await import("@pdfme/common");
   try {
-    checkTemplate(next.template);
+    checkTemplate(pdfmeTemplate(next.template));
   } catch {
     throw Error("组件属性不符合 pdfme 模板格式，请检查旋转角度、透明度和必填设置");
   }

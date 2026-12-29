@@ -28,11 +28,15 @@ export function FooterSettings({ session: { draft, change, mode } }: PanelProps)
   return (
     <fieldset disabled={mode === "view"} className="space-y-3 border-t pt-4">
       <h3 className="font-medium">分页和页尾</h3>
-      <Toggle
-        label="内容溢出时自动分页（关闭后限制打印）"
-        value={settings.overflow === "auto"}
-        set={(v) => update({ overflow: v ? "auto" : "limit" })}
-      />
+      {draft.template.backgroundPdf ? (
+        <p className="text-sm text-muted-foreground">PDF 底图不自动增页，内容溢出时请调整版式。</p>
+      ) : (
+        <Toggle
+          label="内容溢出时自动分页（关闭后限制打印）"
+          value={settings.overflow === "auto"}
+          set={(v) => update({ overflow: v ? "auto" : "limit" })}
+        />
+      )}
       <Toggle
         label="续页重复表头"
         value={settings.repeatHead}

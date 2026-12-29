@@ -1,4 +1,4 @@
-import { type PrintDraft, printTemplateSchema } from "@xpense/shared";
+import { type PrintDraft, pdfmeTemplate, printTemplateSchema } from "@xpense/shared";
 import { loadDesigner } from "./browser-runtime";
 import { reconcileDraft } from "./table-mappings";
 import type { DesignSession } from "./use-design-session";
@@ -20,11 +20,20 @@ export async function mountDesigner(
   let draft = current.draft;
   let syncing = false;
   let disposed = false;
-  const designer = mount({ domContainer: host, template: structuredClone(draft.template) });
+  const designer = mount({
+    domContainer: host,
+    template: structuredClone(pdfmeTemplate(draft.template)),
+  });
   function read(input: ReturnType<typeof designer.getTemplate>, event = false) {
     // pdfme 新增组件会带有 dynamicFontSize: undefined 等可选属性，按实际保存的 JSON 校验。
     const template = printTemplateSchema.parse(
-      JSON.parse(JSON.stringify({ basePdf: input.basePdf, schemas: input.schemas })),
+      JSON.parse(
+        JSON.stringify({
+          backgroundPdf: draft.template.backgroundPdf,
+          basePdf: draft.template.backgroundPdf ? draft.template.basePdf : input.basePdf,
+          schemas: input.schemas,
+        }),
+      ),
     );
     const identical = JSON.stringify(template) === JSON.stringify(draft.template);
     if (identical && !event) return draft;
@@ -53,7 +62,7 @@ export async function mountDesigner(
       if (!changed || disposed || !printTemplateSchema.safeParse(draft.template).success) return;
       syncing = true;
       try {
-        designer.updateTemplate(structuredClone(draft.template));
+        designer.updateTemplate(structuredClone(pdfmeTemplate(draft.template)));
       } finally {
         syncing = false;
       }
