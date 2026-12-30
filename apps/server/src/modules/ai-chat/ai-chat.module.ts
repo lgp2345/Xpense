@@ -25,10 +25,11 @@ import { ChatTaskRepository } from "./chat-task.repository.js";
 import { ChatTaskService } from "./chat-task.service.js";
 import { ChatTraceService } from "./chat-trace.service.js";
 import { ContractActions } from "./contract-actions.js";
+import { MyUsageController } from "./my-usage.controller.js";
 import { RentalChatToolsService } from "./rental-chat-tools.service.js";
 @Module({
   imports: [AiBillingModule, PersonalBookkeepingModule, AuthModule, IamModule, RentalModule],
-  controllers: [ChatTaskController, AiChatController, ChatStreamController],
+  controllers: [MyUsageController, ChatTaskController, AiChatController, ChatStreamController],
   providers: [
     ChatTraceService,
     ChatRetentionService,

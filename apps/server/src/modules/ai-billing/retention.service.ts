@@ -99,7 +99,7 @@ export class RetentionService {
  and d.provider=mc.provider and d.model=mc.model and d.status=mc.status
  and d.price_version_id is not distinct from mc.price_version_id and d.beijing_date=to_char(mc.called_at at time zone 'Asia/Shanghai','YYYY-MM-DD')
 ) order by d.beijing_date,d.model,d.provider,d.status for share`);
-      const groups = await snapshot();
+      const groups = (await snapshot()) as Record<string, unknown>[];
       if (!groups.length) throw Error("调用缺少永久汇总");
       const deleted = await tx.delete(c).where(inArray(c.id, ids)).returning({ id: c.id });
       if (deleted.length !== ids.length) throw Error("清理笔数不一致");
