@@ -1,4 +1,4 @@
-import type { MenuType } from "@xpense/shared";
+import { aiBillingPermissions, canOpenAiQuotaMenu, type MenuType } from "@xpense/shared";
 
 export type MenuTreeNode = {
   id: number;
@@ -180,6 +180,21 @@ export function findNavigationAncestor(
   return null;
 }
 
+export function hasMenuPermission(
+  node: MenuTreeNode,
+  permissionCodes: ReadonlySet<string>,
+): boolean {
+  if (
+    node.type === "menu" &&
+    node.routeKey === "AiQuotas" &&
+    node.isExternal === false &&
+    node.permissionCode === "ai_quotas:read"
+  ) {
+    return canOpenAiQuotaMenu(aiBillingPermissions.filter((key) => permissionCodes.has(key)));
+  }
+  return node.permissionCode !== null && permissionCodes.has(node.permissionCode);
+}
+
 export function buildAuthorizedMenuTree(
   nodes: readonly MenuTreeNode[],
   options: BuildAuthorizedMenuTreeOptions,
@@ -192,8 +207,7 @@ export function buildAuthorizedMenuTree(
   for (const node of organizationNodes) {
     if (
       !isNavigationEligibleWithIndexes(node, indexes.byId) ||
-      node.permissionCode === null ||
-      !permissionCodes.has(node.permissionCode)
+      !hasMenuPermission(node, permissionCodes)
     ) {
       continue;
     }

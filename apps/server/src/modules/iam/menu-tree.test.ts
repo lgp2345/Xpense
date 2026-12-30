@@ -1,5 +1,4 @@
-import { spawnSync } from "node:child_process";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { runInNewContext } from "node:vm";
 
 import { describe, expect, it } from "vitest";
 
@@ -245,6 +244,37 @@ describe("navigation helpers", () => {
 });
 
 describe("buildAuthorizedMenuTree", () => {
+  it.each([
+    ["ai_usage:read", "AiUsage"],
+    ["ai_usage:details", "AiUsageDetails"],
+    ["ai_quotas:read", "AiQuotas"],
+    ["ai_quotas:update", "AiQuotas"],
+    ["ai_quotas:batch_update", "AiQuotas"],
+  ])("仅有 %s 时只展示对应入口", (permissionCode, routeKey) => {
+    const tree = buildAuthorizedMenuTree(materializeDefaultTemplate(), {
+      organizationId,
+      permissionCodes: [permissionCode],
+    });
+    expect(tree).toEqual([
+      expect.objectContaining({
+        name: "AI 用量管理",
+        children: [expect.objectContaining({ routeKey })],
+      }),
+    ]);
+  });
+  it("不以额度写权限放行自定义权限菜单、外链或其他路由", () => {
+    const nodes = [
+      menu(1, null, { routeKey: "AiQuotas", permissionCode: "members:read" }),
+      menu(2, null, { routeKey: "Members", permissionCode: "ai_quotas:read" }),
+      menu(3, null, { routeKey: null, isExternal: true, permissionCode: "ai_quotas:read" }),
+    ];
+    expect(
+      buildAuthorizedMenuTree(nodes, {
+        organizationId,
+        permissionCodes: ["ai_quotas:batch_update"],
+      }),
+    ).toEqual([]);
+  });
   it("只为 member 和 viewer 返回只读租赁导航且不注册记账导航", () => {
     const rows = materializeDefaultTemplate();
     const plan = buildRbacSeedPlan();
@@ -305,28 +335,11 @@ describe("buildAuthorizedMenuTree", () => {
   });
 
   it("在循环目录祖先下有授权菜单时，在受控超时内返回且不泄露循环节点", () => {
-    const moduleUrl = pathToFileURL(fileURLToPath(new URL("./menu-tree.ts", import.meta.url))).href;
-    const child = spawnSync(
-      process.execPath,
-      [
-        "--import",
-        "tsx",
-        "--input-type=module",
-        "--eval",
-        `import { buildAuthorizedMenuTree } from ${JSON.stringify(moduleUrl)};
-const nodes = [
-  { id: 1, organizationId: "organization-1", type: "directory", name: "目录 1", parentId: 2, routeKey: null, path: null, icon: "Shield", permissionCode: null, isExternal: null, isVisible: true, keepAlive: null, sortOrder: 1 },
-  { id: 2, organizationId: "organization-1", type: "directory", name: "目录 2", parentId: 1, routeKey: null, path: null, icon: "Shield", permissionCode: null, isExternal: null, isVisible: true, keepAlive: null, sortOrder: 2 },
-  { id: 3, organizationId: "organization-1", type: "menu", name: "菜单 3", parentId: 1, routeKey: "Route3", path: null, icon: "Users", permissionCode: "menus:read", isExternal: false, isVisible: true, keepAlive: true, sortOrder: 3 },
-];
-process.stdout.write(JSON.stringify(buildAuthorizedMenuTree(nodes, { organizationId: "organization-1", permissionCodes: ["menus:read"] }).map((node) => node.id)));`,
-      ],
-      { encoding: "utf8", timeout: 500 },
-    );
-
-    expect(child.error).toBeUndefined();
-    expect(child.status).toBe(0);
-    expect(child.stdout.trim()).toBe("[]");
+    // 仅对构树计时，避免把 tsx 和共享模块的冷启动耗时算入循环检测。
+    const nodes = [directory(1, 2), directory(2, 1), menu(3, 1, { permissionCode: "menus:read" })];
+    const run = () =>
+      buildAuthorizedMenuTree(nodes, { organizationId, permissionCodes: ["menus:read"] });
+    expect(runInNewContext("run()", { run }, { timeout: 500 })).toEqual([]);
   });
 
   it("移除隐藏目录下的菜单、未授权菜单和所有按钮，并按排序稳定构树", () => {

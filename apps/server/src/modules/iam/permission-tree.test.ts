@@ -48,6 +48,25 @@ function flatten(nodes: readonly PermissionTreeNode[]): PermissionTreeNode[] {
 }
 
 describe("permission tree", () => {
+  it("批量权不会带出读取权，额度写权限与读取权在授权树中同级", () => {
+    const keys = ["ai_quotas:read", "ai_quotas:update", "ai_quotas:batch_update"] as const;
+    const rows = [
+      menu(1, "directory", null),
+      menu(2, "menu", keys[0], { parentId: 1, routeKey: "AiQuotas" }),
+      menu(3, "button", keys[1], { parentId: 2 }),
+      menu(4, "button", keys[2], { parentId: 2 }),
+    ];
+    for (const key of keys) {
+      expect(completePermissionSelection(rows, [key])).toEqual([key]);
+      expect(findMissingAncestorPermissions(rows, [key])).toEqual([]);
+    }
+    const tree = buildPermissionTree(
+      rows,
+      keys.map((key) => ({ key, name: key })),
+    );
+    expect(tree[0]?.children.map((n) => n.permissionCode)).toEqual(keys);
+    expect(tree[0]?.children.every((n) => n.parentId === 1 && n.children.length === 0)).toBe(true);
+  });
   it("globally deduplicates permission codes and chooses visible menu before button and hidden menu", () => {
     const rows = [
       menu(1, "menu", "members:read", { isVisible: false, sortOrder: 1 }),

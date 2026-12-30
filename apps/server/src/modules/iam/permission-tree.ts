@@ -1,4 +1,4 @@
-import type { PermissionKey, PermissionTreeNode } from "@xpense/shared";
+import { aiBillingPermissions, type PermissionKey, type PermissionTreeNode } from "@xpense/shared";
 
 import type { MenuRow } from "./menu.repository.js";
 
@@ -224,7 +224,10 @@ function findIncludedParentId(
   let parentId = row.parentId;
 
   while (parentId !== null && !visited.has(parentId)) {
-    if (includedIds.has(parentId)) {
+    if (
+      includedIds.has(parentId) &&
+      (!isIndependentAiPermission(row) || rowById.get(parentId)?.type === "directory")
+    ) {
       return parentId;
     }
 
@@ -242,10 +245,16 @@ function collectPermissionCodes(node: PermissionTreeNode): PermissionKey[] {
   ];
 }
 
+// 菜单配置要求按钮挂在页面下，授权树则把 AI 权限直接挂到最近的目录。
+function isIndependentAiPermission(row: MenuRow): boolean {
+  return aiBillingPermissions.some((key) => key === row.permissionCode);
+}
+
 function collectAncestorPermissionCodes(
   row: MenuRow,
   rowById: ReadonlyMap<number, MenuRow>,
 ): PermissionKey[] {
+  if (isIndependentAiPermission(row)) return [];
   const result: PermissionKey[] = [];
   const visited = new Set<number>([row.id]);
   let parentId = row.parentId;

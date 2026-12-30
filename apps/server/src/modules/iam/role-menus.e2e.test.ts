@@ -3,11 +3,68 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { login, parseJson, TEST_PHONES, testIds } from "../../test/auth-test-helpers.js";
 import { createTestApp, type TestAppHarness } from "../../test/create-test-app.js";
 import { MenuRepository } from "./menu.repository.js";
+import { copyMenuTemplate } from "./menu-template.js";
 
 describe("role menus", () => {
   let harness: TestAppHarness;
   afterEach(async () => {
     await harness?.app.close();
+  });
+
+  it("批量权不会带出读取权，角色预览与本人导航和直接访问一致", async () => {
+    harness = await createTestApp({
+      managerPermissions: ["roles:read", "roles:permissions:update", "ai_quotas:batch_update"],
+    });
+    const { app, state } = harness;
+    state.menus.clear();
+    await copyMenuTemplate(testIds.organization, {
+      insertMenu: async (input) => {
+        const id = state.menus.size + 1;
+        state.menus.set(id, { id, ...input });
+        return id;
+      },
+    });
+    const role = state.roles.get(testIds.viewerRole);
+    if (!role) throw new Error("viewer role fixture required");
+    role.permissions = [];
+    const manager = await login(app, TEST_PHONES.manager);
+    const headers = { authorization: `Bearer ${manager.accessToken}` };
+    const save = await app.inject({
+      method: "POST",
+      url: "/api/roles/permissions/edit",
+      headers,
+      payload: { roleId: role.id, permissionKeys: ["ai_quotas:batch_update"] },
+    });
+    expect(save.statusCode).toBe(200);
+    const list = await app.inject({ method: "GET", url: "/api/roles/list", headers });
+    const savedKeys = parseJson<{ data: { id: string; permissionKeys: string[] }[] }>(
+      list,
+    ).data.find((r) => r.id === role.id)?.permissionKeys;
+    expect(savedKeys).toEqual(["ai_quotas:batch_update"]);
+    const preview = await app.inject({
+      method: "GET",
+      url: `/api/roles/menus/list?roleId=${role.id}`,
+      headers,
+    });
+    const menus = parseJson<{ data: AuthorizedMenuNode[] }>(preview).data;
+    expect(menus).toEqual([
+      expect.objectContaining({
+        name: "AI 用量管理",
+        children: [expect.objectContaining({ routeKey: "AiQuotas" })],
+      }),
+    ]);
+    const viewer = await login(app, TEST_PHONES.viewer);
+    const get = (url: string) =>
+      app.inject({
+        method: "GET",
+        url,
+        headers: { authorization: `Bearer ${viewer.accessToken}` },
+      });
+    expect(parseJson(await get("/api/menus")).data).toEqual(menus);
+    for (const path of ["/ai-usage/quotas", "/ai-usage", "/ai-usage/details"]) {
+      const response = await get(`/api/menus/resolve?path=${encodeURIComponent(path)}`);
+      expect(response.statusCode).toBe(path === "/ai-usage/quotas" ? 200 : 403);
+    }
   });
 
   async function setup() {

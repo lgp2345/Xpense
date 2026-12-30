@@ -116,7 +116,13 @@ describe("organization menu shared contract", () => {
       "RentalBills",
       "RentalBillDetail",
       "RentalSettlement",
+      "AiUsage",
+      "AiQuotas",
+      "AiUsageDetails",
     ]);
+    expect(ROUTE_DEFINITIONS.AiUsage.path).toBe("/ai-usage");
+    expect(ROUTE_DEFINITIONS.AiQuotas.path).toBe("/ai-usage/quotas");
+    expect(ROUTE_DEFINITIONS.AiUsageDetails.path).toBe("/ai-usage/details");
     expect(ROUTE_DEFINITIONS.OrganizationSettings.path).toBe("/organization-settings");
     expect(ROUTE_DEFINITIONS.Menus.path).toBe("/menus");
     expect(ROUTE_DEFINITIONS).not.toHaveProperty("Transactions");

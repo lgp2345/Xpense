@@ -27,6 +27,7 @@ import { copyMenuTemplate, DEFAULT_MENU_TEMPLATE } from "./menu-template.js";
 import {
   type AuthorizedMenuTreeNode,
   buildAuthorizedMenuTree,
+  hasMenuPermission,
   type MenuTreeNode,
   validateMenuTree,
 } from "./menu-tree.js";
@@ -74,11 +75,7 @@ export class MenuService {
       throw new NotFoundException("路由不存在");
     }
 
-    if (
-      !authContext.isSuperAdmin &&
-      (node.permissionCode === null ||
-        !authContext.permissions.includes(node.permissionCode as PermissionKey))
-    ) {
+    if (!authContext.isSuperAdmin && !hasMenuPermission(node, new Set(authContext.permissions))) {
       throw new ForbiddenException("无权访问该路由");
     }
 

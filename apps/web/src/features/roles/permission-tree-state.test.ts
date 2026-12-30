@@ -60,6 +60,34 @@ const otherPermissions: PermissionTreeNode = {
 const permissionTree = [systemDirectory, otherPermissions];
 
 describe("permission tree state", () => {
+  it("AI 目录五项权限逐项可选，取消读取时保留批改", () => {
+    const keys = [
+      "ai_usage:read",
+      "ai_usage:details",
+      "ai_quotas:read",
+      "ai_quotas:update",
+      "ai_quotas:batch_update",
+    ] as const;
+    const nodes = keys.map(
+      (permissionCode, index): PermissionTreeNode => ({
+        id: index + 2,
+        parentId: 1,
+        type: index < 3 ? "menu" : "button",
+        permissionCode,
+        name: permissionCode,
+        children: [],
+      }),
+    );
+    const directory = { ...systemDirectory, name: "AI 用量管理", children: nodes };
+    for (const node of nodes) {
+      expect(togglePermissionNode([directory], node, [], true)).toEqual([node.permissionCode]);
+    }
+    const read = nodes.find((node) => node.permissionCode === "ai_quotas:read");
+    if (!read) throw new Error("missing read node");
+    expect(
+      togglePermissionNode([directory], read, ["ai_quotas:batch_update", "ai_quotas:read"], false),
+    ).toEqual(["ai_quotas:batch_update"]);
+  });
   it("reports a directory as unchecked, indeterminate, or checked from its descendants", () => {
     expect(getPermissionNodeState(systemDirectory, [])).toBe("unchecked");
     expect(getPermissionNodeState(systemDirectory, ["roles:read"])).toBe("indeterminate");
