@@ -236,6 +236,7 @@ describe("web session", () => {
     expect(session.rentalApi).toBeDefined();
     expect(session.rentalBillsApi).toBeDefined();
     expect(session.rentalFinanceApi).toBeDefined();
+    expect(session.aiBillingApi.me).toBeDefined();
     await expect(session.restoreSession()).resolves.toBe(true);
     await expect(session.rentalApi.listProperties()).resolves.toEqual([]);
     expect(

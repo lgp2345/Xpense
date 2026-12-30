@@ -13,6 +13,7 @@ import {
   menuStore as defaultMenuStore,
   type MenuStoreApi,
 } from "../stores/menu-store";
+import { type AiBillingApi, createAiBillingApi } from "./ai-billing-api";
 import { type AiChatApi, createAiChatApi } from "./ai-chat-api";
 import { ApiError, createApiClient } from "./api-client";
 import { type AuthApi, createAuthApi, type LoginRequest, type UserOrganization } from "./auth-api";
@@ -45,6 +46,7 @@ export type WebOrganizationAuthApi = {
 /** 同一 WEB 会话的领域 API、认证状态和菜单状态，供页面与路由统一使用。 */
 export type WebSessionDependency = {
   aiChatApi: AiChatApi;
+  aiBillingApi: AiBillingApi;
   chatStreams: ChatStreams;
   authApi: AuthApi;
   authStore: AuthStoreApi;
@@ -641,6 +643,7 @@ export function createWebSession(options: CreateWebSessionOptions): WebSessionDe
     authApi,
     authStore: options.authStore,
     aiChatApi: createAiChatApi(apiClient),
+    aiBillingApi: createAiBillingApi(apiClient),
     chatStreams,
     iamApi,
     systemLogsApi: createSystemLogsApi(apiClient),

@@ -12,6 +12,7 @@ function createSession(): WebSessionDependency {
   return {
     systemLogsApi: {} as WebSessionDependency["systemLogsApi"],
     aiChatApi: {} as WebSessionDependency["aiChatApi"],
+    aiBillingApi: {} as WebSessionDependency["aiBillingApi"],
     chatStreams: {} as WebSessionDependency["chatStreams"],
     personalBookkeepingApi: {} as WebSessionDependency["personalBookkeepingApi"],
     organizationsApi: {} as WebSessionDependency["organizationsApi"],

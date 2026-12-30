@@ -9,6 +9,7 @@ import {
 import { didRentalScopeChange } from "@/routes/-shared/rental-cache-scope";
 import { RouteAccessPending } from "@/routes/-shared/status";
 import { routeTree } from "./routeTree.gen";
+import { billingIdentity, clearBillingQueries } from "./services/ai-billing-query";
 import {
   clearOrganizationSettingsQueries,
   clearOrganizationsQueries,
@@ -94,6 +95,7 @@ export function AppRouter({
     let restore = restoreRef.current;
 
     clearPersonalBookkeepingQueries(queryClient);
+    clearBillingQueries(queryClient);
     clearRentalQueries(queryClient);
     clearOrganizationsQueries(queryClient);
     clearOrganizationSettingsQueries(queryClient);
@@ -124,6 +126,8 @@ export function AppRouter({
 
   useEffect(() => {
     const unsubscribeAuth = activeSession.authStore.subscribe((state, previousState) => {
+      if (billingIdentity(state) !== billingIdentity(previousState))
+        clearBillingQueries(queryClient, billingIdentity(previousState));
       if (
         state.currentUser?.id !== previousState.currentUser?.id ||
         state.status !== "authenticated"

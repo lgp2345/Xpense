@@ -105,6 +105,7 @@ function createSession(mode: "pending" | "error" = "pending"): WebSessionDepende
   return {
     systemLogsApi: {} as WebSessionDependency["systemLogsApi"],
     aiChatApi: {} as WebSessionDependency["aiChatApi"],
+    aiBillingApi: {} as WebSessionDependency["aiBillingApi"],
     chatStreams: createChatStreams(),
     personalBookkeepingApi: {} as WebSessionDependency["personalBookkeepingApi"],
     organizationsApi: {
