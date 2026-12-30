@@ -10,7 +10,11 @@ function SessionShellLayout() {
   const { session } = Route.useRouteContext();
 
   const matchRoute = useMatchRoute();
-  if (matchRoute({ to: "/platform/print/templates/new" })) return <Outlet />;
+  if (
+    matchRoute({ to: "/platform/print/templates/new" }) ||
+    matchRoute({ to: "/platform/print/templates/$templateId" })
+  )
+    return <Outlet />;
 
   return <AuthenticatedLayout requiresMenuBootstrap={false} session={session} />;
 }

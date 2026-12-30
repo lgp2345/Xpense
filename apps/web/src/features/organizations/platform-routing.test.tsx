@@ -153,13 +153,49 @@ describe("platform file routes", () => {
 });
 
 vi.mock("@/features/print/designer/template-designer-page", () => ({
-  TemplateDesignerPage: () => <h1>新增打印模板</h1>,
+  TemplateDesignerPage: ({
+    fullscreen,
+    initial,
+  }: {
+    fullscreen: boolean;
+    initial: { mode: string };
+  }) => (
+    <h1>
+      {fullscreen && "全屏"}
+      {initial.mode === "open" ? "编辑" : "新增"}打印模板
+    </h1>
+  ),
 }));
 
-it("平台新增模板在新标签打开并保留原列表筛选", async () => {
+const templateId = "00000000-0000-4000-8000-000000000001";
+it.each([
+  ["新增模板", "new"],
+  ["编辑", templateId],
+])("平台%s在新标签打开并保留原列表筛选", async (action, path) => {
   const h = setup("/platform/print/templates?page=1&pageSize=20&name=test");
   const api = h.session.printApi.manage("platform");
-  vi.spyOn(api, "list").mockResolvedValue({ items: [], page: 1, pageSize: 20, total: 0 });
+  vi.spyOn(api, "list").mockResolvedValue({
+    items: [
+      {
+        id: templateId,
+        version: 1,
+        name: "test",
+        source: "system",
+        sceneCode: "rental.bill.collection",
+        width: 241,
+        height: 140,
+        enabled: false,
+        isDefault: false,
+        sortOrder: 0,
+        updatedBy: "管理员",
+        updatedAt: "2026-12-01T00:00:00Z",
+        capabilities: { canUpdate: true, canCopy: true, canDelete: true },
+      },
+    ],
+    page: 1,
+    pageSize: 20,
+    total: 1,
+  });
   vi.spyOn(h.session.printApi, "manage").mockReturnValue(api);
   const open = vi.spyOn(window, "open").mockReturnValue(null);
   try {
@@ -168,9 +204,9 @@ it("平台新增模板在新标签打开并保留原列表筛选", async () => {
         <RouterProvider router={h.router} />
       </AppProviders>,
     );
-    await userEvent.click(await screen.findByRole("button", { name: "新增模板" }));
+    await userEvent.click(await screen.findByRole("button", { name: action }));
     expect(open).toHaveBeenCalledWith(
-      "/platform/print/templates/new",
+      `/platform/print/templates/${path}`,
       "_blank",
       "noopener,noreferrer",
     );
@@ -181,14 +217,17 @@ it("平台新增模板在新标签打开并保留原列表筛选", async () => {
   }
 });
 
-it("直接打开平台新增打印模板只显示设计器", async () => {
-  const h = setup("/platform/print/templates/new");
+it.each([
+  ["new", "全屏新增打印模板"],
+  [templateId, "全屏编辑打印模板"],
+])("直接打开平台模板 %s 只显示设计器", async (path, title) => {
+  const h = setup(`/platform/print/templates/${path}`);
   render(
     <AppProviders queryClient={new QueryClient()}>
       <RouterProvider router={h.router} />
     </AppProviders>,
   );
-  expect(await screen.findByRole("heading", { name: "新增打印模板" })).toBeVisible();
+  expect(await screen.findByRole("heading", { name: title })).toBeVisible();
   expect(screen.queryByRole("link", { name: "组织管理" })).toBeNull();
   expect(screen.queryByRole("button", { name: "切换主题" })).toBeNull();
 });

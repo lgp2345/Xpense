@@ -85,7 +85,7 @@ export function PrintRoute({
       <PrintDesigner
         key={contextKey}
         initial={initial}
-        fullscreen={platform && initial.mode !== "open"}
+        fullscreen={platform}
         api={api}
         contextKey={contextKey}
         rights={rights}
@@ -119,7 +119,14 @@ export function PrintRoute({
         }
         void navigate({ to: create, search: {} });
       }}
-      onOpen={(templateId) => void navigate({ to: detail, params: { templateId } })}
+      onOpen={(templateId) => {
+        const target = { to: detail, params: { templateId } } as const;
+        if (platform) {
+          window.open(router.buildLocation(target).href, "_blank", "noopener,noreferrer");
+          return;
+        }
+        void navigate(target);
+      }}
       onCopy={({ id, version }) => void navigate({ to: create, search: { sourceId: id, version } })}
     />
   );
