@@ -7,6 +7,12 @@ import { fileURLToPath } from "node:url";
 const firstMigration = "20260704154322_pink_sauron";
 const firstHash = "ddb4761829e97154667c6f07f4a0e2183b0194e33545a73d86949ae8234d41c0";
 const reviewedHashes: Record<string, string> = {
+  "20261230021822_ai_usage": "8d543bf47c599bcae64b08161e37c7ff929049cee900e0b4edc435a42c4b040d",
+  "20261230021729_ai_prices": "d9db490f3c9dc297a1bdac9f95a82bcc0ef32bb2451e52792385ab51448c84fd",
+  "20261229230503_ai_subscriptions":
+    "e65f371173f0917eaf82814878b6e3556f8df132846b4f88dde109eec25375d3",
+  "20261229230432_ai_permissions_and_menus":
+    "38ffae08957399711ad2884191c5c79556603b8aec287ca0932e4908069098c5",
   "20261213045251_chat_trace": "47098ae3d2f7b2be680d3a7e3e055dbd17cfa54f8fe3c07db288703822b194b7",
   "20261213044705_chat_batches": "6a24faf8cb08f94d12daa3c3b77d00c18696a6fbc52ecca4ad8d2be6eb78b573",
   "20261212211038_chat_task_restore":
@@ -127,9 +133,9 @@ export async function copyRentalMigrationCorpus(
   const root = fileURLToPath(new URL("../db/migrations/", import.meta.url));
   const names = (await readdir(root)).filter((name) => /^\d{14}_/.test(name)).sort();
   if (
-    names.length !== 40 ||
+    names.length !== 44 ||
     names[0] !== firstMigration ||
-    names.at(-1) !== "20261213045251_chat_trace"
+    names.at(-1) !== "20261230021822_ai_usage"
   ) {
     throw new Error("迁移目录已变化，须重新核对演练范围");
   }
