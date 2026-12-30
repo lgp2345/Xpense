@@ -9,6 +9,7 @@ import { AuditService } from "../audit/audit.service.js";
 import { CommandRepository } from "./command.repository.js";
 import type { PurchaseDto } from "./dto/subscription.dto.js";
 import { PaymentRepository } from "./payment.repository.js";
+import { QuotaRepository } from "./quota.repository.js";
 import { SubscriptionRepository } from "./subscription.repository.js";
 import { SubscriptionService } from "./subscription.service.js";
 
@@ -56,6 +57,13 @@ export function billingServices(db: AppDb) {
     audit,
     commands,
     payments,
-    subscriptions: new SubscriptionService(txs, orders, commands, payments, audit),
+    subscriptions: new SubscriptionService(
+      txs,
+      orders,
+      commands,
+      payments,
+      audit,
+      new QuotaRepository(),
+    ),
   };
 }

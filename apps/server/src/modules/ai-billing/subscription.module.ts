@@ -6,6 +6,9 @@ import { CommandRepository } from "./command.repository.js";
 import { EntitlementRepository } from "./entitlement.repository.js";
 import { EntitlementService } from "./entitlement.service.js";
 import { PaymentRepository } from "./payment.repository.js";
+import { QuotaController } from "./quota.controller.js";
+import { QuotaRepository } from "./quota.repository.js";
+import { QuotaService } from "./quota.service.js";
 import { SubscriptionController } from "./subscription.controller.js";
 import { SubscriptionRepository } from "./subscription.repository.js";
 import { SubscriptionService } from "./subscription.service.js";
@@ -13,6 +16,8 @@ import { SubscriptionService } from "./subscription.service.js";
 @Module({
   imports: [IamModule, AuditModule, AuthModule],
   providers: [
+    QuotaService,
+    QuotaRepository,
     EntitlementService,
     EntitlementRepository,
     CommandRepository,
@@ -20,7 +25,7 @@ import { SubscriptionService } from "./subscription.service.js";
     SubscriptionRepository,
     SubscriptionService,
   ],
-  controllers: [SubscriptionController],
-  exports: [EntitlementService, CommandRepository, PaymentRepository],
+  controllers: [QuotaController, SubscriptionController],
+  exports: [QuotaService, EntitlementService, CommandRepository, PaymentRepository],
 })
 export class AiSubscriptionModule {}

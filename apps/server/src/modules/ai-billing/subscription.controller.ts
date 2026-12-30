@@ -4,6 +4,12 @@ import { CurrentSessionContext } from "../../common/auth/current-session-context
 import type { SessionAuthContext } from "../../common/auth/session-auth-context.js";
 import { SessionAuthGuard } from "../iam/guards/session-auth.guard.js";
 import {
+  type MemberCap,
+  memberCapSchema,
+  type OrganizationAdjustment,
+  organizationAdjustmentSchema,
+} from "./dto/quota.dto.js";
+import {
   type PurchaseDto,
   pauseSchema,
   purchaseSchema,
@@ -15,12 +21,16 @@ import {
   subscriptionQuerySchema,
 } from "./dto/subscription.dto.js";
 import { PlatformAiGuard } from "./platform-ai.guard.js";
+import { QuotaService } from "./quota.service.js";
 import { SubscriptionService } from "./subscription.service.js";
 
 @Controller("platform/ai-subscriptions")
 @UseGuards(SessionAuthGuard, PlatformAiGuard)
 export class SubscriptionController {
-  constructor(private readonly service: SubscriptionService) {}
+  constructor(
+    private readonly service: SubscriptionService,
+    private readonly quotas: QuotaService,
+  ) {}
   @Get("list")
   list(
     @CurrentSessionContext() auth: SessionAuthContext,
@@ -66,5 +76,21 @@ export class SubscriptionController {
     @Body({ schema: resumeSchema }) dto: StatusDto,
   ) {
     return this.service.changeStatus(auth, dto, "resume");
+  }
+  @Post("adjust-quota")
+  @HttpCode(200)
+  adjust(
+    @CurrentSessionContext() auth: SessionAuthContext,
+    @Body({ schema: organizationAdjustmentSchema }) dto: OrganizationAdjustment,
+  ) {
+    return this.quotas.platformChange(auth, dto);
+  }
+  @Post("member-cap")
+  @HttpCode(200)
+  cap(
+    @CurrentSessionContext() auth: SessionAuthContext,
+    @Body({ schema: memberCapSchema }) dto: MemberCap,
+  ) {
+    return this.quotas.platformChange(auth, dto);
   }
 }

@@ -12,6 +12,7 @@ import type {
 } from "./dto/subscription.dto.js";
 import { PaymentRepository } from "./payment.repository.js";
 import { buildPeriods, localDateAt } from "./period.rules.js";
+import { QuotaRepository } from "./quota.repository.js";
 import { SubscriptionRepository, type SubscriptionView } from "./subscription.repository.js";
 
 export function purchaseAmounts(dto: PurchaseDto) {
@@ -37,6 +38,7 @@ export class SubscriptionService {
     private readonly commands: CommandRepository,
     private readonly payments: PaymentRepository,
     private readonly audit: AuditService,
+    private readonly quotas: QuotaRepository,
   ) {}
 
   list(auth: SessionAuthContext, query: SubscriptionQuery) {
@@ -45,9 +47,15 @@ export class SubscriptionService {
   }
   detail(auth: SessionAuthContext, query: SubscriptionDetail) {
     requirePlatform(auth);
-    return this.transactions.run((tx) =>
-      this.subscriptions.read(tx, query.organizationId, new Date()),
-    );
+    return this.transactions.run(async (tx) => {
+      const state = await this.subscriptions.read(tx, query.organizationId, new Date());
+      const members = await this.quotas.caps(tx, query.organizationId, {
+        page: query.memberPage ?? 1,
+        pageSize: query.memberPageSize,
+        keyword: query.keyword,
+      });
+      return { ...state, members };
+    });
   }
   async purchase(auth: SessionAuthContext, dto: PurchaseDto): Promise<PurchaseView> {
     requirePlatform(auth);
