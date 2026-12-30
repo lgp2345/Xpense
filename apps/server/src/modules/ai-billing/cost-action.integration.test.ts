@@ -9,6 +9,7 @@ import { CommandRepository } from "./command.repository.js";
 import { CostActionService, closeSchema } from "./cost-action.service.js";
 import { MeteringService } from "./metering.service.js";
 import { PriceService } from "./price.service.js";
+import { RetentionService } from "./retention.service.js";
 
 const url = rentalTestDatabaseUrl({ ...process.env, DATABASE_URL: undefined });
 it.skipIf(!url)(
@@ -80,6 +81,15 @@ it.skipIf(!url)(
         { status: "pending" },
       ]);
       expect(await pg.db.select().from(aiUsageDays)).toMatchObject([{ tokens: 36000n, calls: 3 }]);
+      const retention = new RetentionService(db, commands, audit);
+      const now = new Date("2026-02-01");
+      expect(await retention.detail(auth)).toMatchObject({ months: 12, version: 0 });
+      expect(await retention.purgeDue(now, 10)).toMatchObject({ removed: 2 });
+      await service.settle(a.id, normalizeUsage({ total_tokens: 12000 }), "completed");
+      expect(await pg.db.select().from(aiModelCalls)).toMatchObject([{ status: "pending" }]);
+      expect(await pg.db.select().from(aiCostActions)).toHaveLength(2);
+      expect(await pg.db.select().from(aiUsageDays)).toMatchObject([{ tokens: 36000n, calls: 3 }]);
+      await expect(service.begin({ round: 0, replyId, attempt: 1 }, key, now)).rejects.toThrow();
     });
   },
   30000,
