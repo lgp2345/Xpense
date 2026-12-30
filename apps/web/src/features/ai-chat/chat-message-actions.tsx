@@ -3,8 +3,13 @@ import { Copy, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
-type Props = { message: ChatMessage; disabled: boolean; onRegenerate: () => void };
-export function ChatMessageActions({ message, disabled, onRegenerate }: Props) {
+type Props = {
+  blocked?: boolean;
+  message: ChatMessage;
+  disabled: boolean;
+  onRegenerate: () => void;
+};
+export function ChatMessageActions({ blocked, message, disabled, onRegenerate }: Props) {
   const [feedback, setFeedback] = useState("");
   if (message.status === "generating" || !message.content || message.content === "当前无权查看")
     return null;
@@ -28,7 +33,7 @@ export function ChatMessageActions({ message, disabled, onRegenerate }: Props) {
       >
         <Copy />
       </Button>
-      {message.canRegenerate && message.status === "completed" && (
+      {!blocked && message.canRegenerate && message.status === "completed" && (
         <Button
           size="icon-sm"
           variant="ghost"

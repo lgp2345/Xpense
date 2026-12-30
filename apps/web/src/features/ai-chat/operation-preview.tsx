@@ -4,7 +4,7 @@ import {
   PERSONAL_CATEGORIES,
   parsePersonalAmount,
 } from "@xpense/shared";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { DatePickerInput } from "@/components/date-picker";
 import {
   AlertDialog,
@@ -30,6 +30,7 @@ import type { AiChatApi } from "@/services/ai-chat-api";
 import { ApiError } from "@/services/api-client";
 import { personalAmountText } from "../personal-bookkeeping/personal-entry-form-schema";
 import { AssetPreview, assetNames } from "./asset-preview";
+import { Entitlement } from "./use-chat-entitlement";
 
 type EntryEdit = { occurredOn: string; categoryKey: string; invalidDate?: boolean };
 type Props = {
@@ -46,6 +47,7 @@ const names = {
 };
 const kinds: Record<string, string> = { income: "收入", expense: "支出", refund: "退款" };
 export function OperationPreview({ task, api, onChange }: Props) {
+  const { blocked } = useContext(Entitlement);
   const [checked, setChecked] = useState(false),
     [editing, setEditing] = useState<EntryEdit | null>(null),
     [dialog, setDialog] = useState(false);
@@ -72,7 +74,7 @@ export function OperationPreview({ task, api, onChange }: Props) {
     operation: "confirm" | "update" | "restore",
     patch?: Record<string, unknown>,
   ) {
-    if (busy || unknown) return;
+    if (busy || unknown || (operation === "confirm" && blocked)) return;
     setBusy(true);
     setError("");
     try {
@@ -266,17 +268,23 @@ export function OperationPreview({ task, api, onChange }: Props) {
                 编辑
               </Button>
             )}
-            <Button
-              size="sm"
-              disabled={busy || unknown || !checked || status !== "pending"}
-              onClick={() => (removing || financial ? setDialog(true) : void submit("confirm"))}
-            >
-              确认执行
-            </Button>
+            {blocked ? (
+              <p role="status" className="text-warning">
+                {blocked}
+              </p>
+            ) : (
+              <Button
+                size="sm"
+                disabled={busy || unknown || !checked || status !== "pending"}
+                onClick={() => (removing || financial ? setDialog(true) : void submit("confirm"))}
+              >
+                确认执行
+              </Button>
+            )}
           </div>
         </>
       )}
-      <AlertDialog open={dialog} onOpenChange={setDialog}>
+      <AlertDialog open={dialog && !blocked} onOpenChange={setDialog}>
         <AlertDialogContent>
           <AlertDialogTitle>{asset ? `确认${title}？` : "确认删除这条流水？"}</AlertDialogTitle>
           <AlertDialogDescription>

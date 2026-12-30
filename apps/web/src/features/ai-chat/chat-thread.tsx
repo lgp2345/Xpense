@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import type { ChatMessage, ChatSpace } from "@xpense/shared";
 import { MessageCircleDashed, RotateCcw } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useContext, useEffect, useId, useState } from "react";
 import { useStore } from "zustand";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,7 @@ import { ChatMessageActions } from "./chat-message-actions";
 import type { ChatStreams } from "./chat-streams";
 import { ChatTracePanel } from "./chat-trace-panel";
 import { ConversationTasks } from "./conversation-tasks";
+import { Entitlement } from "./use-chat-entitlement";
 
 type Props = {
   debug?: boolean;
@@ -142,7 +143,8 @@ function ChatThreadContent({
     });
   }
   const busy = run?.running || last?.status === "generating";
-  const canSend = !busy && history.isSuccess;
+  const { blocked, refresh } = useContext(Entitlement);
+  const canSend = !blocked && !busy && history.isSuccess;
   function send(
     value:
       | { text: string; reference?: ChatReference }
@@ -161,6 +163,7 @@ function ChatThreadContent({
       (signal, emit) =>
         api.send({ ...value, clientRequestId: requestId, conversationId, space }, signal, emit),
       async () => {
+        refresh?.();
         // 首次历史请求尚未完成时，直接失效会复用生成结束前的请求。
         if (requiresRecheck)
           await client.cancelQueries({ queryKey: [...prefix, "messages", conversationId] });
@@ -251,6 +254,7 @@ function ChatThreadContent({
                     />
                   )}
                   <ChatMessageActions
+                    blocked={!!blocked}
                     message={message}
                     disabled={!canSend}
                     onRegenerate={() => send({ regenerateMessageId: message.id })}
@@ -265,7 +269,8 @@ function ChatThreadContent({
                 </Alert>
               </MessageScrollerItem>
             )}
-            {!busy &&
+            {!blocked &&
+              !busy &&
               last &&
               !last.sourceMessageId &&
               (last.status === "failed" || last.status === "interrupted") && (
@@ -280,7 +285,7 @@ function ChatThreadContent({
                   </Button>
                 </MessageScrollerItem>
               )}
-            {!busy && showRun && run.question && !run.messageId && (
+            {!blocked && !busy && showRun && run.question && !run.messageId && (
               <MessageScrollerItem>
                 <Button
                   variant="outline"
@@ -323,7 +328,7 @@ function ChatThreadContent({
               ? "请先重新加载历史消息"
               : history.isPending
                 ? "正在加载历史消息"
-                : undefined
+                : blocked
         }
         running={Boolean(run?.running)}
         onSend={(text) => {

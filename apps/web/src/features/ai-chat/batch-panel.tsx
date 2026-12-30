@@ -1,13 +1,14 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ChatTaskPreview } from "@xpense/shared";
 import { ChevronRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Label } from "@/components/ui/label";
 import type { AiChatApi } from "@/services/ai-chat-api";
 import { AssetPreview, assetNames } from "./asset-preview";
+import { Entitlement } from "./use-chat-entitlement";
 
 export function BatchPanel({
   api,
@@ -22,6 +23,7 @@ export function BatchPanel({
   prefix: string[];
   onChange: () => void;
 }) {
+  const { blocked } = useContext(Entitlement);
   const [checked, setChecked] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -113,20 +115,26 @@ export function BatchPanel({
                 <AssetPreview values={t.values} />
               </Label>
             ))}
-            <Button
-              size="sm"
-              disabled={!selected.length || busy || !!message}
-              onClick={() =>
-                void send(() =>
-                  api.batch({
-                    conversationId,
-                    items: selected.map(({ id, revision }) => ({ id, revision })),
-                  }),
-                )
-              }
-            >
-              确认执行所选 {selected.length} 项
-            </Button>
+            {blocked ? (
+              <p role="status" className="text-warning">
+                {blocked}
+              </p>
+            ) : (
+              <Button
+                size="sm"
+                disabled={!selected.length || busy || !!message}
+                onClick={() =>
+                  void send(() =>
+                    api.batch({
+                      conversationId,
+                      items: selected.map(({ id, revision }) => ({ id, revision })),
+                    }),
+                  )
+                }
+              >
+                确认执行所选 {selected.length} 项
+              </Button>
+            )}
           </CollapsibleContent>
         </Collapsible>
       )}

@@ -1,7 +1,8 @@
 import { useForm } from "@tanstack/react-form";
 import { ArrowUp, Square } from "lucide-react";
-import { useSyncExternalStore } from "react";
+import { useContext, useSyncExternalStore } from "react";
 import { z } from "zod";
+import { Button } from "@/components/ui/button";
 import {
   InputGroup,
   InputGroupAddon,
@@ -9,6 +10,8 @@ import {
   InputGroupTextarea,
 } from "@/components/ui/input-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { ChatUsage } from "./usage-trigger";
+import { Entitlement } from "./use-chat-entitlement";
 
 // 桌面端分屏时视口也可能很窄，按主要指针类型显示换行提示。
 const touchQuery = "(pointer: coarse)";
@@ -28,6 +31,7 @@ type Props = {
   onStop: () => void;
 };
 export function ChatComposer({ draft, onDraft, disabledReason, running, onSend, onStop }: Props) {
+  const { banner, summary, refresh } = useContext(Entitlement);
   const isTouch = useSyncExternalStore(
     subscribePointerChange,
     () => window.matchMedia(touchQuery).matches,
@@ -50,6 +54,23 @@ export function ChatComposer({ draft, onDraft, disabledReason, running, onSend, 
         void form.handleSubmit();
       }}
     >
+      {banner && (
+        <p
+          role="status"
+          className={
+            summary?.status === "expired"
+              ? "mb-2 text-xs text-destructive"
+              : "mb-2 text-xs text-warning"
+          }
+        >
+          {banner}
+          {!summary && refresh && (
+            <Button type="button" size="sm" variant="link" onClick={refresh}>
+              重试
+            </Button>
+          )}
+        </p>
+      )}
       <form.Field name="text">
         {(field) => (
           <InputGroup>
@@ -77,39 +98,42 @@ export function ChatComposer({ draft, onDraft, disabledReason, running, onSend, 
               }}
             />
             <InputGroupAddon align="block-end">
-              {running ? (
-                <InputGroupButton
-                  size="icon-sm"
-                  variant="default"
-                  className="ml-auto rounded-full"
-                  aria-label="停止生成"
-                  title="停止生成"
-                  onClick={onStop}
-                >
-                  <Square className="size-3 fill-current" />
-                </InputGroupButton>
-              ) : (
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <InputGroupButton
-                        type="submit"
-                        size="icon-sm"
-                        variant="default"
-                        className="ml-auto rounded-full aria-disabled:cursor-default aria-disabled:opacity-50"
-                        aria-label="发送"
-                        disabled={Boolean(disabledReason) || !field.state.value.trim()}
-                        focusableWhenDisabled
-                      >
-                        <ArrowUp />
-                      </InputGroupButton>
-                    }
-                  />
-                  <TooltipContent sideOffset={4}>
-                    {disabledReason ?? (field.state.value.trim() ? "发送" : "请输入消息后发送")}
-                  </TooltipContent>
-                </Tooltip>
-              )}
+              <div className="ml-auto flex items-center gap-1">
+                <ChatUsage />
+                {running ? (
+                  <InputGroupButton
+                    size="icon-sm"
+                    variant="default"
+                    className="ml-auto rounded-full"
+                    aria-label="停止生成"
+                    title="停止生成"
+                    onClick={onStop}
+                  >
+                    <Square className="size-3 fill-current" />
+                  </InputGroupButton>
+                ) : (
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <InputGroupButton
+                          type="submit"
+                          size="icon-sm"
+                          variant="default"
+                          className="ml-auto rounded-full aria-disabled:cursor-default aria-disabled:opacity-50"
+                          aria-label="发送"
+                          disabled={Boolean(disabledReason) || !field.state.value.trim()}
+                          focusableWhenDisabled
+                        >
+                          <ArrowUp />
+                        </InputGroupButton>
+                      }
+                    />
+                    <TooltipContent sideOffset={4}>
+                      {disabledReason ?? (field.state.value.trim() ? "发送" : "请输入消息后发送")}
+                    </TooltipContent>
+                  </Tooltip>
+                )}
+              </div>
             </InputGroupAddon>
           </InputGroup>
         )}
