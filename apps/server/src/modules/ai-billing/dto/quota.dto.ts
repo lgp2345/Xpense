@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { aiVersionedCommandSchema } from "./ai-command.dto.js";
+import { aiCommandSchema, aiVersionedCommandSchema } from "./ai-command.dto.js";
 import { billingInteger, billingPage, remarkSchema, serviceCommand } from "./subscription.dto.js";
 /** 只写角色按具体动作查询目标，禁止通过查询参数提升权限。 */
 export const quotaQuerySchema = billingPage.extend({ userId: z.uuid().optional() });
@@ -36,3 +36,12 @@ export const memberCapSchema = serviceCommand.extend({
 });
 export type OrganizationAdjustment = z.output<typeof organizationAdjustmentSchema>;
 export type MemberCap = z.output<typeof memberCapSchema>;
+
+/** 仅预览当前页明确选择的成员。服务端保存预览，确认时不再接收可篡改的目标或配置。 */
+export const batchSelectionSchema = z.strictObject({
+  ...quotaOptions,
+  userIds: z.array(z.uuid()).min(1).max(100),
+});
+export const applyQuotaBatchSchema = aiCommandSchema.extend({ previewId: z.uuid() });
+export type BatchSelectionDto = z.output<typeof batchSelectionSchema>;
+export type ApplyQuotaBatchDto = z.output<typeof applyQuotaBatchSchema>;

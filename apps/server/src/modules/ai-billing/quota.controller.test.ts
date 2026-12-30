@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { login, TEST_PHONES } from "../../test/auth-test-helpers.js";
+import { login, TEST_PHONES, testIds } from "../../test/auth-test-helpers.js";
 import { createTestApp, type TestAppHarness } from "../../test/create-test-app.js";
 import { QuotaService } from "./quota.service.js";
 
@@ -43,5 +43,24 @@ describe("额度读写权限", () => {
     expect((await request("update", admin, { ...body, platformCap: "100" })).statusCode).toBe(400);
     expect((await request("update", admin, body)).statusCode).toBe(200);
     expect(spy.mock.calls[0]?.[1].keepTemporary).toBe(true);
+  });
+  it("仅批改角色不能读取全表、单改或绕过预览", async () => {
+    const role = harness.state.roles.get(testIds.managerRole);
+    if (!role) throw Error("缺少角色");
+    role.permissions = ["ai_quotas:batch_update"];
+    expect((await request("list", admin)).statusCode).toBe(403);
+    expect((await request("update", admin, {})).statusCode).toBe(403);
+    expect((await request("batch-preview", admin, { userIds: [] })).statusCode).toBe(400);
+    expect(
+      (
+        await request("batch-update", admin, {
+          requestId: "x",
+          previewId: randomUUID(),
+          limit: "1",
+        })
+      ).statusCode,
+    ).toBe(400);
+    expect((await request("batch-preview", member, {})).statusCode).toBe(403);
+    expect((await request("batch-update", member, {})).statusCode).toBe(403);
   });
 });

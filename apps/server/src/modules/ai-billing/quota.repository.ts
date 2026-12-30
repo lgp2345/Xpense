@@ -1,7 +1,11 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { and, count, eq, gt, gte, ilike, inArray, isNull, or, sql, sum } from "drizzle-orm";
 import type { AppDbTransaction as Tx } from "../../db/db.module.js";
-import { aiQuotaChanges, aiQuotaRules as rules } from "../../db/schema/ai-quota.js";
+import {
+  aiQuotaChanges,
+  aiQuotaBatches as batches,
+  aiQuotaRules as rules,
+} from "../../db/schema/ai-quota.js";
 import { aiPeriods as periods } from "../../db/schema/ai-subscription.js";
 import { aiUsageDays as usage } from "../../db/schema/ai-usage-summary.js";
 import { organizationMemberships as m, users } from "../../db/schema/identity.js";
@@ -218,5 +222,25 @@ export class QuotaRepository {
         .set({ monthTokens: BigInt(dto.monthTokens) })
         .where(where);
     return affected.map((row) => ({ ...row, monthTokens: String(row.monthTokens) }));
+  }
+  async savePreview(tx: Tx, row: typeof batches.$inferInsert) {
+    await tx.insert(batches).values(row);
+  }
+  async lockPreview(tx: Tx, id: string, organizationId: string, actorId: string) {
+    const [row] = await tx
+      .select()
+      .from(batches)
+      .where(
+        and(
+          eq(batches.id, id),
+          eq(batches.organizationId, organizationId),
+          eq(batches.actorId, actorId),
+        ),
+      )
+      .for("update");
+    return row;
+  }
+  async finish(tx: Tx, id: string, outcome: unknown) {
+    await tx.update(batches).set({ outcome, confirmedAt: new Date() }).where(eq(batches.id, id));
   }
 }
