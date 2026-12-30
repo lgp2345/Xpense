@@ -25,8 +25,7 @@ const shape = (c: MeasuredBox) =>
 /** pdfme 以组件中心为旋转轴。换算轴对齐外接框，保留原生绘制坐标。 */
 function bounds(box: MeasuredBox) {
   const { rotate = 0 } = box;
-  if (typeof rotate !== "number" || !Number.isFinite(rotate))
-    throw new Error(`${box.name}：旋转角度无效`);
+  if (typeof rotate !== "number" || !Number.isFinite(rotate)) return undefined;
   if (rotate % 180 === 0) return box;
   const radians = ((rotate % 360) * Math.PI) / 180;
   const cos = Math.abs(Math.cos(radians));
@@ -45,12 +44,37 @@ function bounds(box: MeasuredBox) {
   };
 }
 
-/** 以毫米核对可打印区域。允许边框、分隔线与它们装饰的内容叠放。 */
+/** 设计时提示首处可能遮挡的组件，不改变 pdfme 的叠放顺序。 */
+export function firstLayoutOverlap(pages: MeasuredBox[][]) {
+  for (const [index, page] of pages.entries()) {
+    const regions = page
+      .filter((box) => !shape(box))
+      .map(bounds)
+      .filter((box) => box !== undefined);
+    for (const [i, box] of regions.entries()) {
+      const { x, y } = box.position;
+      for (let j = 0; j < i; j++) {
+        const prev = regions[j];
+        if (
+          prev &&
+          x < prev.position.x + prev.width - tolerance &&
+          prev.position.x < x + box.width - tolerance &&
+          y < prev.position.y + prev.height - tolerance &&
+          prev.position.y < y + box.height - tolerance
+        )
+          return { page: index + 1, names: [prev.name, box.name] };
+      }
+    }
+  }
+}
+
+/** 以毫米核对可打印区域，组件之间允许重叠。 */
 export function checkBoxes(boxes: MeasuredBox[], base: PrintTemplate["basePdf"]) {
   const [top, right, bottom, left] = base.padding;
-  const regions = boxes.map(bounds);
   let highest = base.height - bottom;
-  for (const [i, box] of regions.entries()) {
+  for (const component of boxes) {
+    const box = bounds(component);
+    if (!box) throw new Error(`${component.name}：旋转角度无效`);
     const { x, y } = box.position;
     if (
       ![x, y, box.width, box.height].every(Number.isFinite) ||
@@ -61,17 +85,6 @@ export function checkBoxes(boxes: MeasuredBox[], base: PrintTemplate["basePdf"])
     )
       throw new Error(`${box.name}：超出可打印区域`);
     highest = Math.min(highest, y);
-    if (shape(box)) continue;
-    for (const prev of regions.slice(0, i)) {
-      if (shape(prev)) continue;
-      if (
-        x < prev.position.x + prev.width - tolerance &&
-        prev.position.x < x + box.width - tolerance &&
-        y < prev.position.y + prev.height - tolerance &&
-        prev.position.y < y + box.height - tolerance
-      )
-        throw new Error(`${box.name} 与 ${prev.name} 重叠`);
-    }
   }
   return highest;
 }

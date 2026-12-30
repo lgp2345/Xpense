@@ -1,6 +1,12 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useBlocker } from "@tanstack/react-router";
-import { fieldsFor, inspectDraft, type PrintDraft, printScenes } from "@xpense/shared";
+import {
+  fieldsFor,
+  firstLayoutOverlap,
+  inspectDraft,
+  type PrintDraft,
+  printScenes,
+} from "@xpense/shared";
 import { ArrowLeft, Braces, Layers, PanelLeft } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -138,6 +144,7 @@ export function TemplateDesignerPage(props: DesignerPageProps) {
         </Button>
       </div>
     );
+  const overlap = firstLayoutOverlap(draft.template.schemas);
   const pending = session.pending || (blocked && !editor);
   const layout = cn(
     "flex min-h-[32rem] min-w-0 flex-col gap-3",
@@ -238,6 +245,12 @@ export function TemplateDesignerPage(props: DesignerPageProps) {
           </Button>
         )}
       </header>
+      {overlap && (
+        <p role="status" className="text-xs text-warning break-words">
+          第 {overlap.page} 页「{overlap.names.join("」与「")}
+          」边框重叠，请在模拟预览中检查文字是否遮挡。可继续保存和打印。
+        </p>
+      )}
       {message && (
         <p role="alert" className="text-sm text-destructive">
           {message}

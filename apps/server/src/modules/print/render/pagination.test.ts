@@ -110,13 +110,21 @@ it("同样五行在最后一行换行时由一页变成两页，签字只在末�
     "内容超出模板范围，请调整版式、开启自动分页或切换模板",
   );
 });
-it("拒绝单行过高及签字栏文字裁切，提示组件名", async () => {
+it("拒绝过高的表格行，固定签字栏按原生方式绘制完整输入", async () => {
   const rt = await loadNodeRuntime();
   const d = fixture();
   await expect(renderDocument(rt, d, data("租金".repeat(400)))).rejects.toThrow("grid");
   const sign = d.template.schemas[0]?.[1];
-  if (sign) sign.content = "签字".repeat(80);
-  await expect(renderDocument(rt, d, data("房租"))).rejects.toThrow("sign");
+  if (!sign) throw Error("缺少签字栏");
+  sign.content = "签字".repeat(80);
+  const draw = vi.spyOn(text, "pdf");
+  try {
+    const pdf = await renderDocument(rt, d, data("房租"));
+    expect(await rt.pageCount(pdf)).toBe(1);
+    expect(draw.mock.calls.find(([p]) => p.schema.name === "sign")?.[0].value).toBe(sign.content);
+  } finally {
+    draw.mockRestore();
+  }
 });
 it("无表头不强制重画，空表保留占位，关闭续页重复", async () => {
   const rt = await loadNodeRuntime();
@@ -145,7 +153,7 @@ it("按实测表高恰满一页，再增加一行自动换页且不产生无内�
   expect(await rt.pageCount(await renderDocument(rt, d, input))).toBe(2);
 });
 
-it("不接受预先注入的分页区间或重复表格相互遮挡", async () => {
+it("拒绝注入分页区间，允许重叠表格并保留两组明细", async () => {
   const d = fixture();
   const grid = d.template.schemas[0]?.[0];
   if (!grid) throw new Error("缺少表格");
@@ -156,7 +164,21 @@ it("不接受预先注入的分页区间或重复表格相互遮挡", async () =
   const binding = d.fieldBindings.tables.grid;
   if (!binding) throw new Error("缺少绑定");
   d.fieldBindings.tables.otherGrid = binding;
-  expect(() => planLayout(d)).toThrow("otherGrid");
+  const rt = await loadNodeRuntime();
+  const draw = vi.spyOn(table, "pdf");
+  try {
+    await renderDocument(rt, d, data("房租"));
+    for (const name of ["grid", "otherGrid"]) {
+      const rows = draw.mock.calls.flatMap(([p]) => {
+        if (p.schema.name !== name) return [];
+        const range = (p.schema as { __splitRange?: { start: number; end: number } }).__splitRange;
+        return (JSON.parse(p.value) as string[][]).slice(range?.start, range?.end);
+      });
+      expect(rows.map((row) => row[0])).toEqual(["1", "2", "3", "4", "5"]);
+    }
+  } finally {
+    draw.mockRestore();
+  }
 });
 
 it("静态层随明细自动分页，每张纸只绘制一次且变量不递归", async () => {

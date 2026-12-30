@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { PrintDraft } from "./contracts.js";
-import { overlayPages, planLayout } from "./layout.js";
+import { firstLayoutOverlap, overlayPages, planLayout } from "./layout.js";
 
 const text = (name: string, y: number) => ({
   type: "text",
@@ -53,7 +53,6 @@ it("拒绝错误引用、越界、签字遮挡以及没有正文的孤页", () =
     (d: PrintDraft) => d.template.schemas[0]?.push(text("越界", 136)),
     (d: PrintDraft) => d.template.schemas[0]?.push(text("重叠", 102)),
     (d: PrintDraft) => d.template.schemas.push([]),
-    (d: PrintDraft) => d.template.schemas[0]?.push(text("重复", 7)),
   ]) {
     const d = fixture();
     patch(d);
@@ -103,6 +102,20 @@ it("绕中心旋转后按最高点保留页尾，刚好接触页码允许打印"
   expect(() => planLayout(draft)).toThrow("末行：超出可打印区域");
 });
 
+it("同页文本重叠仅提示，不阻止排版，忽略装饰图形和不同页的组件", () => {
+  const d = fixture();
+  const pages = d.template.schemas;
+  pages[0]?.push(text("重复", 7));
+  expect(planLayout(d).body.schemas[0]).toHaveLength(2);
+  expect(firstLayoutOverlap(pages)).toEqual({ page: 1, names: ["title", "重复"] });
+  expect(
+    firstLayoutOverlap([
+      [text("甲", 5), { ...text("边框", 5), type: "rectangle" }],
+      [text("乙", 5)],
+    ]),
+  ).toBeUndefined();
+});
+
 it("旋转后与正文重叠时指出组件名，交换顺序也能发现", () => {
   const draft = fixture();
   const rotated = { ...text("斜排", 31), rotate: 45 };
@@ -111,6 +124,16 @@ it("旋转后与正文重叠时指出组件名，交换顺序也能发现", () =
     [rotated, text("title", 5)],
   ]) {
     draft.template.schemas = [[...components, text("应收合计", 105), text("经办人", 114)]];
-    expect(() => planLayout(draft)).toThrow(/斜排 与 title 重叠|title 与 斜排 重叠/);
+    expect(planLayout(draft).body.schemas[0]).toEqual(components);
+    expect(firstLayoutOverlap(draft.template.schemas)?.names).toEqual(
+      components.map((c) => c.name),
+    );
   }
+});
+
+it("无效旋转不打断设计器提示，打印时仍拒绝错误参数", () => {
+  const d = fixture();
+  d.template.schemas[0]?.push({ ...text("错误角度", 20), rotate: "abc" });
+  expect(firstLayoutOverlap(d.template.schemas)).toBeUndefined();
+  expect(() => planLayout(d)).toThrow("错误角度：旋转角度无效");
 });

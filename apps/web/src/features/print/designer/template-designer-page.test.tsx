@@ -172,3 +172,33 @@ it("底图缺失时等待用户选择，明确选择 A4 后应用原组件", asy
     schemas,
   });
 });
+
+it("重叠组件仅提示页码和名称，不禁用保存或预览", async () => {
+  renderDesigner(true);
+  await screen.findByText("设计画布");
+  fireEvent.click(screen.getByRole("button", { name: "JSON" }));
+  const field = {
+    type: "text",
+    readOnly: true,
+    content: "文字",
+    width: 25,
+    height: 7,
+    position: { x: 10, y: 10 },
+  };
+  const template = {
+    basePdf: { width: 241, height: 140, padding: [5, 5, 5, 5] },
+    schemas: [
+      [
+        { ...field, name: "标签" },
+        { ...field, name: "编号" },
+      ],
+    ],
+  };
+  fireEvent.change(await screen.findByLabelText("模板 JSON"), {
+    target: { value: JSON.stringify(template) },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "应用到画布" }));
+  expect(await screen.findByText(/第 1 页「标签」与「编号」边框重叠/)).toBeVisible();
+  expect(screen.getByRole("button", { name: "保存" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: "模拟预览" })).toBeEnabled();
+});

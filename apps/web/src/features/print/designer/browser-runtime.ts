@@ -1,6 +1,5 @@
 import type { DesignerProps } from "@pdfme/common";
 import {
-  checkedMeasurement,
   glyphChecker,
   type PrintRuntime,
   pdfmeTemplate,
@@ -46,7 +45,7 @@ export async function loadBrowserRuntime(): Promise<PrintRuntime> {
           input: inputs[0],
           options: { font },
           _cache: new Map(),
-          getDynamicHeights: checkedMeasurement(getDynamicLayoutForSchema),
+          getDynamicHeights: getDynamicLayoutForSchema,
         })
       ).schemas,
     overlay,

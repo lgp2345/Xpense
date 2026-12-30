@@ -38,3 +38,36 @@ it("套打输出保留 PDF 底图和纸张，拒绝伪造的画布尺寸", async
   template.basePdf.width = 200;
   await expect(runtime.generate({ template, inputs: [{ title: "收款" }] })).rejects.toThrow(/尺寸/);
 });
+
+it("长账单编号按 pdfme 的 visible 保持原高，expand 才增高", async () => {
+  const runtime = await loadNodeRuntime();
+  for (const overflow of ["visible", "expand"]) {
+    const job = {
+      template: {
+        basePdf: {
+          width: 241,
+          height: 140,
+          padding: [5, 5, 5, 5] as [number, number, number, number],
+        },
+        schemas: [
+          [
+            {
+              name: "billNumber",
+              type: "text",
+              width: 26.19,
+              height: 6.88,
+              position: { x: 10, y: 10 },
+              fontSize: 12,
+              overflow,
+            },
+          ],
+        ],
+      },
+      inputs: [{ billNumber: "RB-2026-000022" }] as [{ billNumber: string }],
+    };
+    const height = (await runtime.layout(job))[0]?.[0]?.height;
+    if (overflow === "visible") expect(height).toBe(6.88);
+    else expect(height).toBeGreaterThan(6.88);
+    expect(await runtime.pageCount(await runtime.generate(job))).toBe(1);
+  }
+});

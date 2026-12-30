@@ -5,7 +5,6 @@ import { PDFDocument } from "@pdfme/pdf-lib";
 import * as schemas from "@pdfme/schemas";
 import { getDynamicLayoutForSchema } from "@pdfme/schemas/dynamicLayout";
 import {
-  checkedMeasurement,
   glyphChecker,
   type PrintRuntime,
   pdfmeTemplate,
@@ -31,7 +30,7 @@ export async function loadNodeRuntime(): Promise<PrintRuntime> {
           input: inputs[0],
           options: { font },
           _cache: new Map(),
-          getDynamicHeights: checkedMeasurement(getDynamicLayoutForSchema),
+          getDynamicHeights: getDynamicLayoutForSchema,
         })
       ).schemas,
     overlay,
