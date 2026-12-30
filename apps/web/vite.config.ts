@@ -30,6 +30,8 @@ export default defineConfig({
     },
   },
   server: {
+    port: Number(process.env.WEB_PORT ?? 5173),
+    strictPort: Boolean(process.env.WEB_PORT),
     allowedHosts: ['.trycloudflare.com'],
     proxy: {
       [apiBasePath]: {
