@@ -81,6 +81,7 @@ describe("generated route URL contract", () => {
 
     for (const to of [
       "/rentals/properties",
+      "/ai-usage",
       "/rentals/tenants",
       "/rentals/contracts",
       "/rentals/bills",

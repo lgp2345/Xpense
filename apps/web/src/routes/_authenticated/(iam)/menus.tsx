@@ -36,6 +36,9 @@ const ROUTE_LABELS = {
   RentalBillDetail: "账单详情",
   RentalContractCreate: "新增合同",
   RentalSettlement: "退租结算",
+  AiUsage: "用量概览",
+  AiUsageDetails: "使用明细",
+  AiQuotas: "成员额度",
 } satisfies Record<RouteKey, string>;
 
 const ROUTE_OPTIONS = (Object.keys(ROUTE_DEFINITIONS) as RouteKey[]).map((key) => ({

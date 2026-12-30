@@ -22,6 +22,8 @@ import { Route as AuthenticatediamMenusRouteImport } from './routes/_authenticat
 import { Route as AuthenticatediamOrganizationSettingsRouteImport } from './routes/_authenticated/(iam)/organization-settings'
 import { Route as AuthenticatediamRolesRouteImport } from './routes/_authenticated/(iam)/roles'
 import { Route as AuthenticatediamSessionsRouteImport } from './routes/_authenticated/(iam)/sessions'
+import { Route as AuthenticatedaiAiUsageIndexRouteImport } from './routes/_authenticated/(ai)/ai-usage/index'
+import { Route as AuthenticatedaiAiUsageDetailsRouteImport } from './routes/_authenticated/(ai)/ai-usage/details'
 import { Route as SessionShellAccountPasswordRouteImport } from './routes/_session/_shell/account/password'
 import { Route as SessionShellPersonalBookkeepingRouteImport } from './routes/_session/_shell/personal/bookkeeping'
 import { Route as SessionShellSystemMenuResetRouteImport } from './routes/_session/_shell/system/menu-reset'
@@ -108,6 +110,18 @@ const AuthenticatediamSessionsRoute =
   AuthenticatediamSessionsRouteImport.update({
     id: '/(iam)/sessions',
     path: '/sessions',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedaiAiUsageIndexRoute =
+  AuthenticatedaiAiUsageIndexRouteImport.update({
+    id: '/(ai)/ai-usage/',
+    path: '/ai-usage/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedaiAiUsageDetailsRoute =
+  AuthenticatedaiAiUsageDetailsRouteImport.update({
+    id: '/(ai)/ai-usage/details',
+    path: '/ai-usage/details',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const SessionShellAccountPasswordRoute =
@@ -254,9 +268,11 @@ export interface FileRoutesByFullPath {
   '/organization-settings': typeof AuthenticatediamOrganizationSettingsRoute
   '/roles': typeof AuthenticatediamRolesRoute
   '/sessions': typeof AuthenticatediamSessionsRoute
+  '/ai-usage/details': typeof AuthenticatedaiAiUsageDetailsRoute
   '/account/password': typeof SessionShellAccountPasswordRoute
   '/personal/bookkeeping': typeof SessionShellPersonalBookkeepingRoute
   '/system/menu-reset': typeof SessionShellSystemMenuResetRoute
+  '/ai-usage/': typeof AuthenticatedaiAiUsageIndexRoute
   '/rentals/bills/$billId': typeof AuthenticatedrentalRentalsBillsBillIdRoute
   '/rentals/contracts/$contractId': typeof AuthenticatedrentalRentalsContractsContractIdRoute
   '/rentals/contracts/new': typeof AuthenticatedrentalRentalsContractsNewRoute
@@ -288,9 +304,11 @@ export interface FileRoutesByTo {
   '/organization-settings': typeof AuthenticatediamOrganizationSettingsRoute
   '/roles': typeof AuthenticatediamRolesRoute
   '/sessions': typeof AuthenticatediamSessionsRoute
+  '/ai-usage/details': typeof AuthenticatedaiAiUsageDetailsRoute
   '/account/password': typeof SessionShellAccountPasswordRoute
   '/personal/bookkeeping': typeof SessionShellPersonalBookkeepingRoute
   '/system/menu-reset': typeof SessionShellSystemMenuResetRoute
+  '/ai-usage': typeof AuthenticatedaiAiUsageIndexRoute
   '/rentals/bills/$billId': typeof AuthenticatedrentalRentalsBillsBillIdRoute
   '/rentals/contracts/$contractId': typeof AuthenticatedrentalRentalsContractsContractIdRoute
   '/rentals/contracts/new': typeof AuthenticatedrentalRentalsContractsNewRoute
@@ -326,9 +344,11 @@ export interface FileRoutesById {
   '/_authenticated/(iam)/roles': typeof AuthenticatediamRolesRoute
   '/_authenticated/(iam)/sessions': typeof AuthenticatediamSessionsRoute
   '/_authenticated/(core)/': typeof AuthenticatedcoreIndexRoute
+  '/_authenticated/(ai)/ai-usage/details': typeof AuthenticatedaiAiUsageDetailsRoute
   '/_session/_shell/account/password': typeof SessionShellAccountPasswordRoute
   '/_session/_shell/personal/bookkeeping': typeof SessionShellPersonalBookkeepingRoute
   '/_session/_shell/system/menu-reset': typeof SessionShellSystemMenuResetRoute
+  '/_authenticated/(ai)/ai-usage/': typeof AuthenticatedaiAiUsageIndexRoute
   '/_authenticated/(rental)/rentals/bills/$billId': typeof AuthenticatedrentalRentalsBillsBillIdRoute
   '/_authenticated/(rental)/rentals/contracts/$contractId': typeof AuthenticatedrentalRentalsContractsContractIdRoute
   '/_authenticated/(rental)/rentals/contracts/new': typeof AuthenticatedrentalRentalsContractsNewRoute
@@ -362,9 +382,11 @@ export interface FileRouteTypes {
     | '/organization-settings'
     | '/roles'
     | '/sessions'
+    | '/ai-usage/details'
     | '/account/password'
     | '/personal/bookkeeping'
     | '/system/menu-reset'
+    | '/ai-usage/'
     | '/rentals/bills/$billId'
     | '/rentals/contracts/$contractId'
     | '/rentals/contracts/new'
@@ -396,9 +418,11 @@ export interface FileRouteTypes {
     | '/organization-settings'
     | '/roles'
     | '/sessions'
+    | '/ai-usage/details'
     | '/account/password'
     | '/personal/bookkeeping'
     | '/system/menu-reset'
+    | '/ai-usage'
     | '/rentals/bills/$billId'
     | '/rentals/contracts/$contractId'
     | '/rentals/contracts/new'
@@ -433,9 +457,11 @@ export interface FileRouteTypes {
     | '/_authenticated/(iam)/roles'
     | '/_authenticated/(iam)/sessions'
     | '/_authenticated/(core)/'
+    | '/_authenticated/(ai)/ai-usage/details'
     | '/_session/_shell/account/password'
     | '/_session/_shell/personal/bookkeeping'
     | '/_session/_shell/system/menu-reset'
+    | '/_authenticated/(ai)/ai-usage/'
     | '/_authenticated/(rental)/rentals/bills/$billId'
     | '/_authenticated/(rental)/rentals/contracts/$contractId'
     | '/_authenticated/(rental)/rentals/contracts/new'
@@ -555,6 +581,20 @@ declare module '@tanstack/react-router' {
       path: '/sessions'
       fullPath: '/sessions'
       preLoaderRoute: typeof AuthenticatediamSessionsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/(ai)/ai-usage/': {
+      id: '/_authenticated/(ai)/ai-usage/'
+      path: '/ai-usage'
+      fullPath: '/ai-usage/'
+      preLoaderRoute: typeof AuthenticatedaiAiUsageIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/(ai)/ai-usage/details': {
+      id: '/_authenticated/(ai)/ai-usage/details'
+      path: '/ai-usage/details'
+      fullPath: '/ai-usage/details'
+      preLoaderRoute: typeof AuthenticatedaiAiUsageDetailsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_session/_shell/account/password': {
@@ -722,6 +762,8 @@ interface AuthenticatedRouteChildren {
   AuthenticatediamRolesRoute: typeof AuthenticatediamRolesRoute
   AuthenticatediamSessionsRoute: typeof AuthenticatediamSessionsRoute
   AuthenticatedcoreIndexRoute: typeof AuthenticatedcoreIndexRoute
+  AuthenticatedaiAiUsageDetailsRoute: typeof AuthenticatedaiAiUsageDetailsRoute
+  AuthenticatedaiAiUsageIndexRoute: typeof AuthenticatedaiAiUsageIndexRoute
   AuthenticatedrentalRentalsBillsBillIdRoute: typeof AuthenticatedrentalRentalsBillsBillIdRoute
   AuthenticatedrentalRentalsContractsContractIdRoute: typeof AuthenticatedrentalRentalsContractsContractIdRoute
   AuthenticatedrentalRentalsContractsNewRoute: typeof AuthenticatedrentalRentalsContractsNewRoute
@@ -743,6 +785,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatediamRolesRoute: AuthenticatediamRolesRoute,
   AuthenticatediamSessionsRoute: AuthenticatediamSessionsRoute,
   AuthenticatedcoreIndexRoute: AuthenticatedcoreIndexRoute,
+  AuthenticatedaiAiUsageDetailsRoute: AuthenticatedaiAiUsageDetailsRoute,
+  AuthenticatedaiAiUsageIndexRoute: AuthenticatedaiAiUsageIndexRoute,
   AuthenticatedrentalRentalsBillsBillIdRoute:
     AuthenticatedrentalRentalsBillsBillIdRoute,
   AuthenticatedrentalRentalsContractsContractIdRoute:
