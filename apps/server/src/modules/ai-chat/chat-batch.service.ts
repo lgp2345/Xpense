@@ -5,12 +5,13 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { and, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { SessionAuthContext } from "../../common/auth/session-auth-context.js";
 import { DatabaseTransactionService } from "../../db/database-transaction.service.js";
 import type { AppDbTransaction } from "../../db/db.module.js";
 import { chatBatches as batches, chatTasks as tasks } from "../../db/schema/ai-chat-tasks.js";
+import { EntitlementService } from "../ai-billing/entitlement.service.js";
 import { AccessService } from "../iam/access.service.js";
 import { batchPolicy } from "./chat-batch-policy.js";
 import { ChatConfirmationService } from "./chat-confirmation.service.js";
@@ -42,23 +43,25 @@ export class ChatBatchService {
     private readonly repo: ChatTaskRepository,
     private readonly confirmation: ChatConfirmationService,
     private readonly access: AccessService,
+    private readonly entitlement: EntitlementService,
   ) {}
   enqueue(auth: SessionAuthContext, input: z.output<typeof batchSchema>) {
     if (auth.accessScope !== "organization") throw new ForbiddenException("请选择组织");
     return this.transactions.run(async (tx) => {
       await this.repo.source(tx, scopedOwner(auth, "organization"), input.conversationId);
-      const rows = [];
-      for (const item of input.items) {
-        const row = await this.repo.find(auth, item.id, tx);
-        if (
-          row.status !== "pending" ||
-          row.revision !== item.revision ||
-          row.conversationId !== input.conversationId ||
-          row.organizationId !== auth.organizationId
+      const revisions = new Map(input.items.map((item) => [item.id, item.revision]));
+      const rows = await this.repo.lockBatch(tx, auth, [...revisions.keys()]);
+      if (
+        rows.some(
+          (row) =>
+            row.status !== "pending" ||
+            row.revision !== revisions.get(row.id) ||
+            row.conversationId !== input.conversationId ||
+            row.organizationId !== auth.organizationId,
         )
-          throw new ConflictException("预览已变更");
-        rows.push(row);
-      }
+      )
+        throw new ConflictException("预览已变更");
+      await this.entitlement.admit(tx, auth, "organization");
       const action = rows[0]?.action;
       if (!action || rows.some((row) => row.action !== action))
         throw new ConflictException("每批请选择同一种操作");
@@ -208,14 +211,14 @@ export class ChatBatchService {
       eq(batches.status, "queued"),
       eq(batches.leaseId, claim.leaseId),
       eq(batches.cursor, cursor),
+      gt(batches.leaseUntil, sql`now()`),
     );
-    const item = claim.items[cursor];
-    if (!item) return false;
     const release = cursor + 1 === claim.cursor + claim.batchSize;
     try {
       return await this.transactions.run(async (tx) => {
         const [batch] = await tx.select().from(batches).where(current).for("update");
-        if (!batch) return false;
+        const item = batch?.items[cursor];
+        if (!batch || !item) return false;
         const auth = await this.access.resolveSessionContext(
           {
             userId: batch.ownerId,
@@ -226,11 +229,12 @@ export class ChatBatchService {
         );
         if (auth.userId !== batch.ownerId || auth.organizationId !== batch.organizationId)
           throw new ForbiddenException();
-        await this.confirmation.confirm(
-          auth,
-          { ...item, selected: [item.id], requestId: item.id },
-          tx,
-        );
+        await this.confirmation.confirmQueued(tx, auth, {
+          ...item,
+          action: batch.action,
+          organizationId: batch.organizationId,
+          conversationId: batch.conversationId,
+        });
         await this.advance(tx, batch, false, release);
         return true;
       });
@@ -238,7 +242,8 @@ export class ChatBatchService {
       // 游标与业务凭证同事务提交。只在重新锁定同一游标后标记失败，不自动重放。
       return this.transactions.run(async (tx) => {
         const [batch] = await tx.select().from(batches).where(current).for("update");
-        if (!batch) return false;
+        const item = batch?.items[cursor];
+        if (!batch || !item) return false;
         await tx
           .update(tasks)
           .set({
@@ -249,6 +254,8 @@ export class ChatBatchService {
           .where(
             and(
               eq(tasks.id, item.id),
+              eq(tasks.organizationId, batch.organizationId),
+              eq(tasks.ownerId, batch.ownerId),
               eq(tasks.revision, item.revision),
               eq(tasks.status, "queued"),
             ),

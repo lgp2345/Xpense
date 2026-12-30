@@ -36,7 +36,9 @@ it.skipIf(!url)("确认按任务版本幂等，撤销失败事务，拒绝跨用
     const entries = new PersonalEntriesService(new PersonalEntriesRepository(pg.db), transactions);
     const tasks = new ChatTaskService(repo, transactions, entries);
     const executions = new ChatExecutionRepository();
-    const service = new ChatConfirmationService(repo, transactions, entries, executions);
+    const service = new ChatConfirmationService(repo, transactions, entries, executions, {
+      admit: vi.fn(),
+    } as never);
     const task = await tasks.prepare(
       {
         conversationId,
