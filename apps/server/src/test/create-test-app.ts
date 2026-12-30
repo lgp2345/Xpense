@@ -8,6 +8,7 @@ import { configureHttpApplication } from "../configure-http-application.js";
 import { DatabaseTransactionService } from "../db/database-transaction.service.js";
 import type { AppDbTransaction } from "../db/db.module.js";
 import { DB } from "../db/db.tokens.js";
+import { MeteringService } from "../modules/ai-billing/metering.service.js";
 import { AuditRepository } from "../modules/audit/audit.repository.js";
 import type { AppendAuditLogInput, AuditLogRecord } from "../modules/audit/audit.types.js";
 import { AccountPasswordRepository } from "../modules/auth/account-password.repository.js";
@@ -203,6 +204,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   let moduleBuilder = Test.createTestingModule({
     imports: [AppModule],
   })
+    .overrideProvider(MeteringService)
+    .useValue({ bindRun: async () => {}, forReply: () => ({ finish: async () => {} }) })
     .overrideProvider(DB)
     .useValue(options.rental ? createRentalDatabaseFake(state.rental, rentalQuery) : {})
     .overrideProvider(OperationWriter)

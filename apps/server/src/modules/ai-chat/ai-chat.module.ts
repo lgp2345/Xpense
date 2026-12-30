@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { AiBillingModule } from "../ai-billing/ai-billing.module.js";
 import { AuthModule } from "../auth/auth.module.js";
 import { IamModule } from "../iam/iam.module.js";
 import { PersonalBookkeepingModule } from "../personal-bookkeeping/personal-bookkeeping.module.js";
@@ -26,7 +27,7 @@ import { ChatTraceService } from "./chat-trace.service.js";
 import { ContractActions } from "./contract-actions.js";
 import { RentalChatToolsService } from "./rental-chat-tools.service.js";
 @Module({
-  imports: [PersonalBookkeepingModule, AuthModule, IamModule, RentalModule],
+  imports: [AiBillingModule, PersonalBookkeepingModule, AuthModule, IamModule, RentalModule],
   controllers: [ChatTaskController, AiChatController, ChatStreamController],
   providers: [
     ChatTraceService,

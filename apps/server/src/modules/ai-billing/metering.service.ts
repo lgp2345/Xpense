@@ -1,6 +1,6 @@
 import { ConflictException, Injectable } from "@nestjs/common";
 import type { ChatSend } from "@xpense/shared";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull, lt } from "drizzle-orm";
 import type { SessionAuthContext } from "../../common/auth/session-auth-context.js";
 import { DatabaseTransactionService } from "../../db/database-transaction.service.js";
 import type { AppDbTransaction as Tx } from "../../db/db.module.js";
@@ -91,5 +91,42 @@ export class MeteringService {
         return;
       await applyAssessment(tx, row, next);
     });
+  }
+
+  forReply(replyId: string) {
+    let active: { id: string; round: number; last: UsageEvidence | null } | undefined;
+    const finish = async (outcome: string) => {
+      if (!active) return;
+      await this.settle(active.id, active.last, outcome);
+      active = undefined;
+    };
+    return {
+      finish,
+      begin: async (round: number, model: string, provider: string) => {
+        await finish("completed");
+        const id = await this.begin(
+          { replyId, round, attempt: 1 },
+          { provider, model },
+          new Date(),
+        );
+        active = { id, round, last: null };
+      },
+      usage: async (round: number, e: UsageEvidence) => {
+        if (!active || active.round !== round) throw Error("无效调用轮次");
+        active.last = e;
+        await this.settle(active.id, e, "running");
+      },
+    };
+  }
+  async recoverStaleCalls(now: Date) {
+    const rows = await this.db.run((tx) =>
+      tx
+        .select({ id: c.id })
+        .from(c)
+        .where(and(isNull(c.endedAt), lt(c.calledAt, new Date(now.getTime() - 300000))))
+        .limit(100),
+    );
+    for (const row of rows) await this.settle(row.id, null, "interrupted");
+    return rows.length;
   }
 }

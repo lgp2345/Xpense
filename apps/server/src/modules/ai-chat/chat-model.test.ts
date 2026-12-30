@@ -104,9 +104,13 @@ it("普通流从厂商原始 usage 区分总量与缺失分项", async () => {
   try {
     const usage = vi.fn();
     const model = app.get<ChatModel>(CHAT_MODEL);
-    const chunks = await Array.fromAsync(
-      model.stream([{ role: "user", content: "提问" }], new AbortController().signal, { usage }),
-    );
+    const chunks: string[] = [];
+    for await (const part of model.stream(
+      [{ role: "user", content: "提问" }],
+      new AbortController().signal,
+      { usage },
+    ))
+      chunks.push(part);
     expect(chunks.join("")).toBe("答");
     expect(usage).toHaveBeenCalledWith(
       0,

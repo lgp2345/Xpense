@@ -4,12 +4,20 @@ import { expect, it } from "vitest";
 import type { SessionAuthContext } from "../../common/auth/session-auth-context.js";
 import { DatabaseTransactionService } from "../../db/database-transaction.service.js";
 import { chatConversations } from "../../db/schema/ai-chat.js";
+import { aiModelCalls } from "../../db/schema.js";
 import { rentalTestDatabaseUrl } from "../../test/rental-postgres-corpus.js";
 import { withRentalPostgres } from "../../test/rental-postgres-harness.js";
+import { CommandRepository } from "../ai-billing/command.repository.js";
+import { EntitlementRepository } from "../ai-billing/entitlement.repository.js";
+import { EntitlementService } from "../ai-billing/entitlement.service.js";
+import { MeteringService } from "../ai-billing/metering.service.js";
+import { PriceService } from "../ai-billing/price.service.js";
+import { SubscriptionRepository } from "../ai-billing/subscription.repository.js";
 import { AiChatRepository } from "./ai-chat.repository.js";
 import { ChatGenerationRepository } from "./chat-generation.repository.js";
 import { ChatGenerationService } from "./chat-generation.service.js";
 import { ChatStreamController } from "./chat-stream.controller.js";
+import { normalizeUsage } from "./model-usage.js";
 
 const url = rentalTestDatabaseUrl(process.env);
 it.skipIf(!url).each(["user_stop", "disconnect"])(
@@ -21,7 +29,7 @@ it.skipIf(!url).each(["user_stop", "disconnect"])(
       const userId = randomUUID(),
         conversationId = randomUUID(),
         clientRequestId = randomUUID();
-      await pg.client`INSERT INTO users (id,username,password_hash) VALUES (${userId},'chat-stream-test','unused')`;
+      await pg.client`INSERT INTO users (id,username,password_hash,is_super_admin) VALUES (${userId},'chat-stream-test','unused',true)`;
       await pg.db
         .insert(chatConversations)
         .values({ id: conversationId, userId, space: "personal" });
@@ -33,12 +41,15 @@ it.skipIf(!url).each(["user_stop", "disconnect"])(
         accessScope: "platform",
         organizationId: null,
       };
+      const db = new DatabaseTransactionService(pg.db);
       const generation = new ChatGenerationService(
         new DatabaseTransactionService(pg.db),
         new ChatGenerationRepository(pg.db),
         {
           ready() {},
-          async *stream(_history, signal) {
+          async *stream(_history, signal, meter) {
+            await meter?.begin?.(0, "test", "test");
+            await meter?.usage(0, normalizeUsage({ total_tokens: 3200 }));
             yield "保留这段";
             if (!signal.aborted)
               await new Promise<void>((resolve) =>
@@ -52,6 +63,11 @@ it.skipIf(!url).each(["user_stop", "disconnect"])(
             throw new Error("个人会话不能调用租赁工具");
           },
         },
+        new MeteringService(
+          db,
+          new PriceService(db, new CommandRepository(), {} as never),
+          new EntitlementService(new EntitlementRepository(), new SubscriptionRepository()),
+        ),
       );
       const controller = new ChatStreamController(generation);
       const saved = Promise.withResolvers<void>();
@@ -96,6 +112,9 @@ it.skipIf(!url).each(["user_stop", "disconnect"])(
         }
         disconnected.abort();
         await saved.promise;
+        expect(await pg.db.select().from(aiModelCalls)).toMatchObject([
+          { tokens: 3200n, outcome: "interrupted" },
+        ]);
         const repo = new AiChatRepository(pg.db);
         const owner = { userId, space: "personal" as const, organizationId: null };
         const query = { space: owner.space, conversationId, pageSize: 30 };
