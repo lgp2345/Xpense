@@ -34,11 +34,16 @@ export function TemplateFilters({
   search,
   apply,
   pending,
+  compact = false,
 }: {
   search: ListQuery;
   apply: (q: ListQuery) => void;
   pending: boolean;
+  compact?: boolean;
 }) {
+  const fieldClass = compact
+    ? "md:grid md:grid-cols-[4rem_minmax(0,1fr)] md:items-center"
+    : undefined;
   const { sheet, submit } = useFilterSubmit(apply, pending);
   const initial = { page: 1, pageSize: search.pageSize };
   const defaults = { name: "", sceneCode: "all", moduleCode: "all", enabled: "all" };
@@ -67,8 +72,8 @@ export function TemplateFilters({
           void form.handleSubmit();
         }}
       >
-        <FilterFields>
-          <Field>
+        <FilterFields className={compact ? "grid-cols-1 sm:grid-cols-1 lg:grid-cols-1" : undefined}>
+          <Field className={fieldClass}>
             <FieldLabel htmlFor="printName">模板名称</FieldLabel>
             <Input
               id="printName"
@@ -78,11 +83,11 @@ export function TemplateFilters({
             />
           </Field>
           {filters.map(([key, label, items]) => (
-            <Field key={key}>
+            <Field key={key} className={fieldClass}>
               <FieldLabel htmlFor={key}>{label}</FieldLabel>
               <Select value={values[key]} onValueChange={(v) => form.setFieldValue(key, v)}>
                 <SelectTrigger id={key} className="w-full">
-                  <SelectValue />
+                  <SelectValue className="truncate" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">全部{label}</SelectItem>

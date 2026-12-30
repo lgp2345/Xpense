@@ -39,7 +39,7 @@ export function TemplateSwitcher({
   if (!session.rights.read) return null;
   return (
     <div className="space-y-3">
-      <TemplateFilters search={search} apply={setSearch} pending={isPending} />
+      <TemplateFilters compact search={search} apply={setSearch} pending={isPending} />
       {isError ? (
         <Button variant="outline" onClick={() => void refetch()}>
           重试
