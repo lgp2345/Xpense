@@ -5,7 +5,9 @@ import { IamModule } from "../iam/iam.module.js";
 import { CommandRepository } from "./command.repository.js";
 import { EntitlementRepository } from "./entitlement.repository.js";
 import { EntitlementService } from "./entitlement.service.js";
+import { PaymentController } from "./payment.controller.js";
 import { PaymentRepository } from "./payment.repository.js";
+import { PaymentService } from "./payment.service.js";
 import { QuotaController } from "./quota.controller.js";
 import { QuotaRepository } from "./quota.repository.js";
 import { QuotaService } from "./quota.service.js";
@@ -24,10 +26,11 @@ import { SubscriptionService } from "./subscription.service.js";
     EntitlementRepository,
     CommandRepository,
     PaymentRepository,
+    PaymentService,
     SubscriptionRepository,
     SubscriptionService,
   ],
-  controllers: [QuotaController, SubscriptionController],
+  controllers: [PaymentController, QuotaController, SubscriptionController],
   exports: [QuotaService, EntitlementService, CommandRepository, PaymentRepository],
 })
 export class AiSubscriptionModule {}

@@ -1,14 +1,63 @@
 import { Injectable } from "@nestjs/common";
-import { sql } from "drizzle-orm";
+import { and, count, desc, eq, ilike, inArray, sql } from "drizzle-orm";
 import type { AppDbTransaction as Tx } from "../../db/db.module.js";
 import { aiPaymentEvents as events, aiRevenueDays as revenue } from "../../db/schema/ai-payment.js";
-import type { aiPeriods } from "../../db/schema/ai-subscription.js";
+import { aiPeriods, aiSubscriptions as orders } from "../../db/schema/ai-subscription.js";
+import { organizations } from "../../db/schema/identity.js";
 import type { DailyShare } from "./allocation.rules.js";
+import type { PaymentQuery } from "./dto/payment.dto.js";
 
 export type PaymentRow = typeof events.$inferSelect;
 
 @Injectable()
 export class PaymentRepository {
+  async order(tx: Tx, organizationId: string, id: string) {
+    const [order] = await tx
+      .select()
+      .from(orders)
+      .where(and(eq(orders.id, id), eq(orders.organizationId, organizationId)))
+      .for("update");
+    return order;
+  }
+  async list(tx: Tx, { organizationId, subscriptionId, page, pageSize, keyword }: PaymentQuery) {
+    const where = and(
+      organizationId ? eq(orders.organizationId, organizationId) : undefined,
+      subscriptionId ? eq(orders.id, subscriptionId) : undefined,
+      keyword ? ilike(organizations.name, `%${keyword}%`) : undefined,
+    );
+    const join = eq(organizations.id, orders.organizationId);
+    const [total] = await tx
+      .select({ n: count() })
+      .from(orders)
+      .innerJoin(organizations, join)
+      .where(where);
+    const rows = await tx
+      .select({ order: orders, name: organizations.name })
+      .from(orders)
+      .innerJoin(organizations, join)
+      .where(where)
+      .orderBy(desc(orders.createdAt), orders.id)
+      .limit(pageSize)
+      .offset((page - 1) * pageSize);
+    return { rows, total: total?.n ?? 0 };
+  }
+  async history(tx: Tx, ids: string[]) {
+    return tx
+      .select()
+      .from(events)
+      .where(inArray(events.subscriptionId, ids))
+      .orderBy(events.version);
+  }
+  async periods(tx: Tx, id: string) {
+    return tx
+      .select()
+      .from(aiPeriods)
+      .where(eq(aiPeriods.subscriptionId, id))
+      .orderBy(aiPeriods.ordinal);
+  }
+  async project(tx: Tx, id: string, paymentVersion: number, effectiveEnd: Date) {
+    await tx.update(orders).set({ paymentVersion, effectiveEnd }).where(eq(orders.id, id));
+  }
   async append(tx: Tx, entry: typeof events.$inferInsert) {
     const [row] = await tx.insert(events).values(entry).returning();
     if (!row) throw new Error("未生成资金凭证");
