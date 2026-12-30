@@ -9,6 +9,16 @@ describe("RBAC shared constants", () => {
     }
   });
 
+  it("defines exactly five independent organization AI permissions", () => {
+    expect(permissionKeys.filter((key) => key.startsWith("ai_"))).toEqual([
+      "ai_usage:read",
+      "ai_usage:details",
+      "ai_quotas:read",
+      "ai_quotas:update",
+      "ai_quotas:batch_update",
+    ]);
+  });
+
   it("defines the initial system roles", () => {
     expect(systemRoleKeys).toEqual(["owner", "admin", "member", "viewer"]);
   });
