@@ -51,12 +51,14 @@ export function OrganizationActions({
   );
 }
 export function OrganizationRow({
+  aiService,
   organization,
   onDetail,
   onEnter,
   pending,
 }: {
   organization: OrganizationDetail;
+  aiService?: React.ReactNode;
   onDetail: () => void;
   onEnter: () => void;
   pending: boolean;
@@ -77,6 +79,7 @@ export function OrganizationRow({
           .map((owner) => owner.phone ?? owner.email ?? "未填写联系方式")
           .join("、") || "无有效负责人"}
       </TableCell>
+      <TableCell>{aiService}</TableCell>
       <TableCell>
         <OrganizationActions
           organization={organization}

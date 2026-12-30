@@ -1,6 +1,6 @@
 import { Link, useMatches, useNavigate, useRouterState } from "@tanstack/react-router";
 import type { RouteKey } from "@xpense/shared";
-import { Activity, Building2, ChevronRight, NotebookPen, RotateCcw } from "lucide-react";
+import { Activity, Bot, Building2, ChevronRight, NotebookPen, RotateCcw } from "lucide-react";
 import { type ComponentProps, useMemo } from "react";
 import { useStore } from "zustand";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -147,6 +147,31 @@ export function AppSidebar({ session }: { session: WebSessionDependency }) {
                 </SidebarMenu>
               </SidebarGroup>
             ))}
+        {superAdmin && (
+          <SidebarGroup>
+            <SidebarGroupLabel>AI 服务管理</SidebarGroupLabel>
+            <SidebarMenu>
+              {([["subscriptions", "订阅管理"]] as const).map(([name, title]) => (
+                <SidebarMenuItem key={name}>
+                  <SidebarMenuButton
+                    isActive={platformPath === `/platform/ai/${name}`}
+                    tooltip={title}
+                    render={
+                      <Link
+                        to={`/platform/ai/${name}`}
+                        search={{ page: 1, pageSize: 20 }}
+                        onClick={() => setOpenMobile(false)}
+                      >
+                        <Bot />
+                        <span>{title}</span>
+                      </Link>
+                    }
+                  />
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
         {superAdmin && (
           <SidebarGroup>
             <SidebarGroupLabel>日志管理</SidebarGroupLabel>

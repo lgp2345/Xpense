@@ -7,7 +7,7 @@ import { createAuthStore } from "@/stores/auth-store";
 export function billingSession(api: object, permissions: PermissionKey[] = []) {
   return { aiBillingApi: api, authStore: createAuthStore({ permissions }) } as WebSessionDependency;
 }
-export function show(node: ReactNode) {
+export function show(node: ReactNode): ReturnType<typeof render> {
   return render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}

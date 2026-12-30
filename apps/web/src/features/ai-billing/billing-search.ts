@@ -16,3 +16,11 @@ export const usageSearch = (input: unknown) =>
     })
     .parse(input);
 export const quotaSearch = (input: unknown) => z.object({ ...paging, keyword: term }).parse(input);
+export const subscriptionSearch = (input: unknown) =>
+  z
+    .object({
+      ...paging,
+      keyword: term,
+      status: z.enum(["unopened", "active", "paused", "expired"]).optional().catch(undefined),
+    })
+    .parse(input);

@@ -38,6 +38,7 @@ import { Route as AuthenticatedrentalRentalsPropertiesPropertyIdRouteImport } fr
 import { Route as AuthenticatedrentalRentalsSettlementsContractIdRouteImport } from './routes/_authenticated/(rental)/rentals/settlements/$contractId'
 import { Route as AuthenticatedrentalRentalsTenantsIndexRouteImport } from './routes/_authenticated/(rental)/rentals/tenants/index'
 import { Route as AuthenticatedrentalRentalsTenantsTenantIdRouteImport } from './routes/_authenticated/(rental)/rentals/tenants/$tenantId'
+import { Route as SessionShellPlatformAiSubscriptionsRouteImport } from './routes/_session/_shell/platform/ai/subscriptions'
 import { Route as SessionShellPlatformLogsAiRouteImport } from './routes/_session/_shell/platform/logs/ai'
 import { Route as SessionShellPlatformLogsErrorRouteImport } from './routes/_session/_shell/platform/logs/error'
 import { Route as SessionShellPlatformLogsHttpRouteImport } from './routes/_session/_shell/platform/logs/http'
@@ -209,6 +210,12 @@ const AuthenticatedrentalRentalsTenantsTenantIdRoute =
     path: '/rentals/tenants/$tenantId',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const SessionShellPlatformAiSubscriptionsRoute =
+  SessionShellPlatformAiSubscriptionsRouteImport.update({
+    id: '/platform/ai/subscriptions',
+    path: '/platform/ai/subscriptions',
+    getParentRoute: () => SessionShellRoute,
+  } as any)
 const SessionShellPlatformLogsAiRoute =
   SessionShellPlatformLogsAiRouteImport.update({
     id: '/platform/logs/ai',
@@ -287,6 +294,7 @@ export interface FileRoutesByFullPath {
   '/rentals/properties/$propertyId': typeof AuthenticatedrentalRentalsPropertiesPropertyIdRoute
   '/rentals/settlements/$contractId': typeof AuthenticatedrentalRentalsSettlementsContractIdRoute
   '/rentals/tenants/$tenantId': typeof AuthenticatedrentalRentalsTenantsTenantIdRoute
+  '/platform/ai/subscriptions': typeof SessionShellPlatformAiSubscriptionsRoute
   '/platform/logs/ai': typeof SessionShellPlatformLogsAiRoute
   '/platform/logs/error': typeof SessionShellPlatformLogsErrorRoute
   '/platform/logs/http': typeof SessionShellPlatformLogsHttpRoute
@@ -324,6 +332,7 @@ export interface FileRoutesByTo {
   '/rentals/properties/$propertyId': typeof AuthenticatedrentalRentalsPropertiesPropertyIdRoute
   '/rentals/settlements/$contractId': typeof AuthenticatedrentalRentalsSettlementsContractIdRoute
   '/rentals/tenants/$tenantId': typeof AuthenticatedrentalRentalsTenantsTenantIdRoute
+  '/platform/ai/subscriptions': typeof SessionShellPlatformAiSubscriptionsRoute
   '/platform/logs/ai': typeof SessionShellPlatformLogsAiRoute
   '/platform/logs/error': typeof SessionShellPlatformLogsErrorRoute
   '/platform/logs/http': typeof SessionShellPlatformLogsHttpRoute
@@ -365,6 +374,7 @@ export interface FileRoutesById {
   '/_authenticated/(rental)/rentals/properties/$propertyId': typeof AuthenticatedrentalRentalsPropertiesPropertyIdRoute
   '/_authenticated/(rental)/rentals/settlements/$contractId': typeof AuthenticatedrentalRentalsSettlementsContractIdRoute
   '/_authenticated/(rental)/rentals/tenants/$tenantId': typeof AuthenticatedrentalRentalsTenantsTenantIdRoute
+  '/_session/_shell/platform/ai/subscriptions': typeof SessionShellPlatformAiSubscriptionsRoute
   '/_session/_shell/platform/logs/ai': typeof SessionShellPlatformLogsAiRoute
   '/_session/_shell/platform/logs/error': typeof SessionShellPlatformLogsErrorRoute
   '/_session/_shell/platform/logs/http': typeof SessionShellPlatformLogsHttpRoute
@@ -404,6 +414,7 @@ export interface FileRouteTypes {
     | '/rentals/properties/$propertyId'
     | '/rentals/settlements/$contractId'
     | '/rentals/tenants/$tenantId'
+    | '/platform/ai/subscriptions'
     | '/platform/logs/ai'
     | '/platform/logs/error'
     | '/platform/logs/http'
@@ -441,6 +452,7 @@ export interface FileRouteTypes {
     | '/rentals/properties/$propertyId'
     | '/rentals/settlements/$contractId'
     | '/rentals/tenants/$tenantId'
+    | '/platform/ai/subscriptions'
     | '/platform/logs/ai'
     | '/platform/logs/error'
     | '/platform/logs/http'
@@ -481,6 +493,7 @@ export interface FileRouteTypes {
     | '/_authenticated/(rental)/rentals/properties/$propertyId'
     | '/_authenticated/(rental)/rentals/settlements/$contractId'
     | '/_authenticated/(rental)/rentals/tenants/$tenantId'
+    | '/_session/_shell/platform/ai/subscriptions'
     | '/_session/_shell/platform/logs/ai'
     | '/_session/_shell/platform/logs/error'
     | '/_session/_shell/platform/logs/http'
@@ -708,6 +721,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedrentalRentalsTenantsTenantIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_session/_shell/platform/ai/subscriptions': {
+      id: '/_session/_shell/platform/ai/subscriptions'
+      path: '/platform/ai/subscriptions'
+      fullPath: '/platform/ai/subscriptions'
+      preLoaderRoute: typeof SessionShellPlatformAiSubscriptionsRouteImport
+      parentRoute: typeof SessionShellRoute
+    }
     '/_session/_shell/platform/logs/ai': {
       id: '/_session/_shell/platform/logs/ai'
       path: '/platform/logs/ai'
@@ -839,6 +859,7 @@ interface SessionShellRouteChildren {
   SessionShellAccountPasswordRoute: typeof SessionShellAccountPasswordRoute
   SessionShellPersonalBookkeepingRoute: typeof SessionShellPersonalBookkeepingRoute
   SessionShellSystemMenuResetRoute: typeof SessionShellSystemMenuResetRoute
+  SessionShellPlatformAiSubscriptionsRoute: typeof SessionShellPlatformAiSubscriptionsRoute
   SessionShellPlatformLogsAiRoute: typeof SessionShellPlatformLogsAiRoute
   SessionShellPlatformLogsErrorRoute: typeof SessionShellPlatformLogsErrorRoute
   SessionShellPlatformLogsHttpRoute: typeof SessionShellPlatformLogsHttpRoute
@@ -854,6 +875,8 @@ const SessionShellRouteChildren: SessionShellRouteChildren = {
   SessionShellAccountPasswordRoute: SessionShellAccountPasswordRoute,
   SessionShellPersonalBookkeepingRoute: SessionShellPersonalBookkeepingRoute,
   SessionShellSystemMenuResetRoute: SessionShellSystemMenuResetRoute,
+  SessionShellPlatformAiSubscriptionsRoute:
+    SessionShellPlatformAiSubscriptionsRoute,
   SessionShellPlatformLogsAiRoute: SessionShellPlatformLogsAiRoute,
   SessionShellPlatformLogsErrorRoute: SessionShellPlatformLogsErrorRoute,
   SessionShellPlatformLogsHttpRoute: SessionShellPlatformLogsHttpRoute,

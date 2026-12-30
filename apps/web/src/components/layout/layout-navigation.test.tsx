@@ -114,6 +114,7 @@ describe("统一侧栏导航", () => {
       "操作日志",
     ])
       expect(screen.getByRole("link", { name })).toBeVisible();
+    expect(screen.getByRole("link", { name: "订阅管理" })).toBeVisible();
     const organizations = screen.getByRole("link", { name: "组织管理" });
     const reset = screen.getByRole("link", { name: "菜单恢复" });
     expect(
@@ -147,6 +148,7 @@ describe("统一侧栏导航", () => {
     h.show();
     expect(await screen.findByRole("link", { name: "房产管理" })).toBeVisible();
     expect(screen.queryByText("日志管理")).not.toBeInTheDocument();
+    expect(screen.queryByText("AI 服务管理")).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "组织管理" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "菜单恢复" })).not.toBeInTheDocument();
   });
