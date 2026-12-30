@@ -5,6 +5,7 @@ import { observeModel, observeOutbound } from "../../common/logging/outbound-cal
 import { ServerConfigService } from "../../config/config.service.js";
 import { streamChatModelWithTools } from "./chat-model-tools.js";
 
+import { type ModelMeter, observeUsageResponse } from "./model-usage.js";
 export const CHAT_MODEL = Symbol("CHAT_MODEL");
 export type ModelMessage = { role: "user" | "assistant"; content: string };
 export type ChatModelTool = {
@@ -13,6 +14,7 @@ export type ChatModelTool = {
   inputSchema: z.ZodType;
 };
 export type ChatModelToolOptions = {
+  meter?: ModelMeter;
   systemGuidance: string;
   /** 每次模型调用前重新校验权限，并返回该轮最新可用工具。 */
   authorizeModelCall(round: number, signal: AbortSignal): Promise<readonly ChatModelTool[]>;
@@ -27,7 +29,7 @@ export type ChatModelToolOptions = {
 };
 export interface ChatModel {
   ready(): void;
-  stream(messages: ModelMessage[], signal: AbortSignal): AsyncIterable<string>;
+  stream(messages: ModelMessage[], signal: AbortSignal, meter?: ModelMeter): AsyncIterable<string>;
   streamWithTools(
     messages: ModelMessage[],
     options: ChatModelToolOptions,
@@ -43,8 +45,8 @@ export class OpenAiChatModel implements ChatModel {
       throw new ServiceUnavailableException("聊天服务尚未配置");
     }
   }
-  async *stream(messages: ModelMessage[], signal: AbortSignal) {
-    const model = this.createModel();
+  async *stream(messages: ModelMessage[], signal: AbortSignal, meter?: ModelMeter) {
+    const model = this.createModel(meter);
     for await (const chunk of observeModel(
       this.config.env.logging,
       this.config.env.OPEN_API_MODEL,
@@ -62,7 +64,7 @@ export class OpenAiChatModel implements ChatModel {
     signal: AbortSignal,
   ): AsyncIterable<string> {
     return streamChatModelWithTools(
-      this.createModel(),
+      this.createModel(options.meter),
       messages,
       options,
       signal,
@@ -71,7 +73,8 @@ export class OpenAiChatModel implements ChatModel {
     );
   }
 
-  private createModel() {
+  private createModel(meter?: ModelMeter) {
+    let nextRound = 0;
     return new ChatOpenAI({
       apiKey: this.config.env.OPEN_API_KEY,
       model: this.config.env.OPEN_API_MODEL,
@@ -84,7 +87,19 @@ export class OpenAiChatModel implements ChatModel {
           observeOutbound(
             this.config.env.logging,
             init?.signal ?? undefined,
-            () => fetch(input, init),
+            async () => {
+              if (!meter) return fetch(input, init);
+              const round = nextRound++;
+              const { OPEN_API_MODEL, OPEN_API_BASE_URL } = this.config.env;
+              init?.signal?.throwIfAborted();
+              await meter.begin?.(
+                round,
+                OPEN_API_MODEL ?? "",
+                new URL(OPEN_API_BASE_URL ?? "https://api.openai.com").hostname,
+              );
+              const response = await fetch(input, init);
+              return observeUsageResponse(response, (e) => meter.usage(round, e));
+            },
             init?.body,
           ),
       },

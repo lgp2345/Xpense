@@ -87,3 +87,32 @@ it.each(["OPEN_API_BASE_URL", "OPEN_API_MODEL"])("拒绝使用缺少 %s 的聊�
     await app.close();
   }
 });
+
+it("普通流从厂商原始 usage 区分总量与缺失分项", async () => {
+  vi.stubEnv("OPEN_API_KEY", "test-only");
+  vi.stubEnv("OPEN_API_BASE_URL", "https://chat.example.test/v1");
+  vi.stubEnv("OPEN_API_MODEL", "sample");
+  vi.stubGlobal(
+    "fetch",
+    async () =>
+      new Response(
+        'data: {"choices":[{"index":0,"delta":{"content":"答"},"finish_reason":"stop"}]}\n\ndata: {"choices":[],"usage":{"total_tokens":12000}}\n\ndata: [DONE]\n\n',
+        { headers: { "content-type": "text/event-stream" } },
+      ),
+  );
+  const { app } = await createTestApp();
+  try {
+    const usage = vi.fn();
+    const model = app.get<ChatModel>(CHAT_MODEL);
+    const chunks = await Array.fromAsync(
+      model.stream([{ role: "user", content: "提问" }], new AbortController().signal, { usage }),
+    );
+    expect(chunks.join("")).toBe("答");
+    expect(usage).toHaveBeenCalledWith(
+      0,
+      expect.objectContaining({ input: null, output: null, total: 12000n }),
+    );
+  } finally {
+    await app.close();
+  }
+});
