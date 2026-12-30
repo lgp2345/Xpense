@@ -38,4 +38,20 @@ describe("平台订阅接口", () => {
     expect((await post(admin, open)).statusCode).toBe(200);
     expect(spy).toHaveBeenCalledTimes(2);
   });
+  it("暂停必须给出原因", async () => {
+    expect(
+      (
+        await post(
+          admin,
+          {
+            organizationId: open.organizationId,
+            requestId: "pause",
+            expectedVersion: 1,
+            reason: "  ",
+          },
+          "pause",
+        )
+      ).statusCode,
+    ).toBe(400);
+  });
 });

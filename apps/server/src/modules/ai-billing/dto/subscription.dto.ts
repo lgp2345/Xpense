@@ -46,3 +46,8 @@ export const purchaseSchema = serviceCommand.extend({
   remark: remarkSchema.optional(),
 });
 export type PurchaseDto = z.output<typeof purchaseSchema>;
+
+/** 暂停必须说明原因，恢复操作允许补充说明。 */
+export const pauseSchema = serviceCommand.extend({ reason: remarkSchema.min(1) });
+export const resumeSchema = serviceCommand.extend({ reason: remarkSchema.optional() });
+export type StatusDto = z.output<typeof resumeSchema>;

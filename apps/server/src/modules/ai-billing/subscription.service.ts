@@ -4,7 +4,12 @@ import { DatabaseTransactionService } from "../../db/database-transaction.servic
 import { AuditService } from "../audit/audit.service.js";
 import { allocateReceipt } from "./allocation.rules.js";
 import { CommandRepository, requirePlatform, requireVersion } from "./command.repository.js";
-import type { PurchaseDto, SubscriptionDetail, SubscriptionQuery } from "./dto/subscription.dto.js";
+import type {
+  PurchaseDto,
+  StatusDto,
+  SubscriptionDetail,
+  SubscriptionQuery,
+} from "./dto/subscription.dto.js";
 import { PaymentRepository } from "./payment.repository.js";
 import { buildPeriods, localDateAt } from "./period.rules.js";
 import { SubscriptionRepository, type SubscriptionView } from "./subscription.repository.js";
@@ -140,6 +145,53 @@ export class SubscriptionService {
             paidFen: String(paidFen),
             discountFen: String(discountFen),
           };
+        },
+      );
+    });
+  }
+  async changeStatus(auth: SessionAuthContext, dto: StatusDto, action: "pause" | "resume") {
+    requirePlatform(auth);
+    const { organizationId, expectedVersion, reason } = dto;
+    const actorId = auth.userId;
+    if (action === "pause" && !reason?.trim()) throw new BadRequestException("请填写暂停原因");
+    return this.transactions.run(async (tx) => {
+      await this.subscriptions.lock(tx, organizationId);
+      return this.commands.execute(
+        tx,
+        actorId,
+        organizationId,
+        `ai.subscription.${action}`,
+        dto,
+        async () => {
+          const now = new Date();
+          const current = await this.subscriptions.read(tx, organizationId, now);
+          requireVersion(current.version, expectedVersion);
+          if (
+            !current.subscriptionId ||
+            current.status !== (action === "pause" ? "active" : "paused")
+          )
+            throw new ConflictException("服务状态已变更");
+          await this.subscriptions.event(tx, {
+            organizationId,
+            actorId,
+            action,
+            reason,
+            version: current.version + 1,
+            subscriptionId: current.subscriptionId,
+          });
+          await this.audit.appendRequired(
+            {
+              actorUserId: actorId,
+              organizationId: null,
+              action: `ai.subscription.${action}`,
+              targetType: "ai_subscription",
+              targetId: current.subscriptionId,
+              requestId: dto.requestId,
+              result: "succeeded",
+            },
+            tx,
+          );
+          return this.subscriptions.read(tx, organizationId, now);
         },
       );
     });

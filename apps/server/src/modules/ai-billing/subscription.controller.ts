@@ -5,7 +5,10 @@ import type { SessionAuthContext } from "../../common/auth/session-auth-context.
 import { SessionAuthGuard } from "../iam/guards/session-auth.guard.js";
 import {
   type PurchaseDto,
+  pauseSchema,
   purchaseSchema,
+  resumeSchema,
+  type StatusDto,
   type SubscriptionDetail,
   type SubscriptionQuery,
   subscriptionDetailSchema,
@@ -47,5 +50,21 @@ export class SubscriptionController {
     @Body({ schema: purchaseSchema.extend({ mode: z.literal("renew") }) }) dto: PurchaseDto,
   ) {
     return this.service.purchase(auth, dto);
+  }
+  @Post("pause")
+  @HttpCode(200)
+  pause(
+    @CurrentSessionContext() auth: SessionAuthContext,
+    @Body({ schema: pauseSchema }) dto: StatusDto,
+  ) {
+    return this.service.changeStatus(auth, dto, "pause");
+  }
+  @Post("resume")
+  @HttpCode(200)
+  resume(
+    @CurrentSessionContext() auth: SessionAuthContext,
+    @Body({ schema: resumeSchema }) dto: StatusDto,
+  ) {
+    return this.service.changeStatus(auth, dto, "resume");
   }
 }
