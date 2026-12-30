@@ -24,6 +24,7 @@ import { Route as AuthenticatediamRolesRouteImport } from './routes/_authenticat
 import { Route as AuthenticatediamSessionsRouteImport } from './routes/_authenticated/(iam)/sessions'
 import { Route as AuthenticatedaiAiUsageIndexRouteImport } from './routes/_authenticated/(ai)/ai-usage/index'
 import { Route as AuthenticatedaiAiUsageDetailsRouteImport } from './routes/_authenticated/(ai)/ai-usage/details'
+import { Route as AuthenticatedaiAiUsageQuotasRouteImport } from './routes/_authenticated/(ai)/ai-usage/quotas'
 import { Route as SessionShellAccountPasswordRouteImport } from './routes/_session/_shell/account/password'
 import { Route as SessionShellPersonalBookkeepingRouteImport } from './routes/_session/_shell/personal/bookkeeping'
 import { Route as SessionShellSystemMenuResetRouteImport } from './routes/_session/_shell/system/menu-reset'
@@ -122,6 +123,12 @@ const AuthenticatedaiAiUsageDetailsRoute =
   AuthenticatedaiAiUsageDetailsRouteImport.update({
     id: '/(ai)/ai-usage/details',
     path: '/ai-usage/details',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedaiAiUsageQuotasRoute =
+  AuthenticatedaiAiUsageQuotasRouteImport.update({
+    id: '/(ai)/ai-usage/quotas',
+    path: '/ai-usage/quotas',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const SessionShellAccountPasswordRoute =
@@ -269,6 +276,7 @@ export interface FileRoutesByFullPath {
   '/roles': typeof AuthenticatediamRolesRoute
   '/sessions': typeof AuthenticatediamSessionsRoute
   '/ai-usage/details': typeof AuthenticatedaiAiUsageDetailsRoute
+  '/ai-usage/quotas': typeof AuthenticatedaiAiUsageQuotasRoute
   '/account/password': typeof SessionShellAccountPasswordRoute
   '/personal/bookkeeping': typeof SessionShellPersonalBookkeepingRoute
   '/system/menu-reset': typeof SessionShellSystemMenuResetRoute
@@ -305,6 +313,7 @@ export interface FileRoutesByTo {
   '/roles': typeof AuthenticatediamRolesRoute
   '/sessions': typeof AuthenticatediamSessionsRoute
   '/ai-usage/details': typeof AuthenticatedaiAiUsageDetailsRoute
+  '/ai-usage/quotas': typeof AuthenticatedaiAiUsageQuotasRoute
   '/account/password': typeof SessionShellAccountPasswordRoute
   '/personal/bookkeeping': typeof SessionShellPersonalBookkeepingRoute
   '/system/menu-reset': typeof SessionShellSystemMenuResetRoute
@@ -345,6 +354,7 @@ export interface FileRoutesById {
   '/_authenticated/(iam)/sessions': typeof AuthenticatediamSessionsRoute
   '/_authenticated/(core)/': typeof AuthenticatedcoreIndexRoute
   '/_authenticated/(ai)/ai-usage/details': typeof AuthenticatedaiAiUsageDetailsRoute
+  '/_authenticated/(ai)/ai-usage/quotas': typeof AuthenticatedaiAiUsageQuotasRoute
   '/_session/_shell/account/password': typeof SessionShellAccountPasswordRoute
   '/_session/_shell/personal/bookkeeping': typeof SessionShellPersonalBookkeepingRoute
   '/_session/_shell/system/menu-reset': typeof SessionShellSystemMenuResetRoute
@@ -383,6 +393,7 @@ export interface FileRouteTypes {
     | '/roles'
     | '/sessions'
     | '/ai-usage/details'
+    | '/ai-usage/quotas'
     | '/account/password'
     | '/personal/bookkeeping'
     | '/system/menu-reset'
@@ -419,6 +430,7 @@ export interface FileRouteTypes {
     | '/roles'
     | '/sessions'
     | '/ai-usage/details'
+    | '/ai-usage/quotas'
     | '/account/password'
     | '/personal/bookkeeping'
     | '/system/menu-reset'
@@ -458,6 +470,7 @@ export interface FileRouteTypes {
     | '/_authenticated/(iam)/sessions'
     | '/_authenticated/(core)/'
     | '/_authenticated/(ai)/ai-usage/details'
+    | '/_authenticated/(ai)/ai-usage/quotas'
     | '/_session/_shell/account/password'
     | '/_session/_shell/personal/bookkeeping'
     | '/_session/_shell/system/menu-reset'
@@ -595,6 +608,13 @@ declare module '@tanstack/react-router' {
       path: '/ai-usage/details'
       fullPath: '/ai-usage/details'
       preLoaderRoute: typeof AuthenticatedaiAiUsageDetailsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/(ai)/ai-usage/quotas': {
+      id: '/_authenticated/(ai)/ai-usage/quotas'
+      path: '/ai-usage/quotas'
+      fullPath: '/ai-usage/quotas'
+      preLoaderRoute: typeof AuthenticatedaiAiUsageQuotasRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_session/_shell/account/password': {
@@ -763,6 +783,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatediamSessionsRoute: typeof AuthenticatediamSessionsRoute
   AuthenticatedcoreIndexRoute: typeof AuthenticatedcoreIndexRoute
   AuthenticatedaiAiUsageDetailsRoute: typeof AuthenticatedaiAiUsageDetailsRoute
+  AuthenticatedaiAiUsageQuotasRoute: typeof AuthenticatedaiAiUsageQuotasRoute
   AuthenticatedaiAiUsageIndexRoute: typeof AuthenticatedaiAiUsageIndexRoute
   AuthenticatedrentalRentalsBillsBillIdRoute: typeof AuthenticatedrentalRentalsBillsBillIdRoute
   AuthenticatedrentalRentalsContractsContractIdRoute: typeof AuthenticatedrentalRentalsContractsContractIdRoute
@@ -786,6 +807,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatediamSessionsRoute: AuthenticatediamSessionsRoute,
   AuthenticatedcoreIndexRoute: AuthenticatedcoreIndexRoute,
   AuthenticatedaiAiUsageDetailsRoute: AuthenticatedaiAiUsageDetailsRoute,
+  AuthenticatedaiAiUsageQuotasRoute: AuthenticatedaiAiUsageQuotasRoute,
   AuthenticatedaiAiUsageIndexRoute: AuthenticatedaiAiUsageIndexRoute,
   AuthenticatedrentalRentalsBillsBillIdRoute:
     AuthenticatedrentalRentalsBillsBillIdRoute,

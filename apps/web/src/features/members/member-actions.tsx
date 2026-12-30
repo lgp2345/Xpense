@@ -1,5 +1,4 @@
 import type { PermissionKey } from "@xpense/shared";
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,11 +12,14 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import type { WebSessionDependency } from "@/services/web-session";
 import type { IamMember, IamRole } from "../../services/iam-api";
+import { MemberAiQuota } from "./member-ai-quota";
 import { MemberFormDialog } from "./member-form-dialog";
 import type { MemberFormValues } from "./member-form-schema";
 
 type MemberActionsProps = {
+  session?: WebSessionDependency;
   isMutating: boolean;
   canManageOwners?: boolean;
   member: IamMember;
@@ -28,6 +30,7 @@ type MemberActionsProps = {
 };
 
 export function MemberActions({
+  session,
   isMutating,
   canManageOwners = false,
   member,
@@ -66,6 +69,9 @@ export function MemberActions({
   );
   return (
     <div className="flex flex-wrap items-center justify-end gap-2">
+      {session && permissions.includes("ai_quotas:update") && (
+        <MemberAiQuota userId={member.userId} session={session} />
+      )}
       {canUpdateRole && reason ? (
         disabledButton("编辑", reason, `编辑 ${account}`)
       ) : canUpdateRole ? (

@@ -23,7 +23,7 @@ export function clearBillingQueries(client: QueryClient, identity?: string) {
   client.removeQueries({ queryKey });
 }
 const affected = {
-  quota: ["quotas", "targets", "me", "usage"],
+  quota: ["quotas", "targets", "targets-update", "targets-batch_update", "me", "usage"],
   purchase: [
     "subscriptions",
     "subscription",
@@ -36,6 +36,8 @@ const affected = {
     "usage",
     "quotas",
     "targets",
+    "targets-update",
+    "targets-batch_update",
   ],
   service: ["subscriptions", "subscription", "me", "usage", "quotas", "targets"],
   payment: [

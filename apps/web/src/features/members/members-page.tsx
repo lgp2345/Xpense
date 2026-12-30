@@ -7,6 +7,7 @@ import { Pagination } from "@/components/pagination";
 import { Button } from "@/components/ui/button";
 import { useClientListQuery } from "@/hooks/use-client-list-query";
 import { toast } from "@/lib/toast";
+import type { WebSessionDependency } from "@/services/web-session";
 import type { IamApi, IamMember, IamRole } from "../../services/iam-api";
 import { webIamApi } from "../../services/web-session";
 import { createMemberColumns } from "./member-columns";
@@ -20,6 +21,7 @@ type MembersApi = Pick<
 >;
 
 type MembersPageProps = {
+  session?: WebSessionDependency;
   organizationId?: string;
   api?: MembersApi;
   actorRoleKey?: string;
@@ -38,6 +40,7 @@ function loadMembersData(api: MembersApi, canReadRoles: boolean) {
 }
 
 export function MembersPage({
+  session,
   api = webIamApi,
   organizationId,
   members,
@@ -127,6 +130,7 @@ export function MembersPage({
   const table = useClientTable(
     memberItems,
     createMemberColumns({
+      session,
       isMutating,
       canManageOwners,
       permissions: memberActionPermissions,
