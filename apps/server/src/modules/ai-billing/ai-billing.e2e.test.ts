@@ -107,6 +107,73 @@ it.skipIf(!billingTestUrl).each([true, false])(
         ]);
         expect(await pg.db.select().from(aiPaymentEvents)).toHaveLength(1);
         expect(await pg.db.select().from(aiModelCalls)).toHaveLength(2);
+        const platformApi = async (path: string, payload?: object) => {
+          const response = await app.inject({
+            method: payload ? "POST" : "GET",
+            url: `/api/platform/${path}`,
+            headers: { authorization: `Bearer ${accessToken}` },
+            ...(payload ? { payload } : {}),
+          });
+          expect(response.statusCode, response.payload).toBe(200);
+          return response.json().data;
+        };
+        const calls = await platformApi(
+          `ai-calls/list?organizationId=${organizationId}&status=pending&model=test&from=${date}&to=${date}`,
+        );
+        expect(calls.total).toBe(2);
+        expect((await platformApi("ai-calls/list?scope=platform")).total).toBe(0);
+        expect(
+          (await platformApi(`ai-calls/list?organizationId=${testIds.otherOrganization}`)).total,
+        ).toBe(0);
+        const summary = () => platformApi("ai-reports/overview");
+        expect(await summary()).toMatchObject({
+          receipts: "270.00",
+          tokens: "4000",
+          pendingCount: 2,
+          calculatedCost: null,
+        });
+        const { id, version } = calls.items[0];
+        const close = {
+          requestId: randomUUID(),
+          items: [{ id, version }],
+          reason: "无法取得用量凭证",
+        };
+        const closed = await platformApi("ai-calls/close", close);
+        expect(closed.items[0].updated).toBe(true);
+        expect(await platformApi("ai-calls/close", close)).toEqual(closed);
+        const [order] = await pg.db.select().from(aiSubscriptions);
+        const refund = {
+          requestId: randomUUID(),
+          organizationId,
+          subscriptionId: order?.id,
+          kind: "refund",
+          amountFen: "12000",
+          businessDate: date,
+          serviceEnd: date,
+          expectedVersion: 1,
+          reason: "线下退款",
+        };
+        const result = await platformApi("ai-payments/record", refund);
+        await platformApi("ai-payments/record", {
+          ...refund,
+          requestId: randomUUID(),
+          expectedVersion: 2,
+          kind: "correct-refund",
+          originalEventId: result.paymentId,
+          amountFen: "10000",
+        });
+        expect((await platformApi("ai-payments/list")).items[0]).toMatchObject({
+          refundedFen: "10000",
+          refundableFen: "17000",
+        });
+        expect(await summary()).toMatchObject({
+          receipts: "270.00",
+          refunds: "100.00",
+          revenue: "170.00",
+          tokens: "4000",
+          pendingCount: 1,
+          unavailableCount: 1,
+        });
         expect((await pg.db.select().from(auditLogs)).length).toBeGreaterThanOrEqual(2);
       } finally {
         await app.close();
