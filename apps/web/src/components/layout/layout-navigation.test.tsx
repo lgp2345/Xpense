@@ -115,6 +115,12 @@ describe("统一侧栏导航", () => {
     ])
       expect(screen.getByRole("link", { name })).toBeVisible();
     expect(screen.getByRole("link", { name: "订阅管理" })).toBeVisible();
+    expect(
+      screen
+        .getAllByRole("link")
+        .filter((link) => link.getAttribute("href")?.startsWith("/platform/ai/"))
+        .map((link) => link.textContent),
+    ).toEqual(["运营概览", "订阅管理", "用量管理", "调用明细", "收费记录", "模型价格"]);
     const organizations = screen.getByRole("link", { name: "组织管理" });
     const reset = screen.getByRole("link", { name: "菜单恢复" });
     expect(

@@ -151,7 +151,16 @@ export function AppSidebar({ session }: { session: WebSessionDependency }) {
           <SidebarGroup>
             <SidebarGroupLabel>AI 服务管理</SidebarGroupLabel>
             <SidebarMenu>
-              {([["subscriptions", "订阅管理"]] as const).map(([name, title]) => (
+              {(
+                [
+                  ["overview", "运营概览"],
+                  ["subscriptions", "订阅管理"],
+                  ["usage", "用量管理"],
+                  ["calls", "调用明细"],
+                  ["payments", "收费记录"],
+                  ["prices", "模型价格"],
+                ] as const
+              ).map(([name, title]) => (
                 <SidebarMenuItem key={name}>
                   <SidebarMenuButton
                     isActive={platformPath === `/platform/ai/${name}`}

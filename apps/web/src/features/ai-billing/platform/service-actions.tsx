@@ -36,6 +36,12 @@ export function ServiceActions({ row, session }: Omit<ServiceProps, "onClose">) 
           </Button>
         </>
       )}
+      <a
+        className="inline-flex items-center px-2 text-sm text-primary hover:underline"
+        href={`/platform/ai/usage?scope=organization&organizationId=${encodeURIComponent(row.organizationId)}`}
+      >
+        查看用量
+      </a>
       {action === "purchase" && <SubscriptionForm {...props} />}
       {action === "cap" && <MemberCaps {...props} />}
       {action === "adjust" && (
