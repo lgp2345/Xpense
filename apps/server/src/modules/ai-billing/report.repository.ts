@@ -4,6 +4,7 @@ import type { AppDbTransaction as Tx } from "../../db/db.module.js";
 import { aiModelCalls as c, aiUsageRuns as r } from "../../db/schema/ai-usage.js";
 import { organizations as o } from "../../db/schema/identity.js";
 import type { CallQuery, ReportFilters, ReportQuery } from "./dto/report.dto.js";
+import { organizationFilter } from "./organization-filter.js";
 import { localMidnight } from "./period.rules.js";
 
 type Totals = {
@@ -26,13 +27,18 @@ export class ReportRepository {
   async totals(tx: Tx, q: ReportFilters, page?: ReportQuery) {
     const range = (column: string) =>
       sql`${sql.raw(column)} between ${q.from ?? "0001-01-01"} and ${q.to ?? "9999-12-31"}`;
-    const scope = q.organizationId
-      ? sql`org=${q.organizationId}`
-      : q.scope === "platform"
-        ? sql`org is null`
-        : q.scope === "organization"
-          ? sql`org is not null`
-          : sql`true`;
+    const scope = and(
+      q.organizationId
+        ? sql`org=${q.organizationId}`
+        : q.scope === "platform"
+          ? sql`org is null`
+          : q.scope === "organization"
+            ? sql`org is not null`
+            : sql`true`,
+      q.keyword
+        ? sql`org in (select ${o.id} from ${o} where ${organizationFilter(q.keyword)})`
+        : undefined,
+    );
     // 每个来源独立聚合，避免把收款乘以调用次数。更正先替代后筛选。
     const base = sql`with effective as (
  select distinct on(coalesce(original_event_id,id)) organization_id org,kind,business_date,amount_fen from ai_payment_events order by coalesce(original_event_id,id),version desc
@@ -68,6 +74,7 @@ export class ReportRepository {
           : q.scope === "organization"
             ? isNotNull(org)
             : undefined,
+      q.keyword ? organizationFilter(q.keyword) : undefined,
       q.from ? gte(c.calledAt, localMidnight(q.from, "Asia/Shanghai")) : undefined,
       q.to
         ? lt(
@@ -84,7 +91,12 @@ export class ReportRepository {
       q.reason ? ilike(c.reason, `%${q.reason}%`) : undefined,
     );
     const join = eq(c.replyId, r.id);
-    const [size] = await tx.select({ n: count() }).from(c).innerJoin(r, join).where(where);
+    const [size] = await tx
+      .select({ n: count() })
+      .from(c)
+      .innerJoin(r, join)
+      .leftJoin(o, eq(o.id, org))
+      .where(where);
     const items = await tx
       .select({
         id: c.id,

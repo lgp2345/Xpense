@@ -4,13 +4,15 @@ import { billingPage } from "./subscription.dto.js";
 /** 报表起止日期均含当日，指定组织时不能同时选择平台自用。 */
 const filters = z.strictObject({
   scope: z.enum(["all", "organization", "platform"]).optional(),
+  keyword: billingPage.shape.keyword,
   organizationId: z.uuid().optional(),
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),
 });
 export type ReportFilters = z.output<typeof filters>;
 const valid = (q: ReportFilters) =>
-  (!q.from || !q.to || q.from <= q.to) && !(q.scope === "platform" && q.organizationId);
+  (!q.from || !q.to || q.from <= q.to) &&
+  !(q.scope === "platform" && (q.organizationId || q.keyword));
 export const overviewQuery = filters.refine(valid);
 const paged = filters.extend(billingPage.omit({ keyword: true }).shape);
 export const usageQuery = paged.refine(valid);

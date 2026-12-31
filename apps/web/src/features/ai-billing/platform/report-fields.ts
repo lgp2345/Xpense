@@ -1,6 +1,7 @@
+export const organizationField = { key: "keyword", label: "组织名称/编号" };
 export const reportFields = [
   { key: "scope", label: "统计范围", options: { platform: "平台自用", organization: "组织" } },
-  { key: "organizationId", label: "组织编号（可选）" },
+  organizationField,
 ];
 export const statuses = {
   pending: "待核算",

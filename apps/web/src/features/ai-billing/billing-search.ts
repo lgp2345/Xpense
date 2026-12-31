@@ -31,18 +31,31 @@ const platformFilters = {
   ...dates,
   scope: z.enum(["platform", "organization", "all"]).optional().catch(undefined),
   organizationId: term,
+  keyword: term,
 };
-export const reportSearch = (raw: unknown) => z.object(platformFilters).parse(raw);
+// 兼容组织列表、用量明细和旧书签中的精确编号，编辑后只保留一个筛选值。
+function normalizeOrganization<T extends { organizationId?: string; keyword?: string }>({
+  organizationId,
+  ...filters
+}: T) {
+  return organizationId && filters.keyword === undefined
+    ? { ...filters, keyword: organizationId }
+    : filters;
+}
+export const reportSearch = (raw: unknown) =>
+  normalizeOrganization(z.object(platformFilters).parse(raw));
 export const callSearch = (raw: unknown) =>
-  z
-    .object({
-      ...platformFilters,
-      model: term,
-      provider: term,
-      status: z
-        .enum(["pending", "calculated", "estimated", "unavailable"])
-        .optional()
-        .catch(undefined),
-      reason: term,
-    })
-    .parse(raw);
+  normalizeOrganization(
+    z
+      .object({
+        ...platformFilters,
+        model: term,
+        provider: term,
+        status: z
+          .enum(["pending", "calculated", "estimated", "unavailable"])
+          .optional()
+          .catch(undefined),
+        reason: term,
+      })
+      .parse(raw),
+  );

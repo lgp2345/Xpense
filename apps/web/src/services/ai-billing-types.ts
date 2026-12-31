@@ -154,6 +154,7 @@ export type PriceInput = Rates & {
 };
 export type Price = PriceInput & { id: string; status: "current" | "future" | "historical" };
 export type ReportFilters = {
+  keyword?: string;
   scope?: "all" | "platform" | "organization";
   organizationId?: string;
   from?: string;

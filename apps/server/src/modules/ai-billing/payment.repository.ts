@@ -1,11 +1,12 @@
 import { Injectable } from "@nestjs/common";
-import { and, count, desc, eq, ilike, inArray, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import type { AppDbTransaction as Tx } from "../../db/db.module.js";
 import { aiPaymentEvents as events, aiRevenueDays as revenue } from "../../db/schema/ai-payment.js";
 import { aiPeriods, aiSubscriptions as orders } from "../../db/schema/ai-subscription.js";
 import { organizations } from "../../db/schema/identity.js";
 import type { DailyShare } from "./allocation.rules.js";
 import type { PaymentQuery } from "./dto/payment.dto.js";
+import { organizationFilter } from "./organization-filter.js";
 
 export type PaymentRow = typeof events.$inferSelect;
 
@@ -23,7 +24,7 @@ export class PaymentRepository {
     const where = and(
       organizationId ? eq(orders.organizationId, organizationId) : undefined,
       subscriptionId ? eq(orders.id, subscriptionId) : undefined,
-      keyword ? ilike(organizations.name, `%${keyword}%`) : undefined,
+      keyword ? organizationFilter(keyword) : undefined,
     );
     const join = eq(organizations.id, orders.organizationId);
     const [total] = await tx

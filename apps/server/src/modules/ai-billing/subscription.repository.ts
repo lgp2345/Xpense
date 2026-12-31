@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import type { AiServiceStatus } from "@xpense/shared";
-import { and, count, desc, eq, gt, ilike, inArray, lte, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, lte, sql } from "drizzle-orm";
 import type { AppDbTransaction } from "../../db/db.module.js";
 import {
   aiServiceEvents as e,
@@ -9,6 +9,7 @@ import {
 } from "../../db/schema/ai-subscription.js";
 import { organizations as o } from "../../db/schema/identity.js";
 import type { SubscriptionQuery } from "./dto/subscription.dto.js";
+import { organizationFilter } from "./organization-filter.js";
 import { localDateAt, type PeriodWindow } from "./period.rules.js";
 
 export type SubscriptionView = {
@@ -99,7 +100,7 @@ export class SubscriptionRepository {
     const where = and(
       organizationId ? eq(o.id, organizationId) : undefined,
       organizationIds ? inArray(o.id, organizationIds) : undefined,
-      keyword ? ilike(o.name, `%${keyword}%`) : undefined,
+      keyword ? organizationFilter(keyword) : undefined,
       status ? eq(state, status) : undefined,
     );
     const [size] = await tx.select({ value: count() }).from(o).where(where);

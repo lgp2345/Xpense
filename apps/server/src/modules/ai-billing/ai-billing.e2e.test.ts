@@ -35,7 +35,7 @@ it.skipIf(!billingTestUrl).each([true, false])(
       await pg.db.insert(organizations).values(
         [organizationId, testIds.otherOrganization].map((id) => ({
           id,
-          name: id,
+          name: id === organizationId ? "华南 Xpense" : "北方组织",
           createdByUserId: userId,
         })),
       );
@@ -117,6 +117,38 @@ it.skipIf(!billingTestUrl).each([true, false])(
           expect(response.statusCode, response.payload).toBe(200);
           return response.json().data;
         };
+        for (const keyword of ["南 xp", organizationId]) {
+          const query = new URLSearchParams({ keyword }).toString();
+          for (const endpoint of [
+            "ai-subscriptions/list",
+            "ai-payments/list",
+            "ai-reports/usage/list",
+          ]) {
+            expect(await platformApi(`${endpoint}?${query}`)).toMatchObject({
+              total: 1,
+              items: [{ organizationId }],
+            });
+          }
+          expect(await platformApi(`ai-reports/overview?${query}`)).toMatchObject({
+            tokens: "4000",
+            receipts: "270.00",
+          });
+          expect(
+            await platformApi(`ai-calls/list?${query}&pageSize=1&status=pending`),
+          ).toMatchObject({
+            total: 2,
+            items: [{ organizationId }],
+          });
+        }
+        for (const path of [
+          "ai-subscriptions/list",
+          "ai-payments/list",
+          "ai-reports/usage/list",
+          "ai-calls/list",
+        ]) {
+          expect((await platformApi(`${path}?keyword=%25`)).total).toBe(0);
+        }
+        expect((await platformApi("ai-reports/overview?keyword=unknown")).tokens).toBe("0");
         const calls = await platformApi(
           `ai-calls/list?organizationId=${organizationId}&status=pending&model=test&from=${date}&to=${date}`,
         );

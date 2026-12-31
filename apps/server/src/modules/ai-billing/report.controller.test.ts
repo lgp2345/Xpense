@@ -26,6 +26,9 @@ it("拒绝普通成员、反向日期和混合范围", async () => {
         )
       ).statusCode,
     ).toBe(400);
+    expect((await get(admin, "ai-reports/overview?scope=platform&keyword=abc")).statusCode).toBe(
+      400,
+    );
     expect((await get(admin)).statusCode).toBe(200);
   } finally {
     await app.close();

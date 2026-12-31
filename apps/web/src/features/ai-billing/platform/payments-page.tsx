@@ -6,6 +6,7 @@ import { BillingList, BillingTable, type Column, type ListProps } from "../billi
 import { quotaSearch } from "../billing-search";
 import { moneyText } from "./money";
 import { labels, PaymentChangeForm } from "./payment-change-form";
+import { organizationField } from "./report-fields";
 export function PaymentsPage(props: ListProps<ReturnType<typeof quotaSearch>>) {
   const [active, setActive] = useState<{
     row: Payment;
@@ -50,7 +51,7 @@ export function PaymentsPage(props: ListProps<ReturnType<typeof quotaSearch>>) {
         resource="payments"
         load={props.session.aiBillingApi.payments}
         columns={columns}
-        fields={[{ key: "keyword", label: "组织名称" }]}
+        fields={[organizationField]}
         parse={quotaSearch}
       />
       {row &&

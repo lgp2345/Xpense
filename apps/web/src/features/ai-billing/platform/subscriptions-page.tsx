@@ -3,6 +3,7 @@ import type { Subscription } from "@/services/ai-billing-types";
 import { BillingList, type Column, type ListProps } from "../billing-list";
 import { subscriptionSearch } from "../billing-search";
 import { moneyText } from "./money";
+import { organizationField } from "./report-fields";
 import { ServiceActions } from "./service-actions";
 
 const statuses = { unopened: "未开通", active: "正常", paused: "已暂停", expired: "已到期" };
@@ -35,10 +36,7 @@ export function SubscriptionsPage(props: ListProps<ReturnType<typeof subscriptio
       load={props.session.aiBillingApi.subscriptions}
       columns={columns}
       parse={subscriptionSearch}
-      fields={[
-        { key: "keyword", label: "组织名称" },
-        { key: "status", label: "服务状态", options: statuses },
-      ]}
+      fields={[organizationField, { key: "status", label: "服务状态", options: statuses }]}
       note="服务日期按组织时区计算，不含结束日。月租以人民币计，续费新约从原服务到期日起生效。"
     />
   );
