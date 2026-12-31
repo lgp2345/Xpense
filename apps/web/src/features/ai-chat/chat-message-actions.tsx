@@ -2,6 +2,7 @@ import type { ChatMessage } from "@xpense/shared";
 import { Copy, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 type Props = {
   blocked?: boolean;
@@ -10,6 +11,7 @@ type Props = {
   onRegenerate: () => void;
 };
 export function ChatMessageActions({ blocked, message, disabled, onRegenerate }: Props) {
+  const isUser = message.role === "user";
   const [feedback, setFeedback] = useState("");
   if (message.status === "generating" || !message.content || message.content === "当前无权查看")
     return null;
@@ -22,7 +24,12 @@ export function ChatMessageActions({ blocked, message, disabled, onRegenerate }:
     }
   }
   return (
-    <div className="flex items-center gap-1 text-muted-foreground text-xs">
+    <div
+      className={cn(
+        "flex items-center gap-1 text-muted-foreground text-xs",
+        isUser && "justify-end",
+      )}
+    >
       {message.sourceMessageId && <span>重新生成的回复</span>}
       <Button
         size="icon-sm"
@@ -45,7 +52,9 @@ export function ChatMessageActions({ blocked, message, disabled, onRegenerate }:
           <RotateCcw />
         </Button>
       )}
-      <span role="status">{feedback}</span>
+      <span role="status" className={isUser ? "order-first" : undefined}>
+        {feedback}
+      </span>
     </div>
   );
 }
