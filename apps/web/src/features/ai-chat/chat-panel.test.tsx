@@ -670,12 +670,23 @@ it("引用历史行不执行操作，发送追问仅携带快照和序号", asyn
     ],
   });
   render(panel(true));
-  fireEvent.click(await screen.findByText("第2项"));
+  const first = await screen.findByRole("button", { name: "引用第1项" });
+  const second = screen.getByRole("button", { name: "引用第2项" });
+  expect(first).toHaveTextContent("引用");
+  fireEvent.click(first);
+  expect(screen.getByTitle("甲")).toBeVisible();
+  fireEvent.click(second);
+  expect(screen.queryByTitle("甲")).toBeNull();
+  expect(screen.getByTitle("乙")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "取消引用" }));
+  expect(screen.queryByTitle("乙")).toBeNull();
+  fireEvent.click(second);
   expect(api.send).not.toHaveBeenCalled();
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "查看详情" } });
   fireEvent.click(screen.getByRole("button", { name: "发送" }));
   await waitFor(() => expect(api.send).toHaveBeenCalledOnce());
   expect(api.send.mock.calls[0]?.[0].reference).toEqual({ snapshotId, ordinal: 2 });
+  expect(screen.queryByRole("button", { name: "取消引用" })).toBeNull();
 });
 it("用户消息的复制按钮靠右，复制反馈显示在按钮左侧", async () => {
   const { api, panel, page } = historyPanel();

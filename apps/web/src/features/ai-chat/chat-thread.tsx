@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import type { ChatMessage, ChatSpace } from "@xpense/shared";
-import { MessageCircleDashed, RotateCcw } from "lucide-react";
+import { MessageCircleDashed, Reply, RotateCcw, X } from "lucide-react";
 import { useContext, useEffect, useId, useState } from "react";
 import { useStore } from "zustand";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/message-scroller";
 import { Spinner } from "@/components/ui/spinner";
 import type { AiChatApi } from "@/services/ai-chat-api";
-import { ChatBlockView, type ChatReference } from "./chat-block";
+import { ChatBlockView, type ChatReference, type ChatSelection } from "./chat-block";
 import { ChatComposer } from "./chat-composer";
 import { ChatMessageActions } from "./chat-message-actions";
 import type { ChatStreams } from "./chat-streams";
@@ -72,10 +72,10 @@ function ChatThreadContent({
   const requiresRecheck = space !== "platform";
   const mount = useId();
   // 在渲染历史前切换查询键，避免重开首帧读取旧缓存。输入框保持挂载以保留草稿。
-  const [reference, setReference] = useState<ChatReference>();
+  const [selection, setSelection] = useState<ChatSelection>();
   const [view, setView] = useState({ visible, cycle: 0, requestId: "" });
   if (requiresRecheck && view.visible !== visible) {
-    setReference(undefined);
+    setSelection(undefined);
     setView({ visible, cycle: view.cycle + 1, requestId: "" });
   }
   const local = !requiresRecheck || run?.requestId === view.requestId;
@@ -241,7 +241,7 @@ function ChatThreadContent({
                           : `${message.id}-${i}`
                       }
                       block={block}
-                      onSelect={setReference}
+                      onSelect={setSelection}
                     />
                   ))}
                   {debug && message.role === "assistant" && message.status === "completed" && (
@@ -309,10 +309,23 @@ function ChatThreadContent({
           title="回到最新消息"
         />
       </MessageScroller>
-      {reference && (
-        <Button variant="ghost" size="sm" onClick={() => setReference(undefined)}>
-          已引用第 {reference.ordinal} 项 · 取消引用
-        </Button>
+      {selection && (
+        <div className="mx-4 flex min-w-0 shrink-0 items-center gap-2 rounded-md bg-muted py-1 ps-3 pe-1 text-muted-foreground text-sm sm:mx-6">
+          <Reply className="size-4 shrink-0" aria-hidden="true" />
+          <span role="status" className="min-w-0 flex-1 truncate" title={selection.label}>
+            <span className="sr-only">已引用</span>
+            {selection.label}
+          </span>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="取消引用"
+            title="取消引用"
+            onClick={() => setSelection(undefined)}
+          >
+            <X />
+          </Button>
+        </div>
       )}
       {stopError && busy && <Alert variant="destructive">停止失败，请重试</Alert>}
       <ChatComposer
@@ -332,8 +345,8 @@ function ChatThreadContent({
         }
         running={Boolean(run?.running)}
         onSend={(text) => {
-          send({ text, ...(reference ? { reference } : {}) });
-          setReference(undefined);
+          send({ text, ...(selection ? { reference: selection.reference } : {}) });
+          setSelection(undefined);
         }}
         onStop={() => {
           setStopError(false);
