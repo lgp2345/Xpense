@@ -101,12 +101,11 @@ export function createAiBillingApi(client: ApiClient) {
     memberCap: post<ServiceChange & { userId: string; limit: string | null; remark?: string }>(
       `${services}/member-cap`,
     ),
-    payments: get<Page<Payment>, PageQuery & { organizationId?: string }>(`${payments}/list`),
-    payment: get<Payment, { subscriptionId: string }>(`${payments}/detail`),
+    payments: get<Page<Payment>, Search & { organizationId?: string }>(`${payments}/list`),
     changePayment: (
       action: "correct-receipt" | "correct-refund" | "refund",
       input: PaymentChange,
-    ) => client.post(`${payments}/${action}`, input),
+    ) => client.post(`${payments}/record`, { ...input, kind: action }),
     prices: get<Page<Price>, PageQuery & { provider?: string; model?: string }>(
       "/platform/ai-prices/list",
     ),

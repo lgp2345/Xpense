@@ -116,20 +116,25 @@ export type PaymentEvent = {
   actorId: string;
   createdAt: string;
 };
-export type Payment = Organization & {
+export type Payment = {
+  organizationId: string;
+  name: string;
+  start: string;
+  end: string;
   subscriptionId: string;
   version: number;
   dueFen: string;
   paidFen: string;
   discountFen: string;
   paidOn: string;
-  netRefundFen: string;
+  refundedFen: string;
   refundableFen: string;
-  refundStatus: "none" | "partial" | "full";
-  serviceEnd: string;
-  events: PaymentEvent[];
+  status: string;
+  effectiveEnd: string;
+  history: PaymentEvent[];
 };
 export type PaymentChange = Versioned & {
+  organizationId: string;
   subscriptionId: string;
   amountFen: string;
   businessDate: string;
@@ -183,6 +188,7 @@ export type ActionBatch = {
 };
 export type ActionResult = { items: { id: string; updated: boolean; reason?: string }[] };
 export type Report = {
+  calls: number;
   organizationId: string | null;
   organizationName: string | null;
   receipts: string;
