@@ -80,6 +80,7 @@ export function BillingForm<T>({
     [issues, setIssues] = useState<Values>({});
   const operation = useRef<{ signature: string; requestId: string } | undefined>(undefined);
   const lock = useRef(false);
+  const content = useRef<HTMLDivElement>(null);
   const form = useForm({
     defaultValues: initial,
     onSubmit: async ({ value }) => {
@@ -138,7 +139,15 @@ export function BillingForm<T>({
         if (!open && !busy) onClose();
       }}
     >
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent
+        className="max-h-[90dvh] overflow-y-auto"
+        ref={content}
+        initialFocus={() => {
+          // 弹窗打开期间，保留用户已经选中的输入框。
+          const active = document.activeElement;
+          return active instanceof HTMLElement && content.current?.contains(active) ? active : true;
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>

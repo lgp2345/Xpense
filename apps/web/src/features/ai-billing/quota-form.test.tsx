@@ -31,6 +31,7 @@ it("默认保留临时值，允许低于用量，拒绝超上限", async () => {
   const input = screen.getByLabelText("额度（Token）");
   await user.clear(input);
   await user.type(input, "500001");
+  expect(input).toHaveValue("500001");
   await user.click(screen.getByRole("button", { name: "核对调整" }));
   expect(await screen.findByText(/不得超过平台上限/)).toBeVisible();
   await user.clear(input);
