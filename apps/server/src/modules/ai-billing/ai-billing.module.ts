@@ -9,6 +9,9 @@ import { MaintenanceService } from "./maintenance.service.js";
 import { MeteringService } from "./metering.service.js";
 import { PriceController } from "./price.controller.js";
 import { PriceService } from "./price.service.js";
+import { ReportController } from "./report.controller.js";
+import { ReportRepository } from "./report.repository.js";
+import { ReportService } from "./report.service.js";
 import { RetentionController } from "./retention.controller.js";
 import { RetentionService } from "./retention.service.js";
 import { AiSubscriptionModule } from "./subscription.module.js";
@@ -16,13 +19,15 @@ import { UsageQueryModule } from "./usage-query.module.js";
 @Module({
   imports: [DbModule, AuthModule, IamModule, AuditModule, UsageQueryModule, AiSubscriptionModule],
   providers: [
+    ReportRepository,
+    ReportService,
     MaintenanceService,
     RetentionService,
     CostActionService,
     MeteringService,
     PriceService,
   ],
-  controllers: [RetentionController, CostActionController, PriceController],
+  controllers: [ReportController, RetentionController, CostActionController, PriceController],
   exports: [MeteringService, UsageQueryModule, AiSubscriptionModule],
 })
 export class AiBillingModule {}
