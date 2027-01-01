@@ -675,6 +675,10 @@ it("引用历史行不执行操作，发送追问仅携带快照和序号", asyn
   expect(first).toHaveTextContent("引用");
   fireEvent.click(first);
   expect(screen.getByTitle("甲")).toBeVisible();
+  const group = screen.getByRole("textbox").closest('[data-slot="input-group"]');
+  expect(group?.querySelector('[data-align="block-start"]')).toContainElement(
+    screen.getByTitle("甲"),
+  );
   fireEvent.click(second);
   expect(screen.queryByTitle("甲")).toBeNull();
   expect(screen.getByTitle("乙")).toBeVisible();

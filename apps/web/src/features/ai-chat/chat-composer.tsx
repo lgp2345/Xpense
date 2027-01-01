@@ -1,5 +1,5 @@
 import { useForm } from "@tanstack/react-form";
-import { ArrowUp, Square } from "lucide-react";
+import { ArrowUp, FileText, Square, X } from "lucide-react";
 import { useContext, useSyncExternalStore } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ function subscribePointerChange(notify: () => void) {
 
 const inputSchema = z.object({ text: z.string().trim().min(1).max(8000) });
 type Props = {
+  reference?: { label: string; onRemove: () => void };
   draft?: string;
   onDraft: (text: string) => void;
   disabledReason?: string;
@@ -30,7 +31,15 @@ type Props = {
   onSend: (text: string) => void;
   onStop: () => void;
 };
-export function ChatComposer({ draft, onDraft, disabledReason, running, onSend, onStop }: Props) {
+export function ChatComposer({
+  reference,
+  draft,
+  onDraft,
+  disabledReason,
+  running,
+  onSend,
+  onStop,
+}: Props) {
   const { banner, summary, refresh } = useContext(Entitlement);
   const isTouch = useSyncExternalStore(
     subscribePointerChange,
@@ -73,7 +82,7 @@ export function ChatComposer({ draft, onDraft, disabledReason, running, onSend, 
       )}
       <form.Field name="text">
         {(field) => (
-          <InputGroup>
+          <InputGroup className="rounded-xl">
             <InputGroupTextarea
               aria-label="消息"
               rows={1}
@@ -97,6 +106,29 @@ export function ChatComposer({ draft, onDraft, disabledReason, running, onSend, 
                 }
               }}
             />
+            {reference && (
+              <InputGroupAddon align="block-start" className="min-w-0 pb-0">
+                <div className="flex max-w-full items-center gap-2 rounded-2xl border bg-background p-1.5 text-foreground text-xs">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted">
+                    <FileText className="size-4" aria-hidden="true" />
+                  </span>
+                  <span role="status" className="min-w-0 truncate" title={reference.label}>
+                    <span className="sr-only">已引用</span>
+                    {reference.label}
+                  </span>
+                  <InputGroupButton
+                    type="button"
+                    size="icon-xs"
+                    className="shrink-0 rounded-full"
+                    aria-label="取消引用"
+                    title="取消引用"
+                    onClick={reference.onRemove}
+                  >
+                    <X className="size-3.5" />
+                  </InputGroupButton>
+                </div>
+              </InputGroupAddon>
+            )}
             <InputGroupAddon align="block-end">
               <div className="ml-auto flex items-center gap-1">
                 <ChatUsage />

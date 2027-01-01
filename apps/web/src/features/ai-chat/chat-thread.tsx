@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import type { ChatMessage, ChatSpace } from "@xpense/shared";
-import { MessageCircleDashed, Reply, RotateCcw, X } from "lucide-react";
+import { MessageCircleDashed, RotateCcw } from "lucide-react";
 import { useContext, useEffect, useId, useState } from "react";
 import { useStore } from "zustand";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -309,26 +309,9 @@ function ChatThreadContent({
           title="回到最新消息"
         />
       </MessageScroller>
-      {selection && (
-        <div className="mx-4 flex min-w-0 shrink-0 items-center gap-2 rounded-md bg-muted py-1 ps-3 pe-1 text-muted-foreground text-sm sm:mx-6">
-          <Reply className="size-4 shrink-0" aria-hidden="true" />
-          <span role="status" className="min-w-0 flex-1 truncate" title={selection.label}>
-            <span className="sr-only">已引用</span>
-            {selection.label}
-          </span>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="取消引用"
-            title="取消引用"
-            onClick={() => setSelection(undefined)}
-          >
-            <X />
-          </Button>
-        </div>
-      )}
       {stopError && busy && <Alert variant="destructive">停止失败，请重试</Alert>}
       <ChatComposer
+        reference={selection && { label: selection.label, onRemove: () => setSelection(undefined) }}
         draft={streams.drafts.get(key)}
         onDraft={(text) => {
           if (text) streams.drafts.set(key, text);
