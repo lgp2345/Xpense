@@ -58,9 +58,10 @@ export class UsageQueryService {
         owner.organizationId && periodId
           ? await this.quotas.get(tx, owner.organizationId, owner.userId, periodId)
           : null;
+      const canReadOrg = auth.isSuperAdmin || auth.permissions.includes("ai_usage:read");
       const daily = await this.repo.personalTrend(tx, { ...owner, periodId });
       return {
-        ...this.pool(state, quota, daily),
+        ...this.pool(state, canReadOrg ? quota : null, daily),
         userId: owner.userId,
         periodId,
         timezone: period?.timezone ?? state.timezone,

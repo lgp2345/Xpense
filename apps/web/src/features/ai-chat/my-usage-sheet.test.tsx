@@ -6,7 +6,10 @@ import type { AiBillingApi } from "@/services/ai-billing-api";
 import type { MyUsage } from "@/services/ai-billing-types";
 import { MyUsageSheet } from "./my-usage-sheet";
 
-it("展开后查看本人、已删除会话汇总和历史账期，失败可重试，Esc 关闭", async () => {
+it.each([
+  true,
+  false,
+])("组织概览可见 %s，展开后查看本人、已删除会话汇总和历史账期，失败可重试，Esc 关闭", async (visible) => {
   const user = userEvent.setup();
   const current: MyUsage = {
     periodId: "a",
@@ -18,6 +21,7 @@ it("展开后查看本人、已删除会话汇总和历史账期，失败可重�
     orgUsed: "800000",
     orgLimit: "1000000",
     orgRemaining: "200000",
+    ...(!visible && { orgUsed: null, orgLimit: null, orgRemaining: null }),
     daily: [],
     status: "active",
     daysRemaining: 5,
@@ -66,9 +70,12 @@ it("展开后查看本人、已删除会话汇总和历史账期，失败可重�
   expect(await screen.findByText("已删除会话（2 个）")).toBeVisible();
   expect(screen.queryByText("不可显示")).toBeNull();
   expect(screen.getByText(/160%/)).toBeVisible();
+  expect(!!screen.queryByText("组织用量")).toBe(visible);
   await user.click(screen.getByRole("combobox", { name: "账期" }));
   await user.click(await screen.findByRole("option", { name: /2027-04-01/ }));
   expect(await screen.findByText(/0.01%/)).toBeVisible();
+  for (const label of ["组织用量", "组织剩余", "组织额度"])
+    expect(!!screen.queryByText(label)).toBe(visible);
   expect(api.me).toHaveBeenCalledWith(
     { scope: "organization", periodId: "b" },
     expect.any(AbortSignal),

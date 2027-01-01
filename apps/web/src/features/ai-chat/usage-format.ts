@@ -1,4 +1,4 @@
-import type { Pool } from "@/services/ai-billing-types";
+import type { MyUsage, Pool } from "@/services/ai-billing-types";
 
 export function usagePercent(used: string | null, limit: string | null) {
   if (used === null || limit === null || BigInt(limit) === 0n) return null;
@@ -27,4 +27,18 @@ export function displayTime(value: string, timeZone = "Asia/Shanghai") {
     timeStyle: "short",
     hour12: false,
   }).format(new Date(value));
+}
+
+/** 个人额度优先。服务端隐藏组织统计且未设个人额度时不显示使用率。 */
+export function usageDisplay(summary: MyUsage) {
+  const showOrg =
+    summary.orgLimit !== null && summary.orgUsed !== null && summary.orgRemaining !== null;
+  const personal = summary.limit !== null;
+  const percent = personal
+    ? usagePercent(summary.used, summary.limit)
+    : showOrg
+      ? usagePercent(summary.orgUsed, summary.orgLimit)
+      : null;
+  const rate = personal || showOrg ? `${personal ? "个人" : "组织"}使用率 ${percent ?? "—"}` : null;
+  return { showOrg, percent, rate };
 }

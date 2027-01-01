@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { MyUsage } from "@/services/ai-billing-types";
 import { MyUsageSheet } from "./my-usage-sheet";
-import { notice, tokens, usagePercent } from "./usage-format";
+import { notice, tokens, usageDisplay } from "./usage-format";
 import { Entitlement } from "./use-chat-entitlement";
 
 type Props = {
@@ -13,10 +13,7 @@ type Props = {
   trigger?: RefObject<HTMLButtonElement | null>;
 };
 export function UsageTrigger({ summary, onOpen, trigger }: Props) {
-  const percent =
-    summary.limit === null
-      ? usagePercent(summary.orgUsed, summary.orgLimit)
-      : usagePercent(summary.used, summary.limit);
+  const { showOrg, percent, rate } = usageDisplay(summary);
   const fill = percent === null ? null : Math.min(100, Number.parseFloat(percent));
   return (
     <Tooltip>
@@ -61,16 +58,16 @@ export function UsageTrigger({ summary, onOpen, trigger }: Props) {
         }
       />
       <TooltipContent sideOffset={4}>
-        <p>
-          我的 AI 用量 · {summary.limit === null ? "组织" : "个人"}使用率 {percent ?? "—"}
-        </p>
+        <p>我的 AI 用量{rate && ` · ${rate}`}</p>
         <p>
           个人已用 {tokens(summary.used)} ·{" "}
           {summary.limit === null ? "共享组织额度" : `剩余 ${tokens(summary.remaining)}`}
         </p>
-        <p>
-          组织已用 {tokens(summary.orgUsed)} · 剩余 {tokens(summary.orgRemaining)}
-        </p>
+        {showOrg && (
+          <p>
+            组织已用 {tokens(summary.orgUsed)} · 剩余 {tokens(summary.orgRemaining)}
+          </p>
+        )}
         {notice(summary)}
       </TooltipContent>
     </Tooltip>

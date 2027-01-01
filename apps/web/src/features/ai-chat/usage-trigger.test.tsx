@@ -93,3 +93,26 @@ it("生成期间打开侧栏保留草稿，到期仍可停止", async () => {
   await user.click(screen.getByRole("button", { name: "停止生成" }));
   expect(stop).toHaveBeenCalledOnce();
 });
+
+it.each([
+  [null, false, null],
+  ["500000", false, "个人使用率 160%"],
+  [null, true, "组织使用率 80%"],
+] as const)("个人额度 %s、组织概览可见 %s 时选择正确的进度", async (limit, visible, rate) => {
+  const summary = {
+    ...current,
+    limit,
+    ...(!visible && { orgUsed: null, orgRemaining: null, orgLimit: null }),
+  };
+  render(<UsageTrigger summary={summary} onOpen={vi.fn()} />);
+  const button = screen.getByRole("button", { name: "我的 AI 用量" });
+  expect(!!button.querySelector("circle")).toBe(!!rate);
+  await userEvent.setup().hover(button);
+  const tip = await screen.findByRole("tooltip");
+  expect(tip).toHaveTextContent("个人已用 800,000");
+  expect(tip).toHaveTextContent("5 天后到期");
+  if (rate) expect(tip).toHaveTextContent(rate);
+  else expect(tip).not.toHaveTextContent("使用率");
+  if (visible) expect(tip).toHaveTextContent("组织已用");
+  else expect(tip).not.toHaveTextContent(/组织已用|组织使用率|200,000/);
+});

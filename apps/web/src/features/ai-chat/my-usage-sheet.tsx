@@ -19,7 +19,7 @@ import {
 import type { AiBillingApi } from "@/services/ai-billing-api";
 import { type BillingQueryScope, billingKey } from "@/services/ai-billing-query";
 import type { MyUsage } from "@/services/ai-billing-types";
-import { displayTime, notice, tokens, usagePercent } from "./usage-format";
+import { displayTime, notice, tokens, usageDisplay } from "./usage-format";
 import { UsageTrend } from "./usage-trend";
 
 type Props = {
@@ -49,6 +49,7 @@ export function MyUsageSheet({ open, onOpenChange, current, scope, api, trigger 
     queryFn: ({ signal }) => api.me({ scope: scope.space, periodId: selected }, signal),
   });
   const detail = past ? summary.data : current;
+  const display = detail && usageDisplay(detail);
   const list = useQuery({
     queryKey: billingKey(scope, "conversations", { periodId, page }),
     enabled: open && !!periodId,
@@ -126,10 +127,15 @@ export function MyUsageSheet({ open, onOpenChange, current, scope, api, trigger 
                   {[
                     ["我的用量", tokens(detail.used)],
                     ["个人剩余", detail.limit === null ? "共享组织额度" : tokens(detail.remaining)],
-                    ["组织用量", tokens(detail.orgUsed)],
-                    ["组织剩余", tokens(detail.orgRemaining)],
+
                     ["个人额度", detail.limit === null ? "未设上限" : tokens(detail.limit)],
-                    ["组织额度", tokens(detail.orgLimit)],
+                    ...(display?.showOrg
+                      ? [
+                          ["组织额度", tokens(detail.orgLimit)],
+                          ["组织用量", tokens(detail.orgUsed)],
+                          ["组织剩余", tokens(detail.orgRemaining)],
+                        ]
+                      : []),
                   ].map(([label, value]) => (
                     <div key={label}>
                       <dt className="text-xs text-muted-foreground">{label}</dt>
@@ -137,12 +143,7 @@ export function MyUsageSheet({ open, onOpenChange, current, scope, api, trigger 
                     </div>
                   ))}
                 </dl>
-                <p>
-                  {detail.limit === null ? "组织使用率" : "个人使用率"}{" "}
-                  {(detail.limit === null
-                    ? usagePercent(detail.orgUsed, detail.orgLimit)
-                    : usagePercent(detail.used, detail.limit)) ?? "—"}
-                </p>
+                {display?.rate && <p>{display.rate}</p>}
                 <UsageTrend daily={detail.daily} />
                 <section>
                   <h3 className="mb-2 font-medium">按会话汇总</h3>
