@@ -29,16 +29,18 @@ export function displayTime(value: string, timeZone = "Asia/Shanghai") {
   }).format(new Date(value));
 }
 
-/** 个人额度优先。服务端隐藏组织统计且未设个人额度时不显示使用率。 */
+/** 优先显示个人进度，无组织概览权限时仅使用服务端提供的共享百分比。 */
 export function usageDisplay(summary: MyUsage) {
   const showOrg =
     summary.orgLimit !== null && summary.orgUsed !== null && summary.orgRemaining !== null;
-  const personal = summary.limit !== null;
-  const percent = personal
-    ? usagePercent(summary.used, summary.limit)
-    : showOrg
-      ? usagePercent(summary.orgUsed, summary.orgLimit)
-      : null;
-  const rate = personal || showOrg ? `${personal ? "个人" : "组织"}使用率 ${percent ?? "—"}` : null;
-  return { showOrg, percent, rate };
+  if (summary.limit !== null) {
+    const percent = usagePercent(summary.used, summary.limit);
+    return { showOrg, percent, rate: `个人使用率 ${percent ?? "—"}` };
+  }
+  if (showOrg) {
+    const percent = usagePercent(summary.orgUsed, summary.orgLimit);
+    return { showOrg, percent, rate: `组织使用率 ${percent ?? "—"}` };
+  }
+  const percent = summary.sharedUsagePercent == null ? null : `${summary.sharedUsagePercent}%`;
+  return { showOrg, percent, rate: percent && `共享额度使用率 ${percent}` };
 }

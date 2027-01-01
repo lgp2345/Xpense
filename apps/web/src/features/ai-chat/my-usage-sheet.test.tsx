@@ -18,6 +18,7 @@ it.each([
     used: "800000",
     limit: "500000",
     remaining: "0",
+    sharedUsagePercent: null,
     orgUsed: "800000",
     orgLimit: "1000000",
     orgRemaining: "200000",
@@ -33,7 +34,12 @@ it.each([
       items: [current, { periodId: "b", start: "2027-04-01", end: "2027-05-01" }],
       total: 2,
     }),
-    me: vi.fn().mockResolvedValue({ ...current, periodId: "b", used: "25" }),
+    me: vi.fn().mockResolvedValue({
+      ...current,
+      periodId: "b",
+      used: "25",
+      ...(!visible && { limit: null, remaining: null, sharedUsagePercent: "65" }),
+    }),
     conversations: vi
       .fn()
       .mockRejectedValueOnce(Error())
@@ -73,7 +79,7 @@ it.each([
   expect(!!screen.queryByText("组织用量")).toBe(visible);
   await user.click(screen.getByRole("combobox", { name: "账期" }));
   await user.click(await screen.findByRole("option", { name: /2027-04-01/ }));
-  expect(await screen.findByText(/0.01%/)).toBeVisible();
+  expect(await screen.findByText(visible ? /0.01%/ : /共享额度使用率 65%/)).toBeVisible();
   for (const label of ["组织用量", "组织剩余", "组织额度"])
     expect(!!screen.queryByText(label)).toBe(visible);
   expect(api.me).toHaveBeenCalledWith(

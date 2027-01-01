@@ -15,6 +15,7 @@ const current: MyUsage = {
   used: "800000",
   limit: "500000",
   remaining: "0",
+  sharedUsagePercent: null,
   orgUsed: "800000",
   orgLimit: "1000000",
   orgRemaining: "200000",
@@ -95,13 +96,16 @@ it("生成期间打开侧栏保留草稿，到期仍可停止", async () => {
 });
 
 it.each([
-  [null, false, null],
-  ["500000", false, "个人使用率 160%"],
-  [null, true, "组织使用率 80%"],
-] as const)("个人额度 %s、组织概览可见 %s 时选择正确的进度", async (limit, visible, rate) => {
+  [null, false, null, null],
+  [null, false, "共享额度使用率 65%", "65"],
+  [null, false, "共享额度使用率 0%", "0"],
+  ["500000", false, "个人使用率 160%", null],
+  [null, true, "组织使用率 80%", null],
+] as const)("个人额度 %s、组织概览可见 %s 时选择正确的进度", async (limit, visible, rate, sharedUsagePercent) => {
   const summary = {
     ...current,
     limit,
+    sharedUsagePercent,
     ...(!visible && { orgUsed: null, orgRemaining: null, orgLimit: null }),
   };
   render(<UsageTrigger summary={summary} onOpen={vi.fn()} />);
@@ -113,6 +117,6 @@ it.each([
   expect(tip).toHaveTextContent("5 天后到期");
   if (rate) expect(tip).toHaveTextContent(rate);
   else expect(tip).not.toHaveTextContent("使用率");
-  if (visible) expect(tip).toHaveTextContent("组织已用");
-  else expect(tip).not.toHaveTextContent(/组织已用|组织使用率|200,000/);
+  if (visible) expect(tip).toHaveTextContent("组织总额度 1,000,000");
+  else expect(tip).not.toHaveTextContent(/组织总额度|组织已用|组织使用率|200,000/);
 });

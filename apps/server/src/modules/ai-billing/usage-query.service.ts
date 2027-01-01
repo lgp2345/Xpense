@@ -16,6 +16,12 @@ import { type Entitlement, EntitlementService } from "./entitlement.service.js";
 import { QuotaService } from "./quota.service.js";
 import { UsageQueryRepository } from "./usage-query.repository.js";
 
+/** 共享额度仅公开整数百分比，避免先转换为浮点数导致大额 Token 计算失真。 */
+function sharedPercent(used: string, limit: string) {
+  const total = BigInt(limit);
+  return total === 0n ? null : String((BigInt(used) * 100n + total / 2n) / total);
+}
+
 @Injectable()
 export class UsageQueryService {
   constructor(
@@ -62,6 +68,10 @@ export class UsageQueryService {
       const daily = await this.repo.personalTrend(tx, { ...owner, periodId });
       return {
         ...this.pool(state, canReadOrg ? quota : null, daily),
+        sharedUsagePercent:
+          !canReadOrg && quota?.effective === null
+            ? sharedPercent(quota.orgUsed, quota.orgLimit)
+            : null,
         userId: owner.userId,
         periodId,
         timezone: period?.timezone ?? state.timezone,

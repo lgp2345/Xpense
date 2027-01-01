@@ -12,6 +12,7 @@ export type Pool = {
   daily: { date: string; tokens: string }[];
 };
 export type MyUsage = Pool & {
+  sharedUsagePercent: string | null;
   timezone: string;
   periodId: string | null;
   start: string | null;

@@ -64,9 +64,12 @@ export function UsageTrigger({ summary, onOpen, trigger }: Props) {
           {summary.limit === null ? "共享组织额度" : `剩余 ${tokens(summary.remaining)}`}
         </p>
         {showOrg && (
-          <p>
-            组织已用 {tokens(summary.orgUsed)} · 剩余 {tokens(summary.orgRemaining)}
-          </p>
+          <>
+            <p>组织总额度 {tokens(summary.orgLimit)}</p>
+            <p>
+              组织已用 {tokens(summary.orgUsed)} · 剩余 {tokens(summary.orgRemaining)}
+            </p>
+          </>
         )}
         {notice(summary)}
       </TooltipContent>
