@@ -191,3 +191,17 @@ it("直接按回车不能提交未通过日期校验的文字", async () => {
   await user.click(screen.getByText("取消"));
   expect(screen.queryByRole("alert")).toBeNull();
 });
+
+it("暂停后保留预览并阻止新确认", async () => {
+  const { Entitlement } = await import("./use-chat-entitlement");
+  const api = { confirm: vi.fn(), restore: vi.fn(), update: vi.fn() };
+  render(
+    <Entitlement value={{ blocked: "服务已暂停" }}>
+      <OperationPreview task={task} api={api} onChange={vi.fn()} />
+    </Entitlement>,
+  );
+  fireEvent.click(screen.getByRole("checkbox"));
+  expect(screen.getByText("服务已暂停")).toBeVisible();
+  expect(screen.queryByText("确认执行")).toBeNull();
+  expect(api.confirm).not.toHaveBeenCalled();
+});

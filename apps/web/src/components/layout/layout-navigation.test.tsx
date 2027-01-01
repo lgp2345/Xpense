@@ -118,6 +118,13 @@ describe("统一侧栏导航", () => {
       "href",
       "/platform/print/templates?page=1&pageSize=20",
     );
+    expect(screen.getByRole("link", { name: "订阅管理" })).toBeVisible();
+    expect(
+      screen
+        .getAllByRole("link")
+        .filter((link) => link.getAttribute("href")?.startsWith("/platform/ai/"))
+        .map((link) => link.textContent),
+    ).toEqual(["运营概览", "订阅管理", "用量管理", "调用明细", "收费记录", "模型价格"]);
     const organizations = screen.getByRole("link", { name: "组织管理" });
     const reset = screen.getByRole("link", { name: "菜单恢复" });
     expect(
@@ -152,6 +159,7 @@ describe("统一侧栏导航", () => {
     expect(await screen.findByRole("link", { name: "房产管理" })).toBeVisible();
     expect(screen.queryByRole("link", { name: "打印管理" })).toBeNull();
     expect(screen.queryByText("日志管理")).not.toBeInTheDocument();
+    expect(screen.queryByText("AI 服务管理")).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "组织管理" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "菜单恢复" })).not.toBeInTheDocument();
   });

@@ -670,13 +670,44 @@ it("引用历史行不执行操作，发送追问仅携带快照和序号", asyn
     ],
   });
   render(panel(true));
-  fireEvent.click(await screen.findByText("第2项"));
+  const first = await screen.findByRole("button", { name: "引用第1项" });
+  const second = screen.getByRole("button", { name: "引用第2项" });
+  expect(first).toHaveTextContent("引用");
+  fireEvent.click(first);
+  expect(screen.getByTitle("甲")).toBeVisible();
+  const group = screen.getByRole("textbox").closest('[data-slot="input-group"]');
+  expect(group?.querySelector('[data-align="block-start"]')).toContainElement(
+    screen.getByTitle("甲"),
+  );
+  fireEvent.click(second);
+  expect(screen.queryByTitle("甲")).toBeNull();
+  expect(screen.getByTitle("乙")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "取消引用" }));
+  expect(screen.queryByTitle("乙")).toBeNull();
+  fireEvent.click(second);
   expect(api.send).not.toHaveBeenCalled();
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "查看详情" } });
   fireEvent.click(screen.getByRole("button", { name: "发送" }));
   await waitFor(() => expect(api.send).toHaveBeenCalledOnce());
   expect(api.send.mock.calls[0]?.[0].reference).toEqual({ snapshotId, ordinal: 2 });
+  expect(screen.queryByRole("button", { name: "取消引用" })).toBeNull();
 });
+it("用户消息的复制按钮靠右，复制反馈显示在按钮左侧", async () => {
+  const { api, panel, page } = historyPanel();
+  const record = page("我的问题");
+  api.history.mockResolvedValueOnce({
+    ...record,
+    items: [{ ...record.items[0], role: "user" }],
+  });
+  const user = userEvent.setup();
+  render(panel(true));
+  const copy = await screen.findByRole("button", { name: "复制消息" });
+  expect(copy.parentElement).toHaveClass("justify-end");
+  await user.click(copy);
+  expect(await screen.findByText("已复制")).toHaveClass("order-first");
+  expect(await navigator.clipboard.readText()).toBe("我的问题");
+});
+
 it("复制可见文字，重新生成只提交来源消息标识", async () => {
   const { api, panel, page } = historyPanel();
   const record = page("已完成的回答");
@@ -686,7 +717,9 @@ it("复制可见文字，重新生成只提交来源消息标识", async () => {
   });
   const user = userEvent.setup();
   render(panel(true));
-  await user.click(await screen.findByRole("button", { name: "复制消息" }));
+  const copy = await screen.findByRole("button", { name: "复制消息" });
+  expect(copy.parentElement).not.toHaveClass("justify-end");
+  await user.click(copy);
   expect(await navigator.clipboard.readText()).toBe("已完成的回答");
   await user.click(screen.getByRole("button", { name: "重新生成" }));
   await waitFor(() => expect(api.send).toHaveBeenCalledOnce());

@@ -6,6 +6,7 @@ import type { SessionAuthContext } from "../../common/auth/session-auth-context.
 import { DatabaseTransactionService } from "../../db/database-transaction.service.js";
 import { chatConversations, chatMessages } from "../../db/schema/ai-chat.js";
 import { chatBatches, chatTasks } from "../../db/schema/ai-chat-tasks.js";
+import { ConversationUsageService } from "../ai-billing/conversation-usage.service.js";
 import { ChatTaskRepository } from "./chat-task.repository.js";
 import { scopedOwner } from "./chat-tool-scope.js";
 export const deleteConversationSchema = z.strictObject({
@@ -29,6 +30,7 @@ export class ChatRetentionService {
   constructor(
     private readonly transactions: DatabaseTransactionService,
     private readonly repo: ChatTaskRepository,
+    private readonly usage: ConversationUsageService,
   ) {}
   deleteConversation(auth: SessionAuthContext, input: z.output<typeof deleteConversationSchema>) {
     return this.transactions.run(async (tx) => {
@@ -70,6 +72,7 @@ export class ChatRetentionService {
               cancel.map((r) => r.id),
             ),
           );
+      await this.usage.markDeleted(tx, auth.userId, input.id);
       await tx.delete(chatMessages).where(eq(chatMessages.conversationId, input.id));
       await tx.delete(chatConversations).where(eq(chatConversations.id, input.id));
       return { cancelled: cancel.length, retained: rows.length - cancel.length };

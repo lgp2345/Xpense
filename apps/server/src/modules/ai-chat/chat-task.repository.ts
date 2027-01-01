@@ -1,6 +1,6 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { chatAssetActions, chatBusinessActions } from "@xpense/shared";
-import { and, desc, eq, isNull, notInArray, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, notInArray, or, sql } from "drizzle-orm";
 import type { SessionAuthContext } from "../../common/auth/session-auth-context.js";
 import type { AppDb, AppDbTransaction } from "../../db/db.module.js";
 import { DB } from "../../db/db.tokens.js";
@@ -47,6 +47,24 @@ export class ChatTaskRepository {
     if (!thread) throw new NotFoundException("会话不存在");
     return thread;
   }
+  /** 确认时从本人会话取得真实空间，个人会话的组织字段允许为空。 */
+  async taskSpace(tx: AppDbTransaction, auth: SessionAuthContext, conversationId: string) {
+    const [row] = await tx
+      .select({ space: threads.space })
+      .from(threads)
+      .where(
+        and(
+          eq(threads.id, conversationId),
+          eq(threads.userId, auth.userId),
+          or(
+            isNull(threads.organizationId),
+            auth.organizationId ? eq(threads.organizationId, auth.organizationId) : undefined,
+          ),
+        ),
+      );
+    if (!row) throw new NotFoundException("会话不存在");
+    return row.space;
+  }
   async insert(tx: AppDbTransaction, data: typeof tasks.$inferInsert) {
     const [row] = await tx.insert(tasks).values(data).returning();
     if (!row) throw Error("任务保存失败");
@@ -60,6 +78,16 @@ export class ChatTaskRepository {
     const [row] = await (tx ? query.for("update") : query);
     if (!row) throw new NotFoundException("任务不存在");
     return row;
+  }
+  async lockBatch(tx: AppDbTransaction, auth: SessionAuthContext, ids: string[]) {
+    const rows = await tx
+      .select()
+      .from(tasks)
+      .where(and(inArray(tasks.id, ids), visible(auth)))
+      .orderBy(tasks.id)
+      .for("update");
+    if (rows.length !== ids.length) throw new NotFoundException("任务不存在");
+    return rows;
   }
   list(auth: SessionAuthContext) {
     return this.db

@@ -81,6 +81,9 @@ const routePermissions = {
   RentalBills: "rental_bills:read",
   RentalBillDetail: "rental_bills:read",
   RentalSettlement: "rental_settlements:read",
+  AiUsage: "ai_usage:read",
+  AiUsageDetails: "ai_usage:details",
+  AiQuotas: "ai_quotas:read",
 } as const satisfies Record<RouteKey, PermissionKey>;
 
 function authorizedMenu<Key extends RouteKey>(
@@ -171,6 +174,7 @@ function createSession(): WebSessionDependency {
     printApi: createPrintApi(createApiClient({ getAccessToken: () => null })),
     systemLogsApi: {} as WebSessionDependency["systemLogsApi"],
     aiChatApi: {} as WebSessionDependency["aiChatApi"],
+    aiBillingApi: {} as WebSessionDependency["aiBillingApi"],
     chatStreams: createChatStreams(),
     personalBookkeepingApi: {} as WebSessionDependency["personalBookkeepingApi"],
     organizationsApi: {} as WebSessionDependency["organizationsApi"],

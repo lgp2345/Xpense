@@ -24,10 +24,20 @@ export function captureRows(rows: SnapshotRow[], total = rows.length) {
     totals: Object.fromEntries([...totals].map(([key, value]) => [key, value.toString()])),
   };
 }
-export function referenceAt(rows: readonly SnapshotRow[], ordinal: number): ObjectRef {
+function rowAt(rows: readonly SnapshotRow[], ordinal: number) {
   const row = rows[ordinal - 1];
   if (!row) throw new NotFoundException("该序号未保存在历史结果中，请重新查询");
-  return row.ref;
+  return row;
+}
+
+export function referenceAt(rows: readonly SnapshotRow[], ordinal: number): ObjectRef {
+  return rowAt(rows, ordinal).ref;
+}
+
+/** 从已鉴权快照中仅提取用户选中的一行，保留列名以区分同名对象。 */
+export function selectedRow(snapshot: Pick<SnapshotInput, "columns" | "rows">, ordinal: number) {
+  const { ref, cells } = rowAt(snapshot.rows, ordinal);
+  return { ref, fields: Object.fromEntries(snapshot.columns.map((name, i) => [name, cells[i]])) };
 }
 
 const pageInfo = z.object({

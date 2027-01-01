@@ -43,6 +43,7 @@ function MembersRoutePage({ session }: { session: WebSessionDependency }) {
   );
   return (
     <MembersPage
+      session={session}
       api={session.iamApi}
       organizationId={organizationId}
       permissions={permissions}

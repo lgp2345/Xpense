@@ -6,8 +6,9 @@ import { AppModule } from "../app.module.js";
 import { ServerConfigService } from "../config/config.service.js";
 import { configureHttpApplication } from "../configure-http-application.js";
 import { DatabaseTransactionService } from "../db/database-transaction.service.js";
-import type { AppDbTransaction } from "../db/db.module.js";
+import type { AppDb, AppDbTransaction } from "../db/db.module.js";
 import { DB } from "../db/db.tokens.js";
+import { MeteringService } from "../modules/ai-billing/metering.service.js";
 import { AuditRepository } from "../modules/audit/audit.repository.js";
 import type { AppendAuditLogInput, AuditLogRecord } from "../modules/audit/audit.types.js";
 import { AccountPasswordRepository } from "../modules/auth/account-password.repository.js";
@@ -188,6 +189,7 @@ export type TestAppHarness = {
 };
 
 export type TestAppOptions = {
+  billingDb?: AppDb;
   managerPermissions?: readonly PermissionKey[];
   rental?: boolean;
 };
@@ -203,6 +205,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   let moduleBuilder = Test.createTestingModule({
     imports: [AppModule],
   })
+    .overrideProvider(MeteringService)
+    .useValue({ bindRun: async () => {}, forReply: () => ({ finish: async () => {} }) })
     .overrideProvider(DB)
     .useValue(options.rental ? createRentalDatabaseFake(state.rental, rentalQuery) : {})
     .overrideProvider(OperationWriter)
@@ -333,6 +337,17 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
       .useValue(rentalFakes.contractRelationsRepository);
   }
 
+  if (options.billingDb) {
+    moduleBuilder = moduleBuilder
+      .overrideProvider(DB)
+      .useValue(options.billingDb)
+      .overrideProvider(DatabaseTransactionService)
+      .useValue(new DatabaseTransactionService(options.billingDb))
+      .overrideProvider(AuditRepository)
+      .useValue(new AuditRepository(options.billingDb))
+      .overrideProvider(MeteringService)
+      .useClass(MeteringService);
+  }
   const moduleRef = await moduleBuilder.compile();
 
   const app = moduleRef.createNestApplication<NestNodeApplication>(new NodeAdapter());

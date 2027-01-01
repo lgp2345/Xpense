@@ -215,6 +215,9 @@ describe("DEFAULT_MENU_TEMPLATE", () => {
       "Menus",
       "Sessions",
       "AuditLogs",
+      "AiUsage",
+      "AiQuotas",
+      "AiUsageDetails",
     ]);
   });
 
@@ -538,6 +541,8 @@ describe("DEFAULT_MENU_TEMPLATE", () => {
       "menus:update",
       "menus:delete",
       "sessions:revoke",
+      "ai_quotas:update",
+      "ai_quotas:batch_update",
     ]);
   });
 

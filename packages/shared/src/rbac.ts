@@ -76,6 +76,14 @@ const printTemplatePermissions = [
   "print_templates:delete",
 ] as const;
 
+export const aiBillingPermissions = [
+  "ai_usage:read",
+  "ai_usage:details",
+  "ai_quotas:read",
+  "ai_quotas:update",
+  "ai_quotas:batch_update",
+] as const;
+
 const organizationSettingsPermissions = [
   "organization_settings:read",
   "organization_settings:update",
@@ -93,6 +101,7 @@ export const permissionKeys = [
   ...rentalPermissions,
   ...rentalFinancePermissions,
   ...printTemplatePermissions,
+  ...aiBillingPermissions,
 ] as const;
 
 export type PermissionKey = (typeof permissionKeys)[number];

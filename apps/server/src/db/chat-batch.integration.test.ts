@@ -43,12 +43,14 @@ it.skipIf(!url)("锁定68项，双执行器互斥，暂停使原租约失效，�
       .insert(chatTasks)
       .values(Array.from({ length: 68 }, () => data))
       .returning({ id: chatTasks.id, revision: chatTasks.revision });
-    const confirm = vi.fn();
+    const confirmQueued = vi.fn();
     const service = new ChatBatchService(
       new DatabaseTransactionService(pg.db),
       new ChatTaskRepository(pg.db),
-      { confirm } as never,
+      { confirmQueued } as never,
+
       { resolveSessionContext: vi.fn().mockRejectedValue(Error("撤权")) } as never,
+      { admit: vi.fn() } as never,
     );
     const batch = await service.enqueue(auth, { conversationId, items });
     if (!batch) throw Error();
@@ -66,7 +68,7 @@ it.skipIf(!url)("锁定68项，双执行器互斥，暂停使原租约失效，�
     const second = await service.claimBatch();
     if (!second) throw Error();
     await service.runItem(second, 0);
-    expect(confirm).not.toHaveBeenCalled();
+    expect(confirmQueued).not.toHaveBeenCalled();
     await service.control(auth, { id: batch.id, command: "cancel" });
     expect(await service.runItem(second, 1)).toBe(false);
     expect(await service.list(auth)).toMatchObject([

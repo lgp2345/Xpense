@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import type { ChatMessage, ChatSpace } from "@xpense/shared";
 import { MessageCircleDashed, RotateCcw } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useContext, useEffect, useId, useState } from "react";
 import { useStore } from "zustand";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -24,12 +24,13 @@ import {
 } from "@/components/ui/message-scroller";
 import { Spinner } from "@/components/ui/spinner";
 import type { AiChatApi } from "@/services/ai-chat-api";
-import { ChatBlockView, type ChatReference } from "./chat-block";
+import { ChatBlockView, type ChatReference, type ChatSelection } from "./chat-block";
 import { ChatComposer } from "./chat-composer";
 import { ChatMessageActions } from "./chat-message-actions";
 import type { ChatStreams } from "./chat-streams";
 import { ChatTracePanel } from "./chat-trace-panel";
 import { ConversationTasks } from "./conversation-tasks";
+import { Entitlement } from "./use-chat-entitlement";
 
 type Props = {
   debug?: boolean;
@@ -71,10 +72,10 @@ function ChatThreadContent({
   const requiresRecheck = space !== "platform";
   const mount = useId();
   // 在渲染历史前切换查询键，避免重开首帧读取旧缓存。输入框保持挂载以保留草稿。
-  const [reference, setReference] = useState<ChatReference>();
+  const [selection, setSelection] = useState<ChatSelection>();
   const [view, setView] = useState({ visible, cycle: 0, requestId: "" });
   if (requiresRecheck && view.visible !== visible) {
-    setReference(undefined);
+    setSelection(undefined);
     setView({ visible, cycle: view.cycle + 1, requestId: "" });
   }
   const local = !requiresRecheck || run?.requestId === view.requestId;
@@ -142,7 +143,8 @@ function ChatThreadContent({
     });
   }
   const busy = run?.running || last?.status === "generating";
-  const canSend = !busy && history.isSuccess;
+  const { blocked, refresh } = useContext(Entitlement);
+  const canSend = !blocked && !busy && history.isSuccess;
   function send(
     value:
       | { text: string; reference?: ChatReference }
@@ -161,6 +163,7 @@ function ChatThreadContent({
       (signal, emit) =>
         api.send({ ...value, clientRequestId: requestId, conversationId, space }, signal, emit),
       async () => {
+        refresh?.();
         // 首次历史请求尚未完成时，直接失效会复用生成结束前的请求。
         if (requiresRecheck)
           await client.cancelQueries({ queryKey: [...prefix, "messages", conversationId] });
@@ -238,7 +241,7 @@ function ChatThreadContent({
                           : `${message.id}-${i}`
                       }
                       block={block}
-                      onSelect={setReference}
+                      onSelect={setSelection}
                     />
                   ))}
                   {debug && message.role === "assistant" && message.status === "completed" && (
@@ -251,6 +254,7 @@ function ChatThreadContent({
                     />
                   )}
                   <ChatMessageActions
+                    blocked={!!blocked}
                     message={message}
                     disabled={!canSend}
                     onRegenerate={() => send({ regenerateMessageId: message.id })}
@@ -265,7 +269,8 @@ function ChatThreadContent({
                 </Alert>
               </MessageScrollerItem>
             )}
-            {!busy &&
+            {!blocked &&
+              !busy &&
               last &&
               !last.sourceMessageId &&
               (last.status === "failed" || last.status === "interrupted") && (
@@ -280,7 +285,7 @@ function ChatThreadContent({
                   </Button>
                 </MessageScrollerItem>
               )}
-            {!busy && showRun && run.question && !run.messageId && (
+            {!blocked && !busy && showRun && run.question && !run.messageId && (
               <MessageScrollerItem>
                 <Button
                   variant="outline"
@@ -304,13 +309,9 @@ function ChatThreadContent({
           title="回到最新消息"
         />
       </MessageScroller>
-      {reference && (
-        <Button variant="ghost" size="sm" onClick={() => setReference(undefined)}>
-          已引用第 {reference.ordinal} 项 · 取消引用
-        </Button>
-      )}
       {stopError && busy && <Alert variant="destructive">停止失败，请重试</Alert>}
       <ChatComposer
+        reference={selection && { label: selection.label, onRemove: () => setSelection(undefined) }}
         draft={streams.drafts.get(key)}
         onDraft={(text) => {
           if (text) streams.drafts.set(key, text);
@@ -323,12 +324,12 @@ function ChatThreadContent({
               ? "请先重新加载历史消息"
               : history.isPending
                 ? "正在加载历史消息"
-                : undefined
+                : blocked
         }
         running={Boolean(run?.running)}
         onSend={(text) => {
-          send({ text, ...(reference ? { reference } : {}) });
-          setReference(undefined);
+          send({ text, ...(selection ? { reference: selection.reference } : {}) });
+          setSelection(undefined);
         }}
         onStop={() => {
           setStopError(false);

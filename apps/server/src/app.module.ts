@@ -5,6 +5,7 @@ import { createValidationPipe } from "./common/validation/create-validation-pipe
 import { ServerConfigModule } from "./config/config.module.js";
 import { DbModule } from "./db/db.module.js";
 import { FoundationModule } from "./foundation/foundation.module.js";
+import { AiBillingModule } from "./modules/ai-billing/ai-billing.module.js";
 import { AiChatModule } from "./modules/ai-chat/ai-chat.module.js";
 import { AuditModule } from "./modules/audit/audit.module.js";
 import { AuthModule } from "./modules/auth/auth.module.js";
@@ -23,6 +24,7 @@ import { UserModule } from "./modules/user/user.module.js";
     DbModule,
     SystemLogsModule,
     FoundationModule,
+    AiBillingModule,
     AiChatModule,
     AuthModule,
     OrganizationsModule,

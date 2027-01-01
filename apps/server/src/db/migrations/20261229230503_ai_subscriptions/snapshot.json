@@ -1,0 +1,3901 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "d4cc57fd-86b4-4da6-9ce4-795dbb575886",
+  "prevIds": [
+    "d3df2546-8c37-4998-8141-8169dd4aa7fc"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_commands"
+      ],
+      "writes": [
+        "s|tbl|public.ai_commands",
+        "n|tbl|public.ai_commands",
+        "e|tbl|public.ai_commands",
+        "n|rel|public.ai_commands",
+        "n|type|public.ai_commands",
+        "n|rel|public.ai_commands_pkey",
+        "n|rel|public.ai_command_once"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_periods"
+      ],
+      "writes": [
+        "s|tbl|public.ai_periods",
+        "n|tbl|public.ai_periods",
+        "e|tbl|public.ai_periods",
+        "n|rel|public.ai_periods",
+        "n|type|public.ai_periods",
+        "n|rel|public.ai_periods_pkey",
+        "n|rel|public.ai_period_scope",
+        "n|rel|public.ai_period_contract_scope",
+        "n|rel|public.ai_period_ordinal"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_service_events"
+      ],
+      "writes": [
+        "s|tbl|public.ai_service_events",
+        "n|tbl|public.ai_service_events",
+        "e|tbl|public.ai_service_events",
+        "n|rel|public.ai_service_events",
+        "n|type|public.ai_service_events",
+        "n|rel|public.ai_service_events_pkey",
+        "n|rel|public.ai_service_version"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_subscriptions"
+      ],
+      "writes": [
+        "s|tbl|public.ai_subscriptions",
+        "n|tbl|public.ai_subscriptions",
+        "e|tbl|public.ai_subscriptions",
+        "n|rel|public.ai_subscriptions",
+        "n|type|public.ai_subscriptions",
+        "n|rel|public.ai_subscriptions_pkey",
+        "n|rel|public.ai_subscription_scope"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_payment_events"
+      ],
+      "writes": [
+        "s|tbl|public.ai_payment_events",
+        "n|tbl|public.ai_payment_events",
+        "e|tbl|public.ai_payment_events",
+        "n|rel|public.ai_payment_events",
+        "n|type|public.ai_payment_events",
+        "n|rel|public.ai_payment_events_pkey",
+        "n|rel|public.ai_payment_scope",
+        "n|rel|public.ai_payment_version"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_revenue_days"
+      ],
+      "writes": [
+        "s|tbl|public.ai_revenue_days",
+        "n|tbl|public.ai_revenue_days",
+        "e|tbl|public.ai_revenue_days",
+        "n|rel|public.ai_revenue_days",
+        "n|type|public.ai_revenue_days",
+        "n|rel|public.ai_revenue_days_pkey",
+        "n|rel|public.ai_revenue_once"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_quota_batches"
+      ],
+      "writes": [
+        "s|tbl|public.ai_quota_batches",
+        "n|tbl|public.ai_quota_batches",
+        "e|tbl|public.ai_quota_batches",
+        "n|rel|public.ai_quota_batches",
+        "n|type|public.ai_quota_batches",
+        "n|rel|public.ai_quota_batches_pkey",
+        "n|rel|public.ai_quota_batch_scope"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_quota_changes"
+      ],
+      "writes": [
+        "s|tbl|public.ai_quota_changes",
+        "n|tbl|public.ai_quota_changes",
+        "e|tbl|public.ai_quota_changes",
+        "n|rel|public.ai_quota_changes",
+        "n|type|public.ai_quota_changes",
+        "n|rel|public.ai_quota_changes_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_quota_rules"
+      ],
+      "writes": [
+        "s|tbl|public.ai_quota_rules",
+        "n|tbl|public.ai_quota_rules",
+        "e|tbl|public.ai_quota_rules",
+        "n|rel|public.ai_quota_rules",
+        "n|type|public.ai_quota_rules",
+        "n|rel|public.ai_quota_rules_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ai_periods",
+        "ai_period_timeline"
+      ],
+      "writes": [
+        "s|idx|public.ai_period_timeline",
+        "n|idx|public.ai_period_timeline",
+        "e|idx|public.ai_period_timeline",
+        "n|rel|public.ai_period_timeline"
+      ],
+      "reads": [
+        "n|tbl|public.ai_periods",
+        "n|sch|public",
+        "n|col|public.ai_periods.organization_id",
+        "n|col|public.ai_periods.start_at",
+        "n|col|public.ai_periods.end_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ai_subscriptions",
+        "ai_subscription_timeline"
+      ],
+      "writes": [
+        "s|idx|public.ai_subscription_timeline",
+        "n|idx|public.ai_subscription_timeline",
+        "e|idx|public.ai_subscription_timeline",
+        "n|rel|public.ai_subscription_timeline"
+      ],
+      "reads": [
+        "n|tbl|public.ai_subscriptions",
+        "n|sch|public",
+        "n|col|public.ai_subscriptions.organization_id",
+        "n|col|public.ai_subscriptions.start_at",
+        "n|col|public.ai_subscriptions.effective_end"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ai_payment_events",
+        "ai_payment_receipt"
+      ],
+      "writes": [
+        "s|idx|public.ai_payment_receipt",
+        "n|idx|public.ai_payment_receipt",
+        "e|idx|public.ai_payment_receipt",
+        "n|rel|public.ai_payment_receipt"
+      ],
+      "reads": [
+        "n|tbl|public.ai_payment_events",
+        "n|sch|public",
+        "n|col|public.ai_payment_events.subscription_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ai_payment_events",
+        "ai_payment_calendar"
+      ],
+      "writes": [
+        "s|idx|public.ai_payment_calendar",
+        "n|idx|public.ai_payment_calendar",
+        "e|idx|public.ai_payment_calendar",
+        "n|rel|public.ai_payment_calendar"
+      ],
+      "reads": [
+        "n|tbl|public.ai_payment_events",
+        "n|sch|public",
+        "n|col|public.ai_payment_events.business_date",
+        "n|col|public.ai_payment_events.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ai_revenue_days",
+        "ai_revenue_calendar"
+      ],
+      "writes": [
+        "s|idx|public.ai_revenue_calendar",
+        "n|idx|public.ai_revenue_calendar",
+        "e|idx|public.ai_revenue_calendar",
+        "n|rel|public.ai_revenue_calendar"
+      ],
+      "reads": [
+        "n|tbl|public.ai_revenue_days",
+        "n|sch|public",
+        "n|col|public.ai_revenue_days.beijing_date",
+        "n|col|public.ai_revenue_days.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ai_quota_changes",
+        "ai_quota_change_history"
+      ],
+      "writes": [
+        "s|idx|public.ai_quota_change_history",
+        "n|idx|public.ai_quota_change_history",
+        "e|idx|public.ai_quota_change_history",
+        "n|rel|public.ai_quota_change_history"
+      ],
+      "reads": [
+        "n|tbl|public.ai_quota_changes",
+        "n|sch|public",
+        "n|col|public.ai_quota_changes.organization_id",
+        "n|col|public.ai_quota_changes.user_id",
+        "n|col|public.ai_quota_changes.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ai_quota_rules",
+        "ai_quota_permanent"
+      ],
+      "writes": [
+        "s|idx|public.ai_quota_permanent",
+        "n|idx|public.ai_quota_permanent",
+        "e|idx|public.ai_quota_permanent",
+        "n|rel|public.ai_quota_permanent"
+      ],
+      "reads": [
+        "n|tbl|public.ai_quota_rules",
+        "n|sch|public",
+        "n|col|public.ai_quota_rules.organization_id",
+        "n|col|public.ai_quota_rules.user_id",
+        "n|col|public.ai_quota_rules.layer"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ai_quota_rules",
+        "ai_quota_temporary"
+      ],
+      "writes": [
+        "s|idx|public.ai_quota_temporary",
+        "n|idx|public.ai_quota_temporary",
+        "e|idx|public.ai_quota_temporary",
+        "n|rel|public.ai_quota_temporary"
+      ],
+      "reads": [
+        "n|tbl|public.ai_quota_rules",
+        "n|sch|public",
+        "n|col|public.ai_quota_rules.organization_id",
+        "n|col|public.ai_quota_rules.user_id",
+        "n|col|public.ai_quota_rules.layer",
+        "n|col|public.ai_quota_rules.period_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_commands"
+      ],
+      "writes": [
+        "s|fk|public.ai_commands.ai_commands_organization_id_organizations_id_fkey",
+        "n|fk|public.ai_commands.ai_commands_organization_id_organizations_id_fkey",
+        "e|fk|public.ai_commands.ai_commands_organization_id_organizations_id_fkey",
+        "n|con|public.ai_commands.ai_commands_organization_id_organizations_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ai_commands",
+        "n|sch|public",
+        "n|tbl|public.organizations",
+        "n|sch|public",
+        "n|col|public.ai_commands.organization_id",
+        "n|col|public.organizations.id",
+        "e|uniqueness|public.organizations.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_commands"
+      ],
+      "writes": [
+        "s|fk|public.ai_commands.ai_commands_actor_id_users_id_fkey",
+        "n|fk|public.ai_commands.ai_commands_actor_id_users_id_fkey",
+        "e|fk|public.ai_commands.ai_commands_actor_id_users_id_fkey",
+        "n|con|public.ai_commands.ai_commands_actor_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ai_commands",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.ai_commands.actor_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_periods"
+      ],
+      "writes": [
+        "s|fk|public.ai_periods.ai_periods_organization_id_organizations_id_fkey",
+        "n|fk|public.ai_periods.ai_periods_organization_id_organizations_id_fkey",
+        "e|fk|public.ai_periods.ai_periods_organization_id_organizations_id_fkey",
+        "n|con|public.ai_periods.ai_periods_organization_id_organizations_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ai_periods",
+        "n|sch|public",
+        "n|tbl|public.organizations",
+        "n|sch|public",
+        "n|col|public.ai_periods.organization_id",
+        "n|col|public.organizations.id",
+        "e|uniqueness|public.organizations.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_periods"
+      ],
+      "writes": [
+        "s|fk|public.ai_periods.ai_period_subscription_fk",
+        "n|fk|public.ai_periods.ai_period_subscription_fk",
+        "e|fk|public.ai_periods.ai_period_subscription_fk",
+        "n|con|public.ai_periods.ai_period_subscription_fk"
+      ],
+      "reads": [
+        "n|tbl|public.ai_periods",
+        "n|sch|public",
+        "n|tbl|public.ai_subscriptions",
+        "n|sch|public",
+        "n|col|public.ai_periods.organization_id",
+        "n|col|public.ai_periods.subscription_id",
+        "n|col|public.ai_subscriptions.organization_id",
+        "n|col|public.ai_subscriptions.id",
+        "e|uniqueness|public.ai_subscriptions.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_service_events"
+      ],
+      "writes": [
+        "s|fk|public.ai_service_events.ai_service_events_organization_id_organizations_id_fkey",
+        "n|fk|public.ai_service_events.ai_service_events_organization_id_organizations_id_fkey",
+        "e|fk|public.ai_service_events.ai_service_events_organization_id_organizations_id_fkey",
+        "n|con|public.ai_service_events.ai_service_events_organization_id_organizations_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ai_service_events",
+        "n|sch|public",
+        "n|tbl|public.organizations",
+        "n|sch|public",
+        "n|col|public.ai_service_events.organization_id",
+        "n|col|public.organizations.id",
+        "e|uniqueness|public.organizations.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_service_events"
+      ],
+      "writes": [
+        "s|fk|public.ai_service_events.ai_service_events_actor_id_users_id_fkey",
+        "n|fk|public.ai_service_events.ai_service_events_actor_id_users_id_fkey",
+        "e|fk|public.ai_service_events.ai_service_events_actor_id_users_id_fkey",
+        "n|con|public.ai_service_events.ai_service_events_actor_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ai_service_events",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.ai_service_events.actor_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_service_events"
+      ],
+      "writes": [
+        "s|fk|public.ai_service_events.ai_service_contract_fk",
+        "n|fk|public.ai_service_events.ai_service_contract_fk",
+        "e|fk|public.ai_service_events.ai_service_contract_fk",
+        "n|con|public.ai_service_events.ai_service_contract_fk"
+      ],
+      "reads": [
+        "n|tbl|public.ai_service_events",
+        "n|sch|public",
+        "n|tbl|public.ai_subscriptions",
+        "n|sch|public",
+        "n|col|public.ai_service_events.organization_id",
+        "n|col|public.ai_service_events.subscription_id",
+        "n|col|public.ai_subscriptions.organization_id",
+        "n|col|public.ai_subscriptions.id",
+        "e|uniqueness|public.ai_subscriptions.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_subscriptions"
+      ],
+      "writes": [
+        "s|fk|public.ai_subscriptions.ai_subscriptions_organization_id_organizations_id_fkey",
+        "n|fk|public.ai_subscriptions.ai_subscriptions_organization_id_organizations_id_fkey",
+        "e|fk|public.ai_subscriptions.ai_subscriptions_organization_id_organizations_id_fkey",
+        "n|con|public.ai_subscriptions.ai_subscriptions_organization_id_organizations_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ai_subscriptions",
+        "n|sch|public",
+        "n|tbl|public.organizations",
+        "n|sch|public",
+        "n|col|public.ai_subscriptions.organization_id",
+        "n|col|public.organizations.id",
+        "e|uniqueness|public.organizations.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_subscriptions"
+      ],
+      "writes": [
+        "s|fk|public.ai_subscriptions.ai_subscriptions_actor_id_users_id_fkey",
+        "n|fk|public.ai_subscriptions.ai_subscriptions_actor_id_users_id_fkey",
+        "e|fk|public.ai_subscriptions.ai_subscriptions_actor_id_users_id_fkey",
+        "n|con|public.ai_subscriptions.ai_subscriptions_actor_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ai_subscriptions",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.ai_subscriptions.actor_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_subscriptions"
+      ],
+      "writes": [
+        "s|fk|public.ai_subscriptions.ai_subscription_previous_fk",
+        "n|fk|public.ai_subscriptions.ai_subscription_previous_fk",
+        "e|fk|public.ai_subscriptions.ai_subscription_previous_fk",
+        "n|con|public.ai_subscriptions.ai_subscription_previous_fk"
+      ],
+      "reads": [
+        "n|tbl|public.ai_subscriptions",
+        "n|sch|public",
+        "n|tbl|public.ai_subscriptions",
+        "n|sch|public",
+        "n|col|public.ai_subscriptions.organization_id",
+        "n|col|public.ai_subscriptions.previous_id",
+        "n|col|public.ai_subscriptions.organization_id",
+        "n|col|public.ai_subscriptions.id",
+        "e|uniqueness|public.ai_subscriptions.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_payment_events"
+      ],
+      "writes": [
+        "s|fk|public.ai_payment_events.ai_payment_events_actor_id_users_id_fkey",
+        "n|fk|public.ai_payment_events.ai_payment_events_actor_id_users_id_fkey",
+        "e|fk|public.ai_payment_events.ai_payment_events_actor_id_users_id_fkey",
+        "n|con|public.ai_payment_events.ai_payment_events_actor_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ai_payment_events",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.ai_payment_events.actor_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_payment_events"
+      ],
+      "writes": [
+        "s|fk|public.ai_payment_events.ai_payment_contract_fk",
+        "n|fk|public.ai_payment_events.ai_payment_contract_fk",
+        "e|fk|public.ai_payment_events.ai_payment_contract_fk",
+        "n|con|public.ai_payment_events.ai_payment_contract_fk"
+      ],
+      "reads": [
+        "n|tbl|public.ai_payment_events",
+        "n|sch|public",
+        "n|tbl|public.ai_subscriptions",
+        "n|sch|public",
+        "n|col|public.ai_payment_events.organization_id",
+        "n|col|public.ai_payment_events.subscription_id",
+        "n|col|public.ai_subscriptions.organization_id",
+        "n|col|public.ai_subscriptions.id",
+        "e|uniqueness|public.ai_subscriptions.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_payment_events"
+      ],
+      "writes": [
+        "s|fk|public.ai_payment_events.ai_payment_source_fk",
+        "n|fk|public.ai_payment_events.ai_payment_source_fk",
+        "e|fk|public.ai_payment_events.ai_payment_source_fk",
+        "n|con|public.ai_payment_events.ai_payment_source_fk"
+      ],
+      "reads": [
+        "n|tbl|public.ai_payment_events",
+        "n|sch|public",
+        "n|tbl|public.ai_payment_events",
+        "n|sch|public",
+        "n|col|public.ai_payment_events.organization_id",
+        "n|col|public.ai_payment_events.subscription_id",
+        "n|col|public.ai_payment_events.original_event_id",
+        "n|col|public.ai_payment_events.organization_id",
+        "n|col|public.ai_payment_events.subscription_id",
+        "n|col|public.ai_payment_events.id",
+        "e|uniqueness|public.ai_payment_events.id.organization_id.subscription_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_revenue_days"
+      ],
+      "writes": [
+        "s|fk|public.ai_revenue_days.ai_revenue_source_fk",
+        "n|fk|public.ai_revenue_days.ai_revenue_source_fk",
+        "e|fk|public.ai_revenue_days.ai_revenue_source_fk",
+        "n|con|public.ai_revenue_days.ai_revenue_source_fk"
+      ],
+      "reads": [
+        "n|tbl|public.ai_revenue_days",
+        "n|sch|public",
+        "n|tbl|public.ai_payment_events",
+        "n|sch|public",
+        "n|col|public.ai_revenue_days.organization_id",
+        "n|col|public.ai_revenue_days.subscription_id",
+        "n|col|public.ai_revenue_days.source_event_id",
+        "n|col|public.ai_payment_events.organization_id",
+        "n|col|public.ai_payment_events.subscription_id",
+        "n|col|public.ai_payment_events.id",
+        "e|uniqueness|public.ai_payment_events.id.organization_id.subscription_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_revenue_days"
+      ],
+      "writes": [
+        "s|fk|public.ai_revenue_days.ai_revenue_period_fk",
+        "n|fk|public.ai_revenue_days.ai_revenue_period_fk",
+        "e|fk|public.ai_revenue_days.ai_revenue_period_fk",
+        "n|con|public.ai_revenue_days.ai_revenue_period_fk"
+      ],
+      "reads": [
+        "n|tbl|public.ai_revenue_days",
+        "n|sch|public",
+        "n|tbl|public.ai_periods",
+        "n|sch|public",
+        "n|col|public.ai_revenue_days.organization_id",
+        "n|col|public.ai_revenue_days.subscription_id",
+        "n|col|public.ai_revenue_days.period_id",
+        "n|col|public.ai_periods.organization_id",
+        "n|col|public.ai_periods.subscription_id",
+        "n|col|public.ai_periods.id",
+        "e|uniqueness|public.ai_periods.id.organization_id.subscription_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_quota_batches"
+      ],
+      "writes": [
+        "s|fk|public.ai_quota_batches.ai_quota_batches_organization_id_organizations_id_fkey",
+        "n|fk|public.ai_quota_batches.ai_quota_batches_organization_id_organizations_id_fkey",
+        "e|fk|public.ai_quota_batches.ai_quota_batches_organization_id_organizations_id_fkey",
+        "n|con|public.ai_quota_batches.ai_quota_batches_organization_id_organizations_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ai_quota_batches",
+        "n|sch|public",
+        "n|tbl|public.organizations",
+        "n|sch|public",
+        "n|col|public.ai_quota_batches.organization_id",
+        "n|col|public.organizations.id",
+        "e|uniqueness|public.organizations.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_quota_batches"
+      ],
+      "writes": [
+        "s|fk|public.ai_quota_batches.ai_quota_batches_actor_id_users_id_fkey",
+        "n|fk|public.ai_quota_batches.ai_quota_batches_actor_id_users_id_fkey",
+        "e|fk|public.ai_quota_batches.ai_quota_batches_actor_id_users_id_fkey",
+        "n|con|public.ai_quota_batches.ai_quota_batches_actor_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ai_quota_batches",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.ai_quota_batches.actor_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_quota_batches"
+      ],
+      "writes": [
+        "s|fk|public.ai_quota_batches.ai_quota_batch_period_fk",
+        "n|fk|public.ai_quota_batches.ai_quota_batch_period_fk",
+        "e|fk|public.ai_quota_batches.ai_quota_batch_period_fk",
+        "n|con|public.ai_quota_batches.ai_quota_batch_period_fk"
+      ],
+      "reads": [
+        "n|tbl|public.ai_quota_batches",
+        "n|sch|public",
+        "n|tbl|public.ai_periods",
+        "n|sch|public",
+        "n|col|public.ai_quota_batches.organization_id",
+        "n|col|public.ai_quota_batches.period_id",
+        "n|col|public.ai_periods.organization_id",
+        "n|col|public.ai_periods.id",
+        "e|uniqueness|public.ai_periods.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_quota_changes"
+      ],
+      "writes": [
+        "s|fk|public.ai_quota_changes.ai_quota_changes_organization_id_organizations_id_fkey",
+        "n|fk|public.ai_quota_changes.ai_quota_changes_organization_id_organizations_id_fkey",
+        "e|fk|public.ai_quota_changes.ai_quota_changes_organization_id_organizations_id_fkey",
+        "n|con|public.ai_quota_changes.ai_quota_changes_organization_id_organizations_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ai_quota_changes",
+        "n|sch|public",
+        "n|tbl|public.organizations",
+        "n|sch|public",
+        "n|col|public.ai_quota_changes.organization_id",
+        "n|col|public.organizations.id",
+        "e|uniqueness|public.organizations.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_quota_changes"
+      ],
+      "writes": [
+        "s|fk|public.ai_quota_changes.ai_quota_changes_actor_id_users_id_fkey",
+        "n|fk|public.ai_quota_changes.ai_quota_changes_actor_id_users_id_fkey",
+        "e|fk|public.ai_quota_changes.ai_quota_changes_actor_id_users_id_fkey",
+        "n|con|public.ai_quota_changes.ai_quota_changes_actor_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ai_quota_changes",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.ai_quota_changes.actor_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_quota_changes"
+      ],
+      "writes": [
+        "s|fk|public.ai_quota_changes.ai_quota_changes_user_id_users_id_fkey",
+        "n|fk|public.ai_quota_changes.ai_quota_changes_user_id_users_id_fkey",
+        "e|fk|public.ai_quota_changes.ai_quota_changes_user_id_users_id_fkey",
+        "n|con|public.ai_quota_changes.ai_quota_changes_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ai_quota_changes",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.ai_quota_changes.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_quota_changes"
+      ],
+      "writes": [
+        "s|fk|public.ai_quota_changes.ai_change_batch_fk",
+        "n|fk|public.ai_quota_changes.ai_change_batch_fk",
+        "e|fk|public.ai_quota_changes.ai_change_batch_fk",
+        "n|con|public.ai_quota_changes.ai_change_batch_fk"
+      ],
+      "reads": [
+        "n|tbl|public.ai_quota_changes",
+        "n|sch|public",
+        "n|tbl|public.ai_quota_batches",
+        "n|sch|public",
+        "n|col|public.ai_quota_changes.organization_id",
+        "n|col|public.ai_quota_changes.batch_id",
+        "n|col|public.ai_quota_batches.organization_id",
+        "n|col|public.ai_quota_batches.id",
+        "e|uniqueness|public.ai_quota_batches.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_quota_changes"
+      ],
+      "writes": [
+        "s|fk|public.ai_quota_changes.ai_change_period_fk",
+        "n|fk|public.ai_quota_changes.ai_change_period_fk",
+        "e|fk|public.ai_quota_changes.ai_change_period_fk",
+        "n|con|public.ai_quota_changes.ai_change_period_fk"
+      ],
+      "reads": [
+        "n|tbl|public.ai_quota_changes",
+        "n|sch|public",
+        "n|tbl|public.ai_periods",
+        "n|sch|public",
+        "n|col|public.ai_quota_changes.organization_id",
+        "n|col|public.ai_quota_changes.period_id",
+        "n|col|public.ai_periods.organization_id",
+        "n|col|public.ai_periods.id",
+        "e|uniqueness|public.ai_periods.id.organization_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_quota_rules"
+      ],
+      "writes": [
+        "s|fk|public.ai_quota_rules.ai_quota_rules_organization_id_organizations_id_fkey",
+        "n|fk|public.ai_quota_rules.ai_quota_rules_organization_id_organizations_id_fkey",
+        "e|fk|public.ai_quota_rules.ai_quota_rules_organization_id_organizations_id_fkey",
+        "n|con|public.ai_quota_rules.ai_quota_rules_organization_id_organizations_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ai_quota_rules",
+        "n|sch|public",
+        "n|tbl|public.organizations",
+        "n|sch|public",
+        "n|col|public.ai_quota_rules.organization_id",
+        "n|col|public.organizations.id",
+        "e|uniqueness|public.organizations.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_quota_rules"
+      ],
+      "writes": [
+        "s|fk|public.ai_quota_rules.ai_quota_rules_actor_id_users_id_fkey",
+        "n|fk|public.ai_quota_rules.ai_quota_rules_actor_id_users_id_fkey",
+        "e|fk|public.ai_quota_rules.ai_quota_rules_actor_id_users_id_fkey",
+        "n|con|public.ai_quota_rules.ai_quota_rules_actor_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ai_quota_rules",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.ai_quota_rules.actor_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_quota_rules"
+      ],
+      "writes": [
+        "s|fk|public.ai_quota_rules.ai_quota_rules_user_id_users_id_fkey",
+        "n|fk|public.ai_quota_rules.ai_quota_rules_user_id_users_id_fkey",
+        "e|fk|public.ai_quota_rules.ai_quota_rules_user_id_users_id_fkey",
+        "n|con|public.ai_quota_rules.ai_quota_rules_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.ai_quota_rules",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.ai_quota_rules.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "ai_quota_rules"
+      ],
+      "writes": [
+        "s|fk|public.ai_quota_rules.ai_quota_period_fk",
+        "n|fk|public.ai_quota_rules.ai_quota_period_fk",
+        "e|fk|public.ai_quota_rules.ai_quota_period_fk",
+        "n|con|public.ai_quota_rules.ai_quota_period_fk"
+      ],
+      "reads": [
+        "n|tbl|public.ai_quota_rules",
+        "n|sch|public",
+        "n|tbl|public.ai_periods",
+        "n|sch|public",
+        "n|col|public.ai_quota_rules.organization_id",
+        "n|col|public.ai_quota_rules.period_id",
+        "n|col|public.ai_periods.organization_id",
+        "n|col|public.ai_periods.id",
+        "e|uniqueness|public.ai_periods.id.organization_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "ai_commands",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "ai_periods",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "ai_service_events",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "ai_subscriptions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "ai_payment_events",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "ai_revenue_days",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "ai_quota_batches",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "ai_quota_changes",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "ai_quota_rules",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_commands",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_commands",
+        "name": "organization_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_commands",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_commands",
+        "name": "actor_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_commands",
+        "name": "action",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_commands",
+        "name": "request_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_commands",
+        "name": "payload",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_commands",
+        "name": "result",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "organization_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "timezone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "anchor_day",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "local_start",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "local_end",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "start_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "end_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "month_tokens",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "subscription_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "ordinal",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "base_tokens",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_service_events",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_service_events",
+        "name": "organization_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_service_events",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_service_events",
+        "name": "subscription_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_service_events",
+        "name": "actor_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_service_events",
+        "name": "action",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_service_events",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_service_events",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_service_events",
+        "name": "details",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "organization_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "timezone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "anchor_day",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "local_start",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "local_end",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "start_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "end_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "month_tokens",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "previous_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "months",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "rent_fen",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "due_fen",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "effective_end",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "payment_version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "actor_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "organization_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "subscription_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "amount_fen",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "actor_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "original_event_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "business_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "service_end",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_revenue_days",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_revenue_days",
+        "name": "organization_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_revenue_days",
+        "name": "subscription_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_revenue_days",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_revenue_days",
+        "name": "amount_fen",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_revenue_days",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_revenue_days",
+        "name": "source_event_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_revenue_days",
+        "name": "period_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_revenue_days",
+        "name": "local_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_revenue_days",
+        "name": "beijing_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_batches",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_batches",
+        "name": "organization_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_batches",
+        "name": "period_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_batches",
+        "name": "actor_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_batches",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_batches",
+        "name": "selection",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_batches",
+        "name": "preview",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_batches",
+        "name": "outcome",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_batches",
+        "name": "confirmed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_changes",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_changes",
+        "name": "organization_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_changes",
+        "name": "period_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_changes",
+        "name": "actor_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_changes",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_changes",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_changes",
+        "name": "batch_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_changes",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_changes",
+        "name": "layer",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_changes",
+        "name": "duration",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_changes",
+        "name": "remark",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_changes",
+        "name": "before",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_changes",
+        "name": "after",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_rules",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_rules",
+        "name": "organization_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_rules",
+        "name": "period_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_rules",
+        "name": "actor_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_rules",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_rules",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_rules",
+        "name": "layer",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_rules",
+        "name": "limit",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_rules",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "ai_period_timeline",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "start_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "end_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "ai_subscription_timeline",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "start_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "effective_end",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "ai_payment_receipt",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "subscription_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"kind\"='receipt'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "ai_payment_calendar",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "business_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_revenue_days",
+        "name": "ai_revenue_calendar",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "beijing_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_changes",
+        "name": "ai_quota_change_history",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_rules",
+        "name": "ai_quota_permanent",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "layer",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"period_id\" IS NULL",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_rules",
+        "name": "ai_quota_temporary",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "layer",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "period_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"period_id\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_commands",
+        "name": "ai_commands_organization_id_organizations_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "organization_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "organizations",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_commands",
+        "name": "ai_commands_actor_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "actor_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "ai_periods_organization_id_organizations_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "organization_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "organizations",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "ai_period_subscription_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "subscription_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "ai_subscriptions",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_service_events",
+        "name": "ai_service_events_organization_id_organizations_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "organization_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "organizations",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_service_events",
+        "name": "ai_service_events_actor_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "actor_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_service_events",
+        "name": "ai_service_contract_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "subscription_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "ai_subscriptions",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "ai_subscriptions_organization_id_organizations_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "organization_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "organizations",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "ai_subscriptions_actor_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "actor_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "ai_subscription_previous_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "previous_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "ai_subscriptions",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "ai_payment_events_actor_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "actor_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "ai_payment_contract_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "subscription_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "ai_subscriptions",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "ai_payment_source_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "subscription_id",
+          "original_event_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "ai_payment_events",
+        "columnsTo": [
+          "organization_id",
+          "subscription_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_revenue_days",
+        "name": "ai_revenue_source_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "subscription_id",
+          "source_event_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "ai_payment_events",
+        "columnsTo": [
+          "organization_id",
+          "subscription_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_revenue_days",
+        "name": "ai_revenue_period_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "subscription_id",
+          "period_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "ai_periods",
+        "columnsTo": [
+          "organization_id",
+          "subscription_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_batches",
+        "name": "ai_quota_batches_organization_id_organizations_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "organization_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "organizations",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_batches",
+        "name": "ai_quota_batches_actor_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "actor_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_batches",
+        "name": "ai_quota_batch_period_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "period_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "ai_periods",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_changes",
+        "name": "ai_quota_changes_organization_id_organizations_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "organization_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "organizations",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_changes",
+        "name": "ai_quota_changes_actor_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "actor_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_changes",
+        "name": "ai_quota_changes_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_changes",
+        "name": "ai_change_batch_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "batch_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "ai_quota_batches",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_changes",
+        "name": "ai_change_period_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "period_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "ai_periods",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_rules",
+        "name": "ai_quota_rules_organization_id_organizations_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "organization_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "organizations",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_rules",
+        "name": "ai_quota_rules_actor_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "actor_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_rules",
+        "name": "ai_quota_rules_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_rules",
+        "name": "ai_quota_period_fk",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "period_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "ai_periods",
+        "columnsTo": [
+          "organization_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_commands",
+        "name": "ai_commands_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "ai_periods_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_service_events",
+        "name": "ai_service_events_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "ai_subscriptions_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "ai_payment_events_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_revenue_days",
+        "name": "ai_revenue_days_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_batches",
+        "name": "ai_quota_batches_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_changes",
+        "name": "ai_quota_changes_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_rules",
+        "name": "ai_quota_rules_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_commands",
+        "name": "ai_command_once",
+        "nameExplicit": true,
+        "columns": [
+          "actor_id",
+          "organization_id",
+          "action",
+          "request_id"
+        ],
+        "nullsNotDistinct": true,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "ai_period_scope",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "ai_period_contract_scope",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "subscription_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "ai_period_ordinal",
+        "nameExplicit": true,
+        "columns": [
+          "subscription_id",
+          "ordinal"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_service_events",
+        "name": "ai_service_version",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "version"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "ai_subscription_scope",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "ai_payment_scope",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "subscription_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "ai_payment_version",
+        "nameExplicit": true,
+        "columns": [
+          "subscription_id",
+          "version"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_revenue_days",
+        "name": "ai_revenue_once",
+        "nameExplicit": true,
+        "columns": [
+          "subscription_id",
+          "version",
+          "period_id",
+          "local_date"
+        ],
+        "nullsNotDistinct": true,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_batches",
+        "name": "ai_quota_batch_scope",
+        "nameExplicit": true,
+        "columns": [
+          "organization_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "ai_period_terms",
+        "value": "\"ordinal\">0 AND \"anchor_day\" BETWEEN 1 AND 31 AND \"month_tokens\">=0 AND \"base_tokens\">=0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_periods",
+        "name": "ai_period_dates",
+        "value": "\"start_at\"<\"end_at\" AND \"local_start\"<\"local_end\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_service_events",
+        "name": "ai_service_action",
+        "value": "\"version\">0 AND (\"action\"<>'pause' OR length(trim(\"reason\"))>0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "ai_subscription_terms",
+        "value": "\"anchor_day\" BETWEEN 1 AND 31 AND \"months\">0 AND \"month_tokens\">=0 AND \"rent_fen\">=0 AND \"due_fen\"=\"rent_fen\"*\"months\" AND \"payment_version\">0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_subscriptions",
+        "name": "ai_subscription_dates",
+        "value": "\"local_start\"<\"local_end\" AND \"start_at\"<\"end_at\" AND \"effective_end\" BETWEEN \"start_at\" AND \"end_at\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "ai_payment_amount",
+        "value": "\"amount_fen\">=0 AND \"version\">0 AND (\"kind\"<>'refund' OR \"amount_fen\">0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_payment_events",
+        "name": "ai_payment_kind",
+        "value": "((\"kind\" IN ('receipt','refund') AND \"original_event_id\" IS NULL) OR (\"kind\" IN ('correct-receipt','correct-refund') AND \"original_event_id\" IS NOT NULL)) AND (\"kind\" IN ('receipt','correct-receipt'))=(\"service_end\" IS NULL) AND (\"kind\"='receipt' OR length(trim(\"reason\"))>0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ai_quota_rules",
+        "name": "ai_quota_rule_scope",
+        "value": "(\"layer\"='organization' OR (\"layer\"='platform' AND \"period_id\" IS NULL)) AND \"version\">0 AND \"limit\">=0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

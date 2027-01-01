@@ -22,7 +22,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 export type ChatReference = { snapshotId: string; ordinal: number };
-type Props = { block: ChatBlock; onSelect: (value: ChatReference) => void };
+export type ChatSelection = { reference: ChatReference; label: string };
+type Props = { block: ChatBlock; onSelect: (value: ChatSelection) => void };
 
 function ResultRows({
   block,
@@ -42,8 +43,13 @@ function ResultRows({
   );
   const visible = filtered.slice(page * 5, page * 5 + 5);
   const { snapshotId } = block;
-  function select(ordinal: number) {
-    if (snapshotId) onSelect({ snapshotId, ordinal });
+  function select({ ordinal, cells }: (typeof rows)[number]) {
+    if (!snapshotId) return;
+    const label = cells
+      .map((cell) => cell.trim())
+      .filter(Boolean)
+      .join(" · ");
+    onSelect({ reference: { snapshotId, ordinal }, label: label || `第${ordinal}项` });
   }
   return (
     <>
@@ -62,12 +68,7 @@ function ResultRows({
       {block.type === "choice" ? (
         <div className="flex flex-wrap gap-2">
           {visible.map((row) => (
-            <Button
-              key={row.ordinal}
-              variant="outline"
-              size="sm"
-              onClick={() => select(row.ordinal)}
-            >
+            <Button key={row.ordinal} variant="outline" size="sm" onClick={() => select(row)}>
               {row.cells[0]}
             </Button>
           ))}
@@ -79,7 +80,7 @@ function ResultRows({
               {block.columns.map((c) => (
                 <TableHead key={c}>{c}</TableHead>
               ))}
-              {snapshotId && <TableHead>引用</TableHead>}
+              {snapshotId && <TableHead className="w-px text-center">操作</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -92,8 +93,13 @@ function ResultRows({
                 ))}
                 {snapshotId && (
                   <TableCell>
-                    <Button variant="link" size="sm" onClick={() => select(row.ordinal)}>
-                      第{row.ordinal}项
+                    <Button
+                      variant="link"
+                      size="sm"
+                      aria-label={`引用第${row.ordinal}项`}
+                      onClick={() => select(row)}
+                    >
+                      引用
                     </Button>
                   </TableCell>
                 )}

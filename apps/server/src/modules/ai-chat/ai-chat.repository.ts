@@ -6,7 +6,7 @@ import type {
   PageResult,
   PermissionKey,
 } from "@xpense/shared";
-import { and, count, desc, eq, isNull, lt, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import type { AppDb, AppDbExecutor } from "../../db/db.module.js";
 import { DB } from "../../db/db.tokens.js";
 import { chatMessages as messages, chatConversations as threads } from "../../db/schema/ai-chat.js";
@@ -56,6 +56,13 @@ function summary(
 @Injectable()
 export class AiChatRepository {
   constructor(@Inject(DB) private readonly db: AppDb) {}
+  async visibleTitles(owner: ChatOwner, ids: string[]): Promise<Map<string, string>> {
+    const rows = await this.db
+      .select({ id: threads.id, title: visibleTitle(owner) })
+      .from(threads)
+      .where(and(owned(owner), inArray(threads.id, ids)));
+    return new Map(rows.map((row) => [row.id, row.title]));
+  }
   async list(owner: ChatOwner, { page, pageSize }: ListDto): Promise<PageResult<ChatConversation>> {
     const where = owned(owner);
     const title = visibleTitle(owner);

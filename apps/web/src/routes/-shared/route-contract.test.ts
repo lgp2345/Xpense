@@ -14,6 +14,7 @@ function createContractSession(): WebSessionDependency {
     printApi: createPrintApi(createApiClient({ getAccessToken: () => null })),
     systemLogsApi: {} as WebSessionDependency["systemLogsApi"],
     aiChatApi: {} as WebSessionDependency["aiChatApi"],
+    aiBillingApi: {} as WebSessionDependency["aiBillingApi"],
     chatStreams: {} as WebSessionDependency["chatStreams"],
     personalBookkeepingApi: {} as WebSessionDependency["personalBookkeepingApi"],
     organizationsApi: {} as WebSessionDependency["organizationsApi"],
@@ -83,6 +84,7 @@ describe("generated route URL contract", () => {
 
     for (const to of [
       "/rentals/properties",
+      "/ai-usage",
       "/rentals/tenants",
       "/rentals/contracts",
       "/rentals/bills",

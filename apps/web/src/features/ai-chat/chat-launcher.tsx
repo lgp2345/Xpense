@@ -16,10 +16,12 @@ export function pageChatSpace(path: string, accessScope: string | null): ChatSpa
 }
 export function ChatLauncher({
   canDebug,
+  billing,
   session,
   identity,
   space,
 }: {
+  billing?: { api: WebSessionDependency["aiBillingApi"]; identity: string };
   canDebug?: boolean;
   session: Pick<WebSessionDependency, "aiChatApi" | "chatStreams">;
   identity: string;
@@ -68,6 +70,7 @@ export function ChatLauncher({
             }
           >
             <Panel
+              billing={space === "platform" ? undefined : billing}
               canDebug={canDebug}
               key={JSON.stringify([identity, space, canDebug])}
               visible={opened}

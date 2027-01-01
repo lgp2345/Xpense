@@ -21,7 +21,19 @@ export const ROUTE_DEFINITIONS = {
   RentalBills: { path: "/rentals/bills" },
   RentalBillDetail: { path: "/rentals/bills/$billId" },
   RentalSettlement: { path: "/rentals/settlements/$contractId" },
+  AiUsage: { path: "/ai-usage" },
+  AiQuotas: { path: "/ai-usage/quotas" },
+  AiUsageDetails: { path: "/ai-usage/details" },
 } as const;
+
+/** 仅决定能否打开标准额度入口，不授予读取整表或其他操作的权限。 */
+export function canOpenAiQuotaMenu(keys: readonly PermissionKey[]): boolean {
+  return (
+    keys.includes("ai_quotas:read") ||
+    keys.includes("ai_quotas:update") ||
+    keys.includes("ai_quotas:batch_update")
+  );
+}
 
 export type RouteKey = keyof typeof ROUTE_DEFINITIONS;
 

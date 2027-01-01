@@ -80,6 +80,7 @@ function createSession(overrides: Partial<WebSessionDependency> = {}): WebSessio
     printApi: createPrintApi(createApiClient({ getAccessToken: () => null })),
     systemLogsApi: {} as WebSessionDependency["systemLogsApi"],
     aiChatApi: {} as WebSessionDependency["aiChatApi"],
+    aiBillingApi: {} as WebSessionDependency["aiBillingApi"],
     chatStreams: createChatStreams(),
     personalBookkeepingApi: {} as WebSessionDependency["personalBookkeepingApi"],
     organizationsApi: {} as WebSessionDependency["organizationsApi"],

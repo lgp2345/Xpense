@@ -8,6 +8,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { ChatLauncher, pageChatSpace } from "@/features/ai-chat/chat-launcher";
 import { OrganizationCurrencyProvider } from "@/features/organizations/organization-currency";
 import type { AppRouterContext } from "@/routes/__root";
+import { billingIdentity } from "@/services/ai-billing-query";
 import type { WebSessionDependency } from "@/services/web-session";
 
 import { AppSidebar } from "./app-sidebar";
@@ -45,6 +46,7 @@ export function AuthenticatedLayout({
           routeKey,
         }
       : null;
+  const billingId = useStore(session.authStore, billingIdentity);
   const accessScope = useStore(session.authStore, (state) => state.accessScope);
   const authStatus = useStore(session.authStore, (state) => state.status);
   const canDebug = useStore(session.authStore, (state) => state.currentUser?.isSuperAdmin === true);
@@ -166,6 +168,9 @@ export function AuthenticatedLayout({
         </SidebarInset>
         {userId && sessionId && (
           <ChatLauncher
+            billing={
+              organizationId ? { api: session.aiBillingApi, identity: billingId } : undefined
+            }
             canDebug={canDebug}
             key={JSON.stringify([userId, sessionId, organizationId])}
             identity={JSON.stringify([userId, sessionId, organizationId])}

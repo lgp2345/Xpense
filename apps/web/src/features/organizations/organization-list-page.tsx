@@ -6,8 +6,11 @@ import { SecondaryPageLayout } from "@/components/layout/secondary-page-layout";
 import { Pagination } from "@/components/pagination";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ServiceActions } from "@/features/ai-billing/platform/service-actions";
+import { SubscriptionStatus } from "@/features/ai-billing/platform/subscriptions-page";
 import { useListSearch } from "@/hooks/use-list-search";
 import { toast } from "@/lib/toast";
+import { billingIdentity, billingKey } from "@/services/ai-billing-query";
 import { organizationsKeys, organizationsQueryOptions } from "@/services/organizations-query";
 import { switchWebOrganization, type WebSessionDependency } from "@/services/web-session";
 import { OrganizationRow } from "./organization-columns";
@@ -38,6 +41,23 @@ export function OrganizationListPage({
     ...organizationsQueryOptions.list(session.organizationsApi, userId, query),
     enabled: Boolean(userId) && isPlatformAdmin,
   });
+  const identity = useStore(session.authStore, billingIdentity);
+  const ids = result.data?.items.map((r) => r.id).join(",");
+  const options = { organizationIds: ids, page: 1, pageSize: query.pageSize };
+  const services = useQuery({
+    queryKey: billingKey({ identity, space: "platform" }, "subscriptions", options),
+    enabled: isPlatformAdmin && !!ids && !!session.aiBillingApi?.subscriptions,
+    queryFn: ({ signal }) => session.aiBillingApi.subscriptions(options, signal),
+  });
+  const byOrg = new Map(
+    services.data?.items.map((row) => [
+      row.organizationId,
+      <div key={row.organizationId} className="space-y-1">
+        <SubscriptionStatus row={row} />
+        <ServiceActions session={session} row={row} />
+      </div>,
+    ]),
+  );
   const [entering, setEntering] = useState<string | null>(null);
   async function enter(organization: OrganizationDetail) {
     if (entering) return;
@@ -62,6 +82,14 @@ export function OrganizationListPage({
       ]}
     >
       <OrganizationFilters query={query} pending={result.isFetching} onApply={applyFilters} />
+      {services.isError && (
+        <p role="alert">
+          AI 服务状态加载失败。
+          <Button variant="link" onClick={() => void services.refetch()}>
+            重试
+          </Button>
+        </p>
+      )}
       {result.isPending ? (
         <p role="status">正在加载组织…</p>
       ) : result.isError ? (
@@ -76,7 +104,7 @@ export function OrganizationListPage({
           <Table className="min-w-160">
             <TableHeader>
               <TableRow>
-                {["组织名称", "币种", "状态", "负责人", "操作"].map((name) => (
+                {["组织名称", "币种", "状态", "负责人", "AI 服务", "操作"].map((name) => (
                   <TableHead key={name}>{name}</TableHead>
                 ))}
               </TableRow>
@@ -84,6 +112,7 @@ export function OrganizationListPage({
             <TableBody>
               {result.data.items.map((organization) => (
                 <OrganizationRow
+                  aiService={byOrg.get(organization.id) ?? (services.isFetching ? "加载中…" : "—")}
                   key={organization.id}
                   organization={organization}
                   onDetail={() => onDetail(organization.id)}

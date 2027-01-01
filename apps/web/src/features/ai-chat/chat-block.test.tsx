@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import { ChatBlockView } from "./chat-block";
 
 const snapshotId = crypto.randomUUID();
-it("简单候选点击仅回传原序号", () => {
+it("简单候选点击回传原序号和展示名称", () => {
   const onSelect = vi.fn();
   render(
     <ChatBlockView
@@ -20,7 +20,7 @@ it("简单候选点击仅回传原序号", () => {
   );
   expect(screen.queryByRole("searchbox")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "乙" }));
-  expect(onSelect).toHaveBeenCalledWith({ snapshotId, ordinal: 2 });
+  expect(onSelect).toHaveBeenCalledWith({ reference: { snapshotId, ordinal: 2 }, label: "乙" });
 });
 it("六个候选分页搜索后仍指向原行", () => {
   const onSelect = vi.fn();
@@ -39,7 +39,7 @@ it("六个候选分页搜索后仍指向原行", () => {
   expect(screen.getByText("楼6")).toBeTruthy();
   fireEvent.change(screen.getByRole("searchbox"), { target: { value: "6" } });
   fireEvent.click(screen.getByText("楼6"));
-  expect(onSelect).toHaveBeenCalledWith({ snapshotId, ordinal: 6 });
+  expect(onSelect).toHaveBeenCalledWith({ reference: { snapshotId, ordinal: 6 }, label: "楼6" });
 });
 it.each([2, 5, 6])("复杂对象显示表格，%i 条按五条分页", (n) => {
   render(

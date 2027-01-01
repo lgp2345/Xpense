@@ -22,6 +22,9 @@ import { Route as AuthenticatediamMenusRouteImport } from './routes/_authenticat
 import { Route as AuthenticatediamOrganizationSettingsRouteImport } from './routes/_authenticated/(iam)/organization-settings'
 import { Route as AuthenticatediamRolesRouteImport } from './routes/_authenticated/(iam)/roles'
 import { Route as AuthenticatediamSessionsRouteImport } from './routes/_authenticated/(iam)/sessions'
+import { Route as AuthenticatedaiAiUsageIndexRouteImport } from './routes/_authenticated/(ai)/ai-usage/index'
+import { Route as AuthenticatedaiAiUsageDetailsRouteImport } from './routes/_authenticated/(ai)/ai-usage/details'
+import { Route as AuthenticatedaiAiUsageQuotasRouteImport } from './routes/_authenticated/(ai)/ai-usage/quotas'
 import { Route as SessionShellAccountPasswordRouteImport } from './routes/_session/_shell/account/password'
 import { Route as SessionShellPersonalBookkeepingRouteImport } from './routes/_session/_shell/personal/bookkeeping'
 import { Route as SessionShellSystemMenuResetRouteImport } from './routes/_session/_shell/system/menu-reset'
@@ -38,6 +41,12 @@ import { Route as AuthenticatedrentalRentalsPropertiesPropertyIdRouteImport } fr
 import { Route as AuthenticatedrentalRentalsSettlementsContractIdRouteImport } from './routes/_authenticated/(rental)/rentals/settlements/$contractId'
 import { Route as AuthenticatedrentalRentalsTenantsIndexRouteImport } from './routes/_authenticated/(rental)/rentals/tenants/index'
 import { Route as AuthenticatedrentalRentalsTenantsTenantIdRouteImport } from './routes/_authenticated/(rental)/rentals/tenants/$tenantId'
+import { Route as SessionShellPlatformAiCallsRouteImport } from './routes/_session/_shell/platform/ai/calls'
+import { Route as SessionShellPlatformAiOverviewRouteImport } from './routes/_session/_shell/platform/ai/overview'
+import { Route as SessionShellPlatformAiPaymentsRouteImport } from './routes/_session/_shell/platform/ai/payments'
+import { Route as SessionShellPlatformAiPricesRouteImport } from './routes/_session/_shell/platform/ai/prices'
+import { Route as SessionShellPlatformAiSubscriptionsRouteImport } from './routes/_session/_shell/platform/ai/subscriptions'
+import { Route as SessionShellPlatformAiUsageRouteImport } from './routes/_session/_shell/platform/ai/usage'
 import { Route as SessionShellPlatformLogsAiRouteImport } from './routes/_session/_shell/platform/logs/ai'
 import { Route as SessionShellPlatformLogsErrorRouteImport } from './routes/_session/_shell/platform/logs/error'
 import { Route as SessionShellPlatformLogsHttpRouteImport } from './routes/_session/_shell/platform/logs/http'
@@ -114,6 +123,24 @@ const AuthenticatediamSessionsRoute =
   AuthenticatediamSessionsRouteImport.update({
     id: '/(iam)/sessions',
     path: '/sessions',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedaiAiUsageIndexRoute =
+  AuthenticatedaiAiUsageIndexRouteImport.update({
+    id: '/(ai)/ai-usage/',
+    path: '/ai-usage/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedaiAiUsageDetailsRoute =
+  AuthenticatedaiAiUsageDetailsRouteImport.update({
+    id: '/(ai)/ai-usage/details',
+    path: '/ai-usage/details',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedaiAiUsageQuotasRoute =
+  AuthenticatedaiAiUsageQuotasRouteImport.update({
+    id: '/(ai)/ai-usage/quotas',
+    path: '/ai-usage/quotas',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const SessionShellAccountPasswordRoute =
@@ -212,6 +239,42 @@ const AuthenticatedrentalRentalsTenantsTenantIdRoute =
     path: '/rentals/tenants/$tenantId',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const SessionShellPlatformAiCallsRoute =
+  SessionShellPlatformAiCallsRouteImport.update({
+    id: '/platform/ai/calls',
+    path: '/platform/ai/calls',
+    getParentRoute: () => SessionShellRoute,
+  } as any)
+const SessionShellPlatformAiOverviewRoute =
+  SessionShellPlatformAiOverviewRouteImport.update({
+    id: '/platform/ai/overview',
+    path: '/platform/ai/overview',
+    getParentRoute: () => SessionShellRoute,
+  } as any)
+const SessionShellPlatformAiPaymentsRoute =
+  SessionShellPlatformAiPaymentsRouteImport.update({
+    id: '/platform/ai/payments',
+    path: '/platform/ai/payments',
+    getParentRoute: () => SessionShellRoute,
+  } as any)
+const SessionShellPlatformAiPricesRoute =
+  SessionShellPlatformAiPricesRouteImport.update({
+    id: '/platform/ai/prices',
+    path: '/platform/ai/prices',
+    getParentRoute: () => SessionShellRoute,
+  } as any)
+const SessionShellPlatformAiSubscriptionsRoute =
+  SessionShellPlatformAiSubscriptionsRouteImport.update({
+    id: '/platform/ai/subscriptions',
+    path: '/platform/ai/subscriptions',
+    getParentRoute: () => SessionShellRoute,
+  } as any)
+const SessionShellPlatformAiUsageRoute =
+  SessionShellPlatformAiUsageRouteImport.update({
+    id: '/platform/ai/usage',
+    path: '/platform/ai/usage',
+    getParentRoute: () => SessionShellRoute,
+  } as any)
 const SessionShellPlatformLogsAiRoute =
   SessionShellPlatformLogsAiRouteImport.update({
     id: '/platform/logs/ai',
@@ -296,9 +359,12 @@ export interface FileRoutesByFullPath {
   '/organization-settings': typeof AuthenticatediamOrganizationSettingsRoute
   '/roles': typeof AuthenticatediamRolesRoute
   '/sessions': typeof AuthenticatediamSessionsRoute
+  '/ai-usage/details': typeof AuthenticatedaiAiUsageDetailsRoute
+  '/ai-usage/quotas': typeof AuthenticatedaiAiUsageQuotasRoute
   '/account/password': typeof SessionShellAccountPasswordRoute
   '/personal/bookkeeping': typeof SessionShellPersonalBookkeepingRoute
   '/system/menu-reset': typeof SessionShellSystemMenuResetRoute
+  '/ai-usage/': typeof AuthenticatedaiAiUsageIndexRoute
   '/print/templates/$templateId': typeof AuthenticatedprintPrintTemplatesTemplateIdRoute
   '/print/templates/new': typeof AuthenticatedprintPrintTemplatesNewRoute
   '/rentals/bills/$billId': typeof AuthenticatedrentalRentalsBillsBillIdRoute
@@ -307,6 +373,12 @@ export interface FileRoutesByFullPath {
   '/rentals/properties/$propertyId': typeof AuthenticatedrentalRentalsPropertiesPropertyIdRoute
   '/rentals/settlements/$contractId': typeof AuthenticatedrentalRentalsSettlementsContractIdRoute
   '/rentals/tenants/$tenantId': typeof AuthenticatedrentalRentalsTenantsTenantIdRoute
+  '/platform/ai/calls': typeof SessionShellPlatformAiCallsRoute
+  '/platform/ai/overview': typeof SessionShellPlatformAiOverviewRoute
+  '/platform/ai/payments': typeof SessionShellPlatformAiPaymentsRoute
+  '/platform/ai/prices': typeof SessionShellPlatformAiPricesRoute
+  '/platform/ai/subscriptions': typeof SessionShellPlatformAiSubscriptionsRoute
+  '/platform/ai/usage': typeof SessionShellPlatformAiUsageRoute
   '/platform/logs/ai': typeof SessionShellPlatformLogsAiRoute
   '/platform/logs/error': typeof SessionShellPlatformLogsErrorRoute
   '/platform/logs/http': typeof SessionShellPlatformLogsHttpRoute
@@ -336,9 +408,12 @@ export interface FileRoutesByTo {
   '/organization-settings': typeof AuthenticatediamOrganizationSettingsRoute
   '/roles': typeof AuthenticatediamRolesRoute
   '/sessions': typeof AuthenticatediamSessionsRoute
+  '/ai-usage/details': typeof AuthenticatedaiAiUsageDetailsRoute
+  '/ai-usage/quotas': typeof AuthenticatedaiAiUsageQuotasRoute
   '/account/password': typeof SessionShellAccountPasswordRoute
   '/personal/bookkeeping': typeof SessionShellPersonalBookkeepingRoute
   '/system/menu-reset': typeof SessionShellSystemMenuResetRoute
+  '/ai-usage': typeof AuthenticatedaiAiUsageIndexRoute
   '/print/templates/$templateId': typeof AuthenticatedprintPrintTemplatesTemplateIdRoute
   '/print/templates/new': typeof AuthenticatedprintPrintTemplatesNewRoute
   '/rentals/bills/$billId': typeof AuthenticatedrentalRentalsBillsBillIdRoute
@@ -347,6 +422,12 @@ export interface FileRoutesByTo {
   '/rentals/properties/$propertyId': typeof AuthenticatedrentalRentalsPropertiesPropertyIdRoute
   '/rentals/settlements/$contractId': typeof AuthenticatedrentalRentalsSettlementsContractIdRoute
   '/rentals/tenants/$tenantId': typeof AuthenticatedrentalRentalsTenantsTenantIdRoute
+  '/platform/ai/calls': typeof SessionShellPlatformAiCallsRoute
+  '/platform/ai/overview': typeof SessionShellPlatformAiOverviewRoute
+  '/platform/ai/payments': typeof SessionShellPlatformAiPaymentsRoute
+  '/platform/ai/prices': typeof SessionShellPlatformAiPricesRoute
+  '/platform/ai/subscriptions': typeof SessionShellPlatformAiSubscriptionsRoute
+  '/platform/ai/usage': typeof SessionShellPlatformAiUsageRoute
   '/platform/logs/ai': typeof SessionShellPlatformLogsAiRoute
   '/platform/logs/error': typeof SessionShellPlatformLogsErrorRoute
   '/platform/logs/http': typeof SessionShellPlatformLogsHttpRoute
@@ -380,9 +461,12 @@ export interface FileRoutesById {
   '/_authenticated/(iam)/roles': typeof AuthenticatediamRolesRoute
   '/_authenticated/(iam)/sessions': typeof AuthenticatediamSessionsRoute
   '/_authenticated/(core)/': typeof AuthenticatedcoreIndexRoute
+  '/_authenticated/(ai)/ai-usage/details': typeof AuthenticatedaiAiUsageDetailsRoute
+  '/_authenticated/(ai)/ai-usage/quotas': typeof AuthenticatedaiAiUsageQuotasRoute
   '/_session/_shell/account/password': typeof SessionShellAccountPasswordRoute
   '/_session/_shell/personal/bookkeeping': typeof SessionShellPersonalBookkeepingRoute
   '/_session/_shell/system/menu-reset': typeof SessionShellSystemMenuResetRoute
+  '/_authenticated/(ai)/ai-usage/': typeof AuthenticatedaiAiUsageIndexRoute
   '/_authenticated/(print)/print/templates/$templateId': typeof AuthenticatedprintPrintTemplatesTemplateIdRoute
   '/_authenticated/(print)/print/templates/new': typeof AuthenticatedprintPrintTemplatesNewRoute
   '/_authenticated/(rental)/rentals/bills/$billId': typeof AuthenticatedrentalRentalsBillsBillIdRoute
@@ -391,6 +475,12 @@ export interface FileRoutesById {
   '/_authenticated/(rental)/rentals/properties/$propertyId': typeof AuthenticatedrentalRentalsPropertiesPropertyIdRoute
   '/_authenticated/(rental)/rentals/settlements/$contractId': typeof AuthenticatedrentalRentalsSettlementsContractIdRoute
   '/_authenticated/(rental)/rentals/tenants/$tenantId': typeof AuthenticatedrentalRentalsTenantsTenantIdRoute
+  '/_session/_shell/platform/ai/calls': typeof SessionShellPlatformAiCallsRoute
+  '/_session/_shell/platform/ai/overview': typeof SessionShellPlatformAiOverviewRoute
+  '/_session/_shell/platform/ai/payments': typeof SessionShellPlatformAiPaymentsRoute
+  '/_session/_shell/platform/ai/prices': typeof SessionShellPlatformAiPricesRoute
+  '/_session/_shell/platform/ai/subscriptions': typeof SessionShellPlatformAiSubscriptionsRoute
+  '/_session/_shell/platform/ai/usage': typeof SessionShellPlatformAiUsageRoute
   '/_session/_shell/platform/logs/ai': typeof SessionShellPlatformLogsAiRoute
   '/_session/_shell/platform/logs/error': typeof SessionShellPlatformLogsErrorRoute
   '/_session/_shell/platform/logs/http': typeof SessionShellPlatformLogsHttpRoute
@@ -422,9 +512,12 @@ export interface FileRouteTypes {
     | '/organization-settings'
     | '/roles'
     | '/sessions'
+    | '/ai-usage/details'
+    | '/ai-usage/quotas'
     | '/account/password'
     | '/personal/bookkeeping'
     | '/system/menu-reset'
+    | '/ai-usage/'
     | '/print/templates/$templateId'
     | '/print/templates/new'
     | '/rentals/bills/$billId'
@@ -433,6 +526,12 @@ export interface FileRouteTypes {
     | '/rentals/properties/$propertyId'
     | '/rentals/settlements/$contractId'
     | '/rentals/tenants/$tenantId'
+    | '/platform/ai/calls'
+    | '/platform/ai/overview'
+    | '/platform/ai/payments'
+    | '/platform/ai/prices'
+    | '/platform/ai/subscriptions'
+    | '/platform/ai/usage'
     | '/platform/logs/ai'
     | '/platform/logs/error'
     | '/platform/logs/http'
@@ -462,9 +561,12 @@ export interface FileRouteTypes {
     | '/organization-settings'
     | '/roles'
     | '/sessions'
+    | '/ai-usage/details'
+    | '/ai-usage/quotas'
     | '/account/password'
     | '/personal/bookkeeping'
     | '/system/menu-reset'
+    | '/ai-usage'
     | '/print/templates/$templateId'
     | '/print/templates/new'
     | '/rentals/bills/$billId'
@@ -473,6 +575,12 @@ export interface FileRouteTypes {
     | '/rentals/properties/$propertyId'
     | '/rentals/settlements/$contractId'
     | '/rentals/tenants/$tenantId'
+    | '/platform/ai/calls'
+    | '/platform/ai/overview'
+    | '/platform/ai/payments'
+    | '/platform/ai/prices'
+    | '/platform/ai/subscriptions'
+    | '/platform/ai/usage'
     | '/platform/logs/ai'
     | '/platform/logs/error'
     | '/platform/logs/http'
@@ -505,9 +613,12 @@ export interface FileRouteTypes {
     | '/_authenticated/(iam)/roles'
     | '/_authenticated/(iam)/sessions'
     | '/_authenticated/(core)/'
+    | '/_authenticated/(ai)/ai-usage/details'
+    | '/_authenticated/(ai)/ai-usage/quotas'
     | '/_session/_shell/account/password'
     | '/_session/_shell/personal/bookkeeping'
     | '/_session/_shell/system/menu-reset'
+    | '/_authenticated/(ai)/ai-usage/'
     | '/_authenticated/(print)/print/templates/$templateId'
     | '/_authenticated/(print)/print/templates/new'
     | '/_authenticated/(rental)/rentals/bills/$billId'
@@ -516,6 +627,12 @@ export interface FileRouteTypes {
     | '/_authenticated/(rental)/rentals/properties/$propertyId'
     | '/_authenticated/(rental)/rentals/settlements/$contractId'
     | '/_authenticated/(rental)/rentals/tenants/$tenantId'
+    | '/_session/_shell/platform/ai/calls'
+    | '/_session/_shell/platform/ai/overview'
+    | '/_session/_shell/platform/ai/payments'
+    | '/_session/_shell/platform/ai/prices'
+    | '/_session/_shell/platform/ai/subscriptions'
+    | '/_session/_shell/platform/ai/usage'
     | '/_session/_shell/platform/logs/ai'
     | '/_session/_shell/platform/logs/error'
     | '/_session/_shell/platform/logs/http'
@@ -635,6 +752,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatediamSessionsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/(ai)/ai-usage/': {
+      id: '/_authenticated/(ai)/ai-usage/'
+      path: '/ai-usage'
+      fullPath: '/ai-usage/'
+      preLoaderRoute: typeof AuthenticatedaiAiUsageIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/(ai)/ai-usage/details': {
+      id: '/_authenticated/(ai)/ai-usage/details'
+      path: '/ai-usage/details'
+      fullPath: '/ai-usage/details'
+      preLoaderRoute: typeof AuthenticatedaiAiUsageDetailsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/(ai)/ai-usage/quotas': {
+      id: '/_authenticated/(ai)/ai-usage/quotas'
+      path: '/ai-usage/quotas'
+      fullPath: '/ai-usage/quotas'
+      preLoaderRoute: typeof AuthenticatedaiAiUsageQuotasRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_session/_shell/account/password': {
       id: '/_session/_shell/account/password'
       path: '/account/password'
@@ -747,6 +885,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedrentalRentalsTenantsTenantIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_session/_shell/platform/ai/calls': {
+      id: '/_session/_shell/platform/ai/calls'
+      path: '/platform/ai/calls'
+      fullPath: '/platform/ai/calls'
+      preLoaderRoute: typeof SessionShellPlatformAiCallsRouteImport
+      parentRoute: typeof SessionShellRoute
+    }
+    '/_session/_shell/platform/ai/overview': {
+      id: '/_session/_shell/platform/ai/overview'
+      path: '/platform/ai/overview'
+      fullPath: '/platform/ai/overview'
+      preLoaderRoute: typeof SessionShellPlatformAiOverviewRouteImport
+      parentRoute: typeof SessionShellRoute
+    }
+    '/_session/_shell/platform/ai/payments': {
+      id: '/_session/_shell/platform/ai/payments'
+      path: '/platform/ai/payments'
+      fullPath: '/platform/ai/payments'
+      preLoaderRoute: typeof SessionShellPlatformAiPaymentsRouteImport
+      parentRoute: typeof SessionShellRoute
+    }
+    '/_session/_shell/platform/ai/prices': {
+      id: '/_session/_shell/platform/ai/prices'
+      path: '/platform/ai/prices'
+      fullPath: '/platform/ai/prices'
+      preLoaderRoute: typeof SessionShellPlatformAiPricesRouteImport
+      parentRoute: typeof SessionShellRoute
+    }
+    '/_session/_shell/platform/ai/subscriptions': {
+      id: '/_session/_shell/platform/ai/subscriptions'
+      path: '/platform/ai/subscriptions'
+      fullPath: '/platform/ai/subscriptions'
+      preLoaderRoute: typeof SessionShellPlatformAiSubscriptionsRouteImport
+      parentRoute: typeof SessionShellRoute
+    }
+    '/_session/_shell/platform/ai/usage': {
+      id: '/_session/_shell/platform/ai/usage'
+      path: '/platform/ai/usage'
+      fullPath: '/platform/ai/usage'
+      preLoaderRoute: typeof SessionShellPlatformAiUsageRouteImport
+      parentRoute: typeof SessionShellRoute
+    }
     '/_session/_shell/platform/logs/ai': {
       id: '/_session/_shell/platform/logs/ai'
       path: '/platform/logs/ai'
@@ -842,6 +1022,9 @@ interface AuthenticatedRouteChildren {
   AuthenticatediamRolesRoute: typeof AuthenticatediamRolesRoute
   AuthenticatediamSessionsRoute: typeof AuthenticatediamSessionsRoute
   AuthenticatedcoreIndexRoute: typeof AuthenticatedcoreIndexRoute
+  AuthenticatedaiAiUsageDetailsRoute: typeof AuthenticatedaiAiUsageDetailsRoute
+  AuthenticatedaiAiUsageQuotasRoute: typeof AuthenticatedaiAiUsageQuotasRoute
+  AuthenticatedaiAiUsageIndexRoute: typeof AuthenticatedaiAiUsageIndexRoute
   AuthenticatedprintPrintTemplatesTemplateIdRoute: typeof AuthenticatedprintPrintTemplatesTemplateIdRoute
   AuthenticatedprintPrintTemplatesNewRoute: typeof AuthenticatedprintPrintTemplatesNewRoute
   AuthenticatedrentalRentalsBillsBillIdRoute: typeof AuthenticatedrentalRentalsBillsBillIdRoute
@@ -866,6 +1049,9 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatediamRolesRoute: AuthenticatediamRolesRoute,
   AuthenticatediamSessionsRoute: AuthenticatediamSessionsRoute,
   AuthenticatedcoreIndexRoute: AuthenticatedcoreIndexRoute,
+  AuthenticatedaiAiUsageDetailsRoute: AuthenticatedaiAiUsageDetailsRoute,
+  AuthenticatedaiAiUsageQuotasRoute: AuthenticatedaiAiUsageQuotasRoute,
+  AuthenticatedaiAiUsageIndexRoute: AuthenticatedaiAiUsageIndexRoute,
   AuthenticatedprintPrintTemplatesTemplateIdRoute:
     AuthenticatedprintPrintTemplatesTemplateIdRoute,
   AuthenticatedprintPrintTemplatesNewRoute:
@@ -902,6 +1088,12 @@ interface SessionShellRouteChildren {
   SessionShellAccountPasswordRoute: typeof SessionShellAccountPasswordRoute
   SessionShellPersonalBookkeepingRoute: typeof SessionShellPersonalBookkeepingRoute
   SessionShellSystemMenuResetRoute: typeof SessionShellSystemMenuResetRoute
+  SessionShellPlatformAiCallsRoute: typeof SessionShellPlatformAiCallsRoute
+  SessionShellPlatformAiOverviewRoute: typeof SessionShellPlatformAiOverviewRoute
+  SessionShellPlatformAiPaymentsRoute: typeof SessionShellPlatformAiPaymentsRoute
+  SessionShellPlatformAiPricesRoute: typeof SessionShellPlatformAiPricesRoute
+  SessionShellPlatformAiSubscriptionsRoute: typeof SessionShellPlatformAiSubscriptionsRoute
+  SessionShellPlatformAiUsageRoute: typeof SessionShellPlatformAiUsageRoute
   SessionShellPlatformLogsAiRoute: typeof SessionShellPlatformLogsAiRoute
   SessionShellPlatformLogsErrorRoute: typeof SessionShellPlatformLogsErrorRoute
   SessionShellPlatformLogsHttpRoute: typeof SessionShellPlatformLogsHttpRoute
@@ -920,6 +1112,13 @@ const SessionShellRouteChildren: SessionShellRouteChildren = {
   SessionShellAccountPasswordRoute: SessionShellAccountPasswordRoute,
   SessionShellPersonalBookkeepingRoute: SessionShellPersonalBookkeepingRoute,
   SessionShellSystemMenuResetRoute: SessionShellSystemMenuResetRoute,
+  SessionShellPlatformAiCallsRoute: SessionShellPlatformAiCallsRoute,
+  SessionShellPlatformAiOverviewRoute: SessionShellPlatformAiOverviewRoute,
+  SessionShellPlatformAiPaymentsRoute: SessionShellPlatformAiPaymentsRoute,
+  SessionShellPlatformAiPricesRoute: SessionShellPlatformAiPricesRoute,
+  SessionShellPlatformAiSubscriptionsRoute:
+    SessionShellPlatformAiSubscriptionsRoute,
+  SessionShellPlatformAiUsageRoute: SessionShellPlatformAiUsageRoute,
   SessionShellPlatformLogsAiRoute: SessionShellPlatformLogsAiRoute,
   SessionShellPlatformLogsErrorRoute: SessionShellPlatformLogsErrorRoute,
   SessionShellPlatformLogsHttpRoute: SessionShellPlatformLogsHttpRoute,

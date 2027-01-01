@@ -1,6 +1,7 @@
 import type { MenuIconKey, MenuType, PermissionKey, RouteKey } from "@xpense/shared";
 import { PRINT_MENU_TEMPLATE } from "./print-menu-template.js";
 
+import { AI_MENU_TEMPLATE } from "./ai-menu-template.js";
 import { RENTAL_MENU_TEMPLATE } from "./rental-menu-template.js";
 
 export type MenuTemplateNode = {
@@ -316,6 +317,7 @@ export const DEFAULT_MENU_TEMPLATE: readonly MenuTemplateNode[] = [
     keepAlive: true,
     sortOrder: 10,
   },
+  ...AI_MENU_TEMPLATE,
 ];
 
 /**

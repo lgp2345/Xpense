@@ -776,3 +776,46 @@ it("独立读请求并行，模型按原分片顺序收到工具结果", async (
     await app.close();
   }
 });
+
+it("工具轮次分别捕获缓存命中且不影响回复", async () => {
+  configureModel();
+  const responses = [
+    createSseResponse(
+      toolCallChunk(0, "first", "lookup_property", '{"value":"A"}'),
+      finishToolCalls(),
+      {
+        choices: [],
+        usage: { prompt_tokens: 3000, completion_tokens: 200, prompt_cache_hit_tokens: 0 },
+      },
+    ),
+    createSseResponse(textChunk("好"), {
+      choices: [],
+      usage: { prompt_tokens: 5500, completion_tokens: 300, prompt_cache_hit_tokens: 200 },
+    }),
+  ];
+  vi.stubGlobal("fetch", async () => responses.shift());
+  const { app } = await createTestApp();
+  try {
+    const usage = vi.fn();
+    const model = app.get<import("./chat-model.js").ChatModel>(CHAT_MODEL);
+    const output = await collect(
+      model.streamWithTools(
+        [{ role: "user", content: "查" }],
+        {
+          systemGuidance: "工具",
+          authorizeModelCall: async () => [lookupTool],
+          executeTool: async () => ({}),
+          meter: { usage },
+        },
+        new AbortController().signal,
+      ),
+    );
+    expect(output.join("")).toBe("好");
+    expect(usage.mock.calls).toEqual([
+      [0, expect.objectContaining({ total: 3200n, cacheHit: 0n })],
+      [1, expect.objectContaining({ total: 5800n, cacheHit: 200n })],
+    ]);
+  } finally {
+    await app.close();
+  }
+});

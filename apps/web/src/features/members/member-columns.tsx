@@ -2,11 +2,13 @@ import type { PermissionKey } from "@xpense/shared";
 import { format } from "date-fns";
 import { DataTableColumnHeader } from "@/components/data-table";
 import type { ClientColumnDef } from "@/components/data-table/use-client-table";
+import type { WebSessionDependency } from "@/services/web-session";
 import type { IamMember, IamRole } from "../../services/iam-api";
 import { MemberActions } from "./member-actions";
 import type { MemberFormValues } from "./member-form-schema";
 
 type MemberColumnsOptions = {
+  session?: WebSessionDependency;
   isMutating: boolean;
   canManageOwners: boolean;
   permissions: readonly PermissionKey[];
@@ -24,6 +26,7 @@ function getAssignedRoles(member: IamMember) {
 }
 
 export function createMemberColumns({
+  session,
   isMutating,
   canManageOwners,
   permissions,
@@ -86,6 +89,7 @@ export function createMemberColumns({
       cell: ({ row }) => (
         <div className="text-right">
           <MemberActions
+            session={session}
             isMutating={isMutating}
             canManageOwners={canManageOwners}
             member={row.original}

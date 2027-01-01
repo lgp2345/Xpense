@@ -9,7 +9,7 @@ import { DB } from "../../db/db.tokens.js";
 import { chatMessages as messages, chatConversations as threads } from "../../db/schema/ai-chat.js";
 import { owned, turnPermissions } from "./ai-chat.repository.js";
 import { interruptExpired } from "./chat-expiry.js";
-import { type ObjectRef, referenceAt } from "./chat-references.js";
+import { selectedRow } from "./chat-references.js";
 import { type ReadQuery, replaySource } from "./chat-replay.js";
 import { type ChatReplyAccess, canReadReply } from "./chat-reply-access.js";
 import { readSnapshot } from "./chat-snapshot.repository.js";
@@ -23,7 +23,7 @@ export type NewChatRun = {
   message: Pick<ChatMessageRow, "id">;
   question: string;
   history: ChatMessageRow[];
-  reference?: ObjectRef;
+  reference?: ReturnType<typeof selectedRow>;
   permissions?: PermissionKey[];
   replay?: ReadQuery[];
 };
@@ -79,11 +79,19 @@ export class ChatGenerationRepository {
     let history = rows;
     let sequence = last?.sequence ?? 0;
     let question: string;
-    let reference: ObjectRef | undefined;
+    let reference: NewChatRun["reference"];
     let permissions: PermissionKey[] = [];
     let originQuestionId: string | undefined,
       sourceMessageId: string | undefined,
       replay: ReadQuery[] | undefined;
+    const resolveSelection = async (selection: z.infer<typeof storedReference>) => {
+      const { snapshot, permissions: required } = await readSnapshot(tx, owner, {
+        conversationId,
+        snapshotId: selection.snapshotId,
+      });
+      reference = selectedRow(snapshot, selection.ordinal);
+      permissions = [...new Set([...permissions, ...required])];
+    };
     if ("regenerateMessageId" in input) {
       const original = await replaySource(tx, owner, conversationId, input.regenerateMessageId);
       originQuestionId = original.question.id;
@@ -91,17 +99,12 @@ export class ChatGenerationRepository {
       question = original.question.content;
       permissions = original.source.requiredPermissions;
       replay = original.queries;
+      if (original.question.selection)
+        await resolveSelection(storedReference.parse(original.question.selection));
       history = rows.filter((row) => row.sequence < original.question.sequence);
     } else if ("text" in input) {
       originQuestionId = randomUUID();
-      if (input.reference) {
-        const result = await readSnapshot(tx, owner, {
-          conversationId,
-          snapshotId: input.reference.snapshotId,
-        });
-        reference = referenceAt(result.snapshot.rows, input.reference.ordinal);
-        permissions = result.permissions;
-      }
+      if (input.reference) await resolveSelection(input.reference);
       question = input.text;
       await tx.insert(messages).values({
         conversationId,
@@ -138,15 +141,7 @@ export class ChatGenerationRepository {
       if (!user) throw new ConflictException("原问题不存在");
       if (owner.viewer && !canReadReply(owner.viewer, user.requiredPermissions))
         throw new NotFoundException("原问题不存在");
-      if (user.selection) {
-        const selected = storedReference.parse(user.selection);
-        const result = await readSnapshot(tx, owner, {
-          conversationId,
-          snapshotId: selected.snapshotId,
-        });
-        reference = referenceAt(result.snapshot.rows, selected.ordinal);
-        permissions = result.permissions;
-      }
+      if (user.selection) await resolveSelection(storedReference.parse(user.selection));
       originQuestionId = user.id;
       question = user.content;
       history = rows.filter((row) => row.sequence < user.sequence);

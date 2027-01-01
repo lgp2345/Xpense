@@ -34,6 +34,21 @@ const rentalWritePermissionKeys = [
 ] as const satisfies readonly PermissionKey[];
 
 describe("buildRbacSeedPlan", () => {
+  it("只为系统负责人和管理员预置五项组织 AI 权限", () => {
+    for (const role of buildRbacSeedPlan().roles) {
+      expect(role.permissions.filter((key) => key.startsWith("ai_"))).toEqual(
+        ["owner", "admin"].includes(role.key)
+          ? [
+              "ai_usage:read",
+              "ai_usage:details",
+              "ai_quotas:read",
+              "ai_quotas:update",
+              "ai_quotas:batch_update",
+            ]
+          : [],
+      );
+    }
+  });
   it("keeps bill actions restricted to owner/admin and grants read to default read roles", () => {
     for (const role of buildRbacSeedPlan().roles) {
       expect(role.permissions).toContain("rental_bills:read");
