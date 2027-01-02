@@ -3,258 +3,139 @@
   "version": "9",
   "dialect": "postgres",
   "id": "cfe136dc-1f68-4778-9c40-22b4727bc790",
-  "prevIds": [
-    "9aa9ecaf-430c-4499-9577-b8dc2e5945fc"
-  ],
+  "prevIds": ["9aa9ecaf-430c-4499-9577-b8dc2e5945fc"],
   "footprints": [
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "menu_type"
-      ],
+      "statementTarget": ["enum", "public", "menu_type"],
       "writes": [
         "s|enum|public.menu_type",
         "n|enum|public.menu_type",
         "e|enum|public.menu_type",
         "n|type|public.menu_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "drop_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "menus"
-      ],
+      "statementTarget": ["table", "public", "menus"],
       "writes": [
         "s|fk|public.menus.menus_parent_id_menus_id_fkey",
         "n|fk|public.menus.menus_parent_id_menus_id_fkey",
         "e|fk|public.menus.menus_parent_id_menus_id_fkey",
         "n|con|public.menus.menus_parent_id_menus_id_fkey"
       ],
-      "reads": [
-        "n|tbl|public.menus",
-        "n|sch|public",
-        "e|col|public.menus.parent_id"
-      ]
+      "reads": ["n|tbl|public.menus", "n|sch|public", "e|col|public.menus.parent_id"]
     },
     {
       "statementType": "drop_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "menus",
-        "menus_parent_idx"
-      ],
+      "statementTarget": ["index", "public", "menus", "menus_parent_idx"],
       "writes": [
         "s|idx|public.menus_parent_idx",
         "n|idx|public.menus_parent_idx",
         "e|idx|public.menus_parent_idx",
         "n|rel|public.menus_parent_idx"
       ],
-      "reads": [
-        "e|tbl|public.menus",
-        "n|sch|public",
-        "e|col|public.menus.parent_id"
-      ],
+      "reads": ["e|tbl|public.menus", "n|sch|public", "e|col|public.menus.parent_id"],
       "sharedWrites": []
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "menus",
-        "organization_id"
-      ],
+      "statementTarget": ["column", "public", "menus", "organization_id"],
       "writes": [
         "s|col|public.menus.organization_id",
         "n|col|public.menus.organization_id",
         "e|col|public.menus.organization_id"
       ],
-      "reads": [
-        "n|tbl|public.menus",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.menus", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "menus",
-        "type"
-      ],
-      "writes": [
-        "s|col|public.menus.type",
-        "n|col|public.menus.type",
-        "e|col|public.menus.type"
-      ],
-      "reads": [
-        "n|tbl|public.menus",
-        "n|sch|public",
-        "n|enum|public.menu_type"
-      ]
+      "statementTarget": ["column", "public", "menus", "type"],
+      "writes": ["s|col|public.menus.type", "n|col|public.menus.type", "e|col|public.menus.type"],
+      "reads": ["n|tbl|public.menus", "n|sch|public", "n|enum|public.menu_type"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "menus",
-        "route_key"
-      ],
+      "statementTarget": ["column", "public", "menus", "route_key"],
       "writes": [
         "s|col|public.menus.route_key",
         "n|col|public.menus.route_key",
         "e|col|public.menus.route_key"
       ],
-      "reads": [
-        "n|tbl|public.menus",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.menus", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "menus",
-        "is_external"
-      ],
+      "statementTarget": ["column", "public", "menus", "is_external"],
       "writes": [
         "s|col|public.menus.is_external",
         "n|col|public.menus.is_external",
         "e|col|public.menus.is_external"
       ],
-      "reads": [
-        "n|tbl|public.menus",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.menus", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "menus",
-        "is_visible"
-      ],
+      "statementTarget": ["column", "public", "menus", "is_visible"],
       "writes": [
         "s|col|public.menus.is_visible",
         "n|col|public.menus.is_visible",
         "e|col|public.menus.is_visible"
       ],
-      "reads": [
-        "n|tbl|public.menus",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.menus", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "menus",
-        "keep_alive"
-      ],
+      "statementTarget": ["column", "public", "menus", "keep_alive"],
       "writes": [
         "s|col|public.menus.keep_alive",
         "n|col|public.menus.keep_alive",
         "e|col|public.menus.keep_alive"
       ],
-      "reads": [
-        "n|tbl|public.menus",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.menus", "n|sch|public"]
     },
     {
       "statementType": "drop_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "menus",
-        "component_key"
-      ],
+      "statementTarget": ["column", "public", "menus", "component_key"],
       "writes": [
         "s|col|public.menus.component_key",
         "n|col|public.menus.component_key",
         "e|col|public.menus.component_key"
       ],
-      "reads": [
-        "n|tbl|public.menus",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.menus", "n|sch|public"]
     },
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "menus",
-        "id"
-      ],
+      "statementTarget": ["column", "public", "menus", "id"],
       "writes": [
         "s|colprop|public.menus.id.default",
         "s|colprop|public.menus.id.type",
         "s|colprop|public.menus.id.identity",
         "s|colprop|public.menus.id.notNull"
       ],
-      "reads": [
-        "n|tbl|public.menus",
-        "n|sch|public",
-        "n|col|public.menus.id"
-      ]
+      "reads": ["n|tbl|public.menus", "n|sch|public", "n|col|public.menus.id"]
     },
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "menus",
-        "path"
-      ],
-      "writes": [
-        "s|colprop|public.menus.path.notNull"
-      ],
-      "reads": [
-        "n|tbl|public.menus",
-        "n|sch|public",
-        "n|col|public.menus.path"
-      ],
+      "statementTarget": ["column", "public", "menus", "path"],
+      "writes": ["s|colprop|public.menus.path.notNull"],
+      "reads": ["n|tbl|public.menus", "n|sch|public", "n|col|public.menus.path"],
       "sqlHash": "0b939367575553d6"
     },
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "menus",
-        "parent_id"
-      ],
+      "statementTarget": ["column", "public", "menus", "parent_id"],
       "writes": [
         "s|colprop|public.menus.parent_id.type",
         "s|colprop|public.menus.parent_id.default"
       ],
-      "reads": [
-        "n|tbl|public.menus",
-        "n|sch|public",
-        "n|col|public.menus.parent_id"
-      ],
+      "reads": ["n|tbl|public.menus", "n|sch|public", "n|col|public.menus.parent_id"],
       "sqlHash": "a140939168c0baf4"
     },
     {
       "statementType": "add_unique",
-      "statementTarget": [
-        "table",
-        "public",
-        "menus"
-      ],
+      "statementTarget": ["table", "public", "menus"],
       "writes": [
         "s|uq|public.menus.menus_organization_id_unique",
         "n|uq|public.menus.menus_organization_id_unique",
@@ -271,12 +152,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "menus",
-        "menus_organization_route_key_unique"
-      ],
+      "statementTarget": ["index", "public", "menus", "menus_organization_route_key_unique"],
       "writes": [
         "s|idx|public.menus_organization_route_key_unique",
         "n|idx|public.menus_organization_route_key_unique",
@@ -292,12 +168,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "menus",
-        "menus_organization_path_unique"
-      ],
+      "statementTarget": ["index", "public", "menus", "menus_organization_path_unique"],
       "writes": [
         "s|idx|public.menus_organization_path_unique",
         "n|idx|public.menus_organization_path_unique",
@@ -313,32 +184,18 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "menus",
-        "menus_organization_idx"
-      ],
+      "statementTarget": ["index", "public", "menus", "menus_organization_idx"],
       "writes": [
         "s|idx|public.menus_organization_idx",
         "n|idx|public.menus_organization_idx",
         "e|idx|public.menus_organization_idx",
         "n|rel|public.menus_organization_idx"
       ],
-      "reads": [
-        "n|tbl|public.menus",
-        "n|sch|public",
-        "n|col|public.menus.organization_id"
-      ]
+      "reads": ["n|tbl|public.menus", "n|sch|public", "n|col|public.menus.organization_id"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "menus",
-        "menus_organization_parent_idx"
-      ],
+      "statementTarget": ["index", "public", "menus", "menus_organization_parent_idx"],
       "writes": [
         "s|idx|public.menus_organization_parent_idx",
         "n|idx|public.menus_organization_parent_idx",
@@ -354,12 +211,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "menus",
-        "menus_organization_parent_sort_idx"
-      ],
+      "statementTarget": ["index", "public", "menus", "menus_organization_parent_sort_idx"],
       "writes": [
         "s|idx|public.menus_organization_parent_sort_idx",
         "n|idx|public.menus_organization_parent_sort_idx",
@@ -376,11 +228,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "menus"
-      ],
+      "statementTarget": ["table", "public", "menus"],
       "writes": [
         "s|fk|public.menus.menus_organization_id_organizations_id_fkey",
         "n|fk|public.menus.menus_organization_id_organizations_id_fkey",
@@ -399,11 +247,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "menus"
-      ],
+      "statementTarget": ["table", "public", "menus"],
       "writes": [
         "s|fk|public.menus.menus_permission_code_permissions_key_fkey",
         "n|fk|public.menus.menus_permission_code_permissions_key_fkey",
@@ -422,11 +266,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "menus"
-      ],
+      "statementTarget": ["table", "public", "menus"],
       "writes": [
         "s|fk|public.menus.menus_organization_parent_fk",
         "n|fk|public.menus.menus_organization_parent_fk",
@@ -447,11 +287,7 @@
     },
     {
       "statementType": "add_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "menus"
-      ],
+      "statementTarget": ["table", "public", "menus"],
       "writes": [
         "s|ck|public.menus.menus_directory_fields_check",
         "n|ck|public.menus.menus_directory_fields_check",
@@ -472,11 +308,7 @@
     },
     {
       "statementType": "add_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "menus"
-      ],
+      "statementTarget": ["table", "public", "menus"],
       "writes": [
         "s|ck|public.menus.menus_internal_menu_fields_check",
         "n|ck|public.menus.menus_internal_menu_fields_check",
@@ -497,11 +329,7 @@
     },
     {
       "statementType": "add_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "menus"
-      ],
+      "statementTarget": ["table", "public", "menus"],
       "writes": [
         "s|ck|public.menus.menus_external_menu_fields_check",
         "n|ck|public.menus.menus_external_menu_fields_check",
@@ -522,11 +350,7 @@
     },
     {
       "statementType": "add_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "menus"
-      ],
+      "statementTarget": ["table", "public", "menus"],
       "writes": [
         "s|ck|public.menus.menus_button_fields_check",
         "n|ck|public.menus.menus_button_fields_check",
@@ -554,11 +378,7 @@
       "row": {
         "schema": "public",
         "name": "menu_type",
-        "values": [
-          "directory",
-          "menu",
-          "button"
-        ],
+        "values": ["directory", "menu", "button"],
         "entityType": "enums"
       }
     },
@@ -820,14 +640,10 @@
         "table": "menus",
         "name": "menus_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -840,14 +656,10 @@
         "table": "menus",
         "name": "menus_permission_code_permissions_key_fkey",
         "nameExplicit": false,
-        "columns": [
-          "permission_code"
-        ],
+        "columns": ["permission_code"],
         "schemaTo": "public",
         "tableTo": "permissions",
-        "columnsTo": [
-          "key"
-        ],
+        "columnsTo": ["key"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -860,16 +672,10 @@
         "table": "menus",
         "name": "menus_organization_parent_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "parent_id"
-        ],
+        "columns": ["organization_id", "parent_id"],
         "schemaTo": "public",
         "tableTo": "menus",
-        "columnsTo": [
-          "organization_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -882,10 +688,7 @@
         "table": "menus",
         "name": "menus_organization_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "id"
-        ],
+        "columns": ["organization_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }

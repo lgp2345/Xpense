@@ -3,17 +3,11 @@
   "version": "9",
   "dialect": "postgres",
   "id": "0a4c7fd7-528e-43d1-9c47-e8b9e7213c35",
-  "prevIds": [
-    "5405266d-c5c9-4372-add3-03db2bc142f9"
-  ],
+  "prevIds": ["5405266d-c5c9-4372-add3-03db2bc142f9"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "chat_snapshots"
-      ],
+      "statementTarget": ["table", "public", "chat_snapshots"],
       "writes": [
         "s|tbl|public.chat_snapshots",
         "n|tbl|public.chat_snapshots",
@@ -22,18 +16,11 @@
         "n|type|public.chat_snapshots",
         "n|rel|public.chat_snapshots_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "chat_snapshots",
-        "chat_snapshot_message_idx"
-      ],
+      "statementTarget": ["index", "public", "chat_snapshots", "chat_snapshot_message_idx"],
       "writes": [
         "s|idx|public.chat_snapshot_message_idx",
         "n|idx|public.chat_snapshot_message_idx",
@@ -49,11 +36,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "chat_snapshots"
-      ],
+      "statementTarget": ["table", "public", "chat_snapshots"],
       "writes": [
         "s|fk|public.chat_snapshots.chat_snapshots_message_id_chat_messages_id_fkey",
         "n|fk|public.chat_snapshots.chat_snapshots_message_id_chat_messages_id_fkey",
@@ -279,14 +262,10 @@
         "table": "chat_snapshots",
         "name": "chat_snapshots_message_id_chat_messages_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "message_id"
-        ],
+        "columns": ["message_id"],
         "schemaTo": "public",
         "tableTo": "chat_messages",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -298,9 +277,7 @@
         "schema": "public",
         "table": "chat_snapshots",
         "name": "chat_snapshots_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }

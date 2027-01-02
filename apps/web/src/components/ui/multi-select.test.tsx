@@ -4,7 +4,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import MultipleSelector, { type Option } from "./multi-select";
 
-const options = [
+const options: [Option, Option] = [
   { value: "role-001", label: "租务管理员" },
   { value: "role-002", label: "普通成员" },
 ];
@@ -78,6 +78,50 @@ describe("MultipleSelector", () => {
     await user.click(screen.getByRole("button", { name: "Remove" }));
     expect(screen.getByLabelText("已选角色")).toBeEmptyDOMElement();
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("点击已选标签可聚焦输入框，键盘仍可直接操作输入框", async () => {
+    const user = userEvent.setup();
+    render(
+      <MultipleSelector
+        value={[options[0]]}
+        options={options}
+        commandProps={{ label: "角色" }}
+        inputProps={{ "aria-label": "角色" }}
+      />,
+    );
+    const input = screen.getByRole("combobox", { name: "角色" });
+    await user.click(screen.getByText("租务管理员"));
+    expect(input).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(input).not.toHaveFocus();
+    screen.getByRole("button", { name: "Remove" }).focus();
+    await user.tab();
+    expect(input).toHaveFocus();
+  });
+
+  it("异步搜索只在展开或输入变化时发起，使用最新回调", async () => {
+    const user = userEvent.setup();
+    const firstSearch = vi.fn(async () => [options[0]]);
+    const latestSearch = vi.fn(async () => [options[1]]);
+    const props = {
+      triggerSearchOnFocus: true,
+      delay: 100,
+      commandProps: { label: "角色" },
+      inputProps: { "aria-label": "角色" },
+    };
+    const view = render(<MultipleSelector {...props} onSearch={firstSearch} />);
+    const input = screen.getByRole("combobox", { name: "角色" });
+    await user.click(input);
+    await screen.findByRole("option", { name: "租务管理员" });
+    expect(firstSearch).toHaveBeenCalledTimes(1);
+
+    view.rerender(<MultipleSelector {...props} onSearch={latestSearch} />);
+    expect(latestSearch).not.toHaveBeenCalled();
+    await user.type(input, "普通");
+    await screen.findByRole("option", { name: "普通成员" });
+    expect(latestSearch).toHaveBeenCalledTimes(1);
+    expect(latestSearch).toHaveBeenCalledWith("普通");
   });
 
   it("键盘激活移除按钮只移除一次", async () => {

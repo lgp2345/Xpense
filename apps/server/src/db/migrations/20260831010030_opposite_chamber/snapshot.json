@@ -3,34 +3,22 @@
   "version": "9",
   "dialect": "postgres",
   "id": "b368fe23-033a-47f2-9ba6-9a5854b8be93",
-  "prevIds": [
-    "27226964-a086-4756-8f03-0c360663b50b"
-  ],
+  "prevIds": ["27226964-a086-4756-8f03-0c360663b50b"],
   "footprints": [
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "rental_contract_action_type"
-      ],
+      "statementTarget": ["enum", "public", "rental_contract_action_type"],
       "writes": [
         "s|enum|public.rental_contract_action_type",
         "n|enum|public.rental_contract_action_type",
         "e|enum|public.rental_contract_action_type",
         "n|type|public.rental_contract_action_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contract_actions"
-      ],
+      "statementTarget": ["table", "public", "rental_contract_actions"],
       "writes": [
         "s|tbl|public.rental_contract_actions",
         "n|tbl|public.rental_contract_actions",
@@ -39,10 +27,7 @@
         "n|type|public.rental_contract_actions",
         "n|rel|public.rental_contract_actions_pkey"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.rental_contract_action_type"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.rental_contract_action_type"]
     },
     {
       "statementType": "create_index",
@@ -68,11 +53,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contract_actions"
-      ],
+      "statementTarget": ["table", "public", "rental_contract_actions"],
       "writes": [
         "s|fk|public.rental_contract_actions.rental_contract_actions_created_by_user_id_users_id_fkey",
         "n|fk|public.rental_contract_actions.rental_contract_actions_created_by_user_id_users_id_fkey",
@@ -91,11 +72,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contract_actions"
-      ],
+      "statementTarget": ["table", "public", "rental_contract_actions"],
       "writes": [
         "s|fk|public.rental_contract_actions.rental_contract_actions_contract_scope_fk",
         "n|fk|public.rental_contract_actions.rental_contract_actions_contract_scope_fk",
@@ -130,9 +107,7 @@
       "row": {
         "schema": "public",
         "name": "rental_contract_action_type",
-        "values": [
-          "termination_revoked"
-        ],
+        "values": ["termination_revoked"],
         "entityType": "enums"
       }
     },
@@ -309,14 +284,10 @@
         "table": "rental_contract_actions",
         "name": "rental_contract_actions_created_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "created_by_user_id"
-        ],
+        "columns": ["created_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -329,16 +300,10 @@
         "table": "rental_contract_actions",
         "name": "rental_contract_actions_contract_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id"
-        ],
+        "columns": ["organization_id", "contract_id"],
         "schemaTo": "public",
         "tableTo": "rental_contracts",
-        "columnsTo": [
-          "organization_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -350,9 +315,7 @@
         "schema": "public",
         "table": "rental_contract_actions",
         "name": "rental_contract_actions_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }

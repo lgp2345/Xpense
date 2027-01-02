@@ -223,18 +223,6 @@ const MultipleSelector = ({
   const [inputValue, setInputValue] = React.useState("");
   const debouncedSearchTerm = useDebounce(inputValue, delay || 500);
 
-  const handleClickOutside = (event: MouseEvent | TouchEvent) => {
-    if (
-      dropdownRef.current &&
-      !dropdownRef.current.contains(event.target as Node) &&
-      inputRef.current &&
-      !inputRef.current.contains(event.target as Node)
-    ) {
-      setOpen(false);
-      inputRef.current.blur();
-    }
-  };
-
   const handleUnselect = React.useCallback(
     (option: Option) => {
       const newOptions = selected.filter((s) => s.value !== option.value);
@@ -270,13 +258,22 @@ const MultipleSelector = ({
   );
 
   useEffect(() => {
-    if (open) {
-      document.addEventListener("mousedown", handleClickOutside);
-      document.addEventListener("touchend", handleClickOutside);
-    } else {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("touchend", handleClickOutside);
-    }
+    if (!open) return;
+
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node) &&
+        inputRef.current &&
+        !inputRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+        inputRef.current.blur();
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchend", handleClickOutside);
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
@@ -301,59 +298,37 @@ const MultipleSelector = ({
     if (JSON.stringify(newOption) !== JSON.stringify(options)) {
       setOptions(newOption);
     }
-  }, [arrayDefaultOptions, arrayOptions, groupBy, onSearch, options]);
+  }, [arrayOptions, groupBy, onSearch, options]);
+
+  const hasSyncSearch = Boolean(onSearchSync);
+  const hasAsyncSearch = Boolean(onSearch);
+
+  // 搜索由输入防抖和展开状态触发，而不是由父组件回调的引用变化触发。
+  const doSearchSync = React.useEffectEvent((term: string, group?: string) => {
+    const res = onSearchSync?.(term);
+    setOptions(transToGroupOption(res || [], group));
+  });
 
   useEffect(() => {
-    /** sync search */
+    if (!hasSyncSearch || !open) return;
+    if (triggerSearchOnFocus || debouncedSearchTerm) {
+      doSearchSync(debouncedSearchTerm, groupBy);
+    }
+  }, [debouncedSearchTerm, groupBy, open, triggerSearchOnFocus, hasSyncSearch]);
 
-    const doSearchSync = () => {
-      const res = onSearchSync?.(debouncedSearchTerm);
-
-      setOptions(transToGroupOption(res || [], groupBy));
-    };
-
-    const exec = async () => {
-      if (!onSearchSync || !open) return;
-
-      if (triggerSearchOnFocus) {
-        doSearchSync();
-      }
-
-      if (debouncedSearchTerm) {
-        doSearchSync();
-      }
-    };
-
-    void exec();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearchTerm, groupBy, open, triggerSearchOnFocus]);
+  const doSearch = React.useEffectEvent(async (term: string, group?: string) => {
+    setIsLoading(true);
+    const res = await onSearch?.(term);
+    setOptions(transToGroupOption(res || [], group));
+    setIsLoading(false);
+  });
 
   useEffect(() => {
-    /** async search */
-
-    const doSearch = async () => {
-      setIsLoading(true);
-      const res = await onSearch?.(debouncedSearchTerm);
-
-      setOptions(transToGroupOption(res || [], groupBy));
-      setIsLoading(false);
-    };
-
-    const exec = async () => {
-      if (!onSearch || !open) return;
-
-      if (triggerSearchOnFocus) {
-        await doSearch();
-      }
-
-      if (debouncedSearchTerm) {
-        await doSearch();
-      }
-    };
-
-    void exec();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearchTerm, groupBy, open, triggerSearchOnFocus]);
+    if (!hasAsyncSearch || !open) return;
+    if (triggerSearchOnFocus || debouncedSearchTerm) {
+      void doSearch(debouncedSearchTerm, groupBy);
+    }
+  }, [debouncedSearchTerm, groupBy, open, triggerSearchOnFocus, hasAsyncSearch]);
 
   const CreatableItem = () => {
     if (!creatable) return undefined;
@@ -465,9 +440,16 @@ const MultipleSelector = ({
           !hideClearAllButton && "pr-9",
           className,
         )}
-        onClick={() => {
-          if (disabled) return;
-          inputRef?.current?.focus();
+        onPointerDown={(event) => {
+          if (
+            disabled ||
+            event.target === inputRef.current ||
+            (event.target instanceof Element && event.target.closest("button"))
+          )
+            return;
+
+          event.preventDefault();
+          inputRef.current?.focus();
         }}
       >
         <div className="flex flex-wrap gap-1">
@@ -498,7 +480,10 @@ const MultipleSelector = ({
                     e.preventDefault();
                     e.stopPropagation();
                   }}
-                  onClick={() => handleUnselect(option)}
+                  onClick={() => {
+                    handleUnselect(option);
+                    inputRef.current?.focus();
+                  }}
                   aria-label="Remove"
                 >
                   <XIcon size={14} aria-hidden="true" />
@@ -526,10 +511,6 @@ const MultipleSelector = ({
             onFocus={(event) => {
               setOpen(true);
 
-              if (triggerSearchOnFocus) {
-                onSearch?.(debouncedSearchTerm);
-              }
-
               inputProps?.onFocus?.(event);
             }}
             placeholder={hidePlaceholderWhenSelected && selected.length !== 0 ? "" : placeholder}
@@ -549,6 +530,7 @@ const MultipleSelector = ({
             onClick={() => {
               setSelected(selected.filter((s) => s.fixed));
               onChange?.(selected.filter((s) => s.fixed));
+              inputRef.current?.focus();
             }}
             className={cn(
               "text-muted-foreground/80 hover:text-foreground focus-visible:border-ring focus-visible:ring-ring/50 absolute top-0 right-0 flex size-9 items-center justify-center rounded-md border border-transparent transition-[color,box-shadow] outline-none focus-visible:ring-[3px]",

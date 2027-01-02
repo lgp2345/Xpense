@@ -3,17 +3,11 @@
   "version": "9",
   "dialect": "postgres",
   "id": "3cc02605-7b1e-4e22-bb4a-9a822ee6eb20",
-  "prevIds": [
-    "c2b70736-89f1-4a90-8185-bd72635bf54d"
-  ],
+  "prevIds": ["c2b70736-89f1-4a90-8185-bd72635bf54d"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "organization_membership_roles"
-      ],
+      "statementTarget": ["table", "public", "organization_membership_roles"],
       "writes": [
         "s|tbl|public.organization_membership_roles",
         "n|tbl|public.organization_membership_roles",
@@ -22,27 +16,17 @@
         "n|type|public.organization_membership_roles",
         "n|rel|public.organization_membership_roles_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "users",
-        "username"
-      ],
+      "statementTarget": ["column", "public", "users", "username"],
       "writes": [
         "s|col|public.users.username",
         "n|col|public.users.username",
         "e|col|public.users.username"
       ],
-      "reads": [
-        "n|tbl|public.users",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.users", "n|sch|public"]
     },
     {
       "statementType": "create_index",
@@ -66,11 +50,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "organization_membership_roles"
-      ],
+      "statementTarget": ["table", "public", "organization_membership_roles"],
       "writes": [
         "s|fk|public.organization_membership_roles.organization_membership_roles_NEKYGJaRnxIb_fkey",
         "n|fk|public.organization_membership_roles.organization_membership_roles_NEKYGJaRnxIb_fkey",
@@ -89,11 +69,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "organization_membership_roles"
-      ],
+      "statementTarget": ["table", "public", "organization_membership_roles"],
       "writes": [
         "s|fk|public.organization_membership_roles.organization_membership_roles_role_id_roles_id_fkey",
         "n|fk|public.organization_membership_roles.organization_membership_roles_role_id_roles_id_fkey",
@@ -200,14 +176,10 @@
         "table": "organization_membership_roles",
         "name": "organization_membership_roles_NEKYGJaRnxIb_fkey",
         "nameExplicit": false,
-        "columns": [
-          "membership_id"
-        ],
+        "columns": ["membership_id"],
         "schemaTo": "public",
         "tableTo": "organization_memberships",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -220,14 +192,10 @@
         "table": "organization_membership_roles",
         "name": "organization_membership_roles_role_id_roles_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "role_id"
-        ],
+        "columns": ["role_id"],
         "schemaTo": "public",
         "tableTo": "roles",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -239,10 +207,7 @@
         "schema": "public",
         "table": "organization_membership_roles",
         "name": "organization_membership_roles_pkey",
-        "columns": [
-          "membership_id",
-          "role_id"
-        ],
+        "columns": ["membership_id", "role_id"],
         "nameExplicit": false,
         "entityType": "pks"
       }

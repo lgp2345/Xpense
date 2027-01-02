@@ -3,17 +3,11 @@
   "version": "9",
   "dialect": "postgres",
   "id": "c08a41d6-1b2f-4d57-b3b3-e26cebece753",
-  "prevIds": [
-    "3cc02605-7b1e-4e22-bb4a-9a822ee6eb20"
-  ],
+  "prevIds": ["3cc02605-7b1e-4e22-bb4a-9a822ee6eb20"],
   "footprints": [
     {
       "statementType": "drop_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "account_movements"
-      ],
+      "statementTarget": ["table", "public", "account_movements"],
       "writes": [
         "s|fk|public.account_movements.account_movements_organization_transaction_fk",
         "n|fk|public.account_movements.account_movements_organization_transaction_fk",
@@ -29,11 +23,7 @@
     },
     {
       "statementType": "drop_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "account_movements"
-      ],
+      "statementTarget": ["table", "public", "account_movements"],
       "writes": [
         "s|fk|public.account_movements.account_movements_organization_account_fk",
         "n|fk|public.account_movements.account_movements_organization_account_fk",
@@ -49,11 +39,7 @@
     },
     {
       "statementType": "drop_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "categories"
-      ],
+      "statementTarget": ["table", "public", "categories"],
       "writes": [
         "s|fk|public.categories.categories_organization_ledger_fk",
         "n|fk|public.categories.categories_organization_ledger_fk",
@@ -69,11 +55,7 @@
     },
     {
       "statementType": "drop_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "transactions"
-      ],
+      "statementTarget": ["table", "public", "transactions"],
       "writes": [
         "s|fk|public.transactions.transactions_organization_ledger_fk",
         "n|fk|public.transactions.transactions_organization_ledger_fk",
@@ -89,11 +71,7 @@
     },
     {
       "statementType": "drop_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "transactions"
-      ],
+      "statementTarget": ["table", "public", "transactions"],
       "writes": [
         "s|fk|public.transactions.transactions_category_scope_fk",
         "n|fk|public.transactions.transactions_category_scope_fk",
@@ -110,11 +88,7 @@
     },
     {
       "statementType": "drop_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_properties"
-      ],
+      "statementTarget": ["table", "public", "rental_properties"],
       "writes": [
         "s|fk|public.rental_properties.rental_properties_organization_ledger_fk",
         "n|fk|public.rental_properties.rental_properties_organization_ledger_fk",
@@ -130,11 +104,7 @@
     },
     {
       "statementType": "drop_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "account_movements"
-      ],
+      "statementTarget": ["table", "public", "account_movements"],
       "writes": [
         "s|tbl|public.account_movements",
         "n|tbl|public.account_movements",
@@ -142,17 +112,11 @@
         "n|rel|public.account_movements",
         "n|type|public.account_movements"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "drop_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "accounts"
-      ],
+      "statementTarget": ["table", "public", "accounts"],
       "writes": [
         "s|tbl|public.accounts",
         "n|tbl|public.accounts",
@@ -160,17 +124,11 @@
         "n|rel|public.accounts",
         "n|type|public.accounts"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "drop_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "categories"
-      ],
+      "statementTarget": ["table", "public", "categories"],
       "writes": [
         "s|tbl|public.categories",
         "n|tbl|public.categories",
@@ -178,17 +136,11 @@
         "n|rel|public.categories",
         "n|type|public.categories"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "drop_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "ledgers"
-      ],
+      "statementTarget": ["table", "public", "ledgers"],
       "writes": [
         "s|tbl|public.ledgers",
         "n|tbl|public.ledgers",
@@ -196,17 +148,11 @@
         "n|rel|public.ledgers",
         "n|type|public.ledgers"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "drop_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "transactions"
-      ],
+      "statementTarget": ["table", "public", "transactions"],
       "writes": [
         "s|tbl|public.transactions",
         "n|tbl|public.transactions",
@@ -214,17 +160,11 @@
         "n|rel|public.transactions",
         "n|type|public.transactions"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "drop_unique",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_properties"
-      ],
+      "statementTarget": ["table", "public", "rental_properties"],
       "writes": [
         "s|uq|public.rental_properties.rental_properties_organization_ledger_unique",
         "n|uq|public.rental_properties.rental_properties_organization_ledger_unique",
@@ -238,95 +178,61 @@
         "e|col|public.rental_properties.organization_id",
         "e|col|public.rental_properties.ledger_id"
       ],
-      "sharedWrites": [
-        "e|uniqueness|public.rental_properties.ledger_id.organization_id"
-      ]
+      "sharedWrites": ["e|uniqueness|public.rental_properties.ledger_id.organization_id"]
     },
     {
       "statementType": "drop_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "rental_properties",
-        "ledger_id"
-      ],
+      "statementTarget": ["column", "public", "rental_properties", "ledger_id"],
       "writes": [
         "s|col|public.rental_properties.ledger_id",
         "n|col|public.rental_properties.ledger_id",
         "e|col|public.rental_properties.ledger_id"
       ],
-      "reads": [
-        "n|tbl|public.rental_properties",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.rental_properties", "n|sch|public"]
     },
     {
       "statementType": "drop_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "account_type"
-      ],
+      "statementTarget": ["enum", "public", "account_type"],
       "writes": [
         "s|enum|public.account_type",
         "n|enum|public.account_type",
         "e|enum|public.account_type",
         "n|type|public.account_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "drop_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "category_type"
-      ],
+      "statementTarget": ["enum", "public", "category_type"],
       "writes": [
         "s|enum|public.category_type",
         "n|enum|public.category_type",
         "e|enum|public.category_type",
         "n|type|public.category_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "drop_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "ledger_type"
-      ],
+      "statementTarget": ["enum", "public", "ledger_type"],
       "writes": [
         "s|enum|public.ledger_type",
         "n|enum|public.ledger_type",
         "e|enum|public.ledger_type",
         "n|type|public.ledger_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "drop_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "transaction_type"
-      ],
+      "statementTarget": ["enum", "public", "transaction_type"],
       "writes": [
         "s|enum|public.transaction_type",
         "n|enum|public.transaction_type",
         "e|enum|public.transaction_type",
         "n|type|public.transaction_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     }
   ],
   "deltas": [

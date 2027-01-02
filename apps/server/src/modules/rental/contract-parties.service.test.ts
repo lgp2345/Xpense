@@ -94,9 +94,11 @@ describe("ContractPartiesService", () => {
       detail: vi.fn().mockResolvedValue(contract),
     };
     const policy = {
-      lockOrganizationContext: vi
-        .fn()
-        .mockResolvedValue({ today: "2026-08-31", now: "2026-08-31T12:00:00", timezone: "Asia/Shanghai" }),
+      lockOrganizationContext: vi.fn().mockResolvedValue({
+        today: "2026-08-31",
+        now: "2026-08-31T12:00:00",
+        timezone: "Asia/Shanghai",
+      }),
       requireContract: vi.fn((value: unknown) => value),
       requireOwnedPropertyForUpdate: vi
         .fn()

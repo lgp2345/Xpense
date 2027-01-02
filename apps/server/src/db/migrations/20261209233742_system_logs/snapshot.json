@@ -3,17 +3,11 @@
   "version": "9",
   "dialect": "postgres",
   "id": "c88c052d-38b9-4f9f-86a2-44eaf7238d8f",
-  "prevIds": [
-    "d16bc559-f403-4762-873a-56ca6d6eb459"
-  ],
+  "prevIds": ["d16bc559-f403-4762-873a-56ca6d6eb459"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "system_log_details"
-      ],
+      "statementTarget": ["table", "public", "system_log_details"],
       "writes": [
         "s|tbl|public.system_log_details",
         "n|tbl|public.system_log_details",
@@ -22,17 +16,11 @@
         "n|type|public.system_log_details",
         "n|rel|public.system_log_details_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "system_logs"
-      ],
+      "statementTarget": ["table", "public", "system_logs"],
       "writes": [
         "s|tbl|public.system_logs",
         "n|tbl|public.system_logs",
@@ -42,18 +30,11 @@
         "n|rel|public.system_logs_pkey",
         "n|rel|public.system_logs_span_id_key"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "system_logs",
-        "system_logs_time_idx"
-      ],
+      "statementTarget": ["index", "public", "system_logs", "system_logs_time_idx"],
       "writes": [
         "s|idx|public.system_logs_time_idx",
         "n|idx|public.system_logs_time_idx",
@@ -69,12 +50,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "system_logs",
-        "system_logs_trace_idx"
-      ],
+      "statementTarget": ["index", "public", "system_logs", "system_logs_trace_idx"],
       "writes": [
         "s|idx|public.system_logs_trace_idx",
         "n|idx|public.system_logs_trace_idx",
@@ -90,12 +66,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "system_logs",
-        "system_logs_request_idx"
-      ],
+      "statementTarget": ["index", "public", "system_logs", "system_logs_request_idx"],
       "writes": [
         "s|idx|public.system_logs_request_idx",
         "n|idx|public.system_logs_request_idx",
@@ -111,12 +82,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "system_logs",
-        "system_logs_category_idx"
-      ],
+      "statementTarget": ["index", "public", "system_logs", "system_logs_category_idx"],
       "writes": [
         "s|idx|public.system_logs_category_idx",
         "n|idx|public.system_logs_category_idx",
@@ -132,12 +98,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "system_logs",
-        "system_logs_error_idx"
-      ],
+      "statementTarget": ["index", "public", "system_logs", "system_logs_error_idx"],
       "writes": [
         "s|idx|public.system_logs_error_idx",
         "n|idx|public.system_logs_error_idx",
@@ -153,12 +114,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "system_logs",
-        "system_logs_org_idx"
-      ],
+      "statementTarget": ["index", "public", "system_logs", "system_logs_org_idx"],
       "writes": [
         "s|idx|public.system_logs_org_idx",
         "n|idx|public.system_logs_org_idx",
@@ -174,12 +130,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "system_logs",
-        "system_logs_user_idx"
-      ],
+      "statementTarget": ["index", "public", "system_logs", "system_logs_user_idx"],
       "writes": [
         "s|idx|public.system_logs_user_idx",
         "n|idx|public.system_logs_user_idx",
@@ -195,31 +146,18 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "system_logs",
-        "system_logs_expiry_idx"
-      ],
+      "statementTarget": ["index", "public", "system_logs", "system_logs_expiry_idx"],
       "writes": [
         "s|idx|public.system_logs_expiry_idx",
         "n|idx|public.system_logs_expiry_idx",
         "e|idx|public.system_logs_expiry_idx",
         "n|rel|public.system_logs_expiry_idx"
       ],
-      "reads": [
-        "n|tbl|public.system_logs",
-        "n|sch|public",
-        "n|col|public.system_logs.expires_at"
-      ]
+      "reads": ["n|tbl|public.system_logs", "n|sch|public", "n|col|public.system_logs.expires_at"]
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "system_log_details"
-      ],
+      "statementTarget": ["table", "public", "system_log_details"],
       "writes": [
         "s|fk|public.system_log_details.system_log_details_log_id_system_logs_id_fkey",
         "n|fk|public.system_log_details.system_log_details_log_id_system_logs_id_fkey",
@@ -936,14 +874,10 @@
         "table": "system_log_details",
         "name": "system_log_details_log_id_system_logs_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "log_id"
-        ],
+        "columns": ["log_id"],
         "schemaTo": "public",
         "tableTo": "system_logs",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -955,9 +889,7 @@
         "schema": "public",
         "table": "system_log_details",
         "name": "system_log_details_pkey",
-        "columns": [
-          "log_id"
-        ],
+        "columns": ["log_id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -968,9 +900,7 @@
         "schema": "public",
         "table": "system_logs",
         "name": "system_logs_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -982,9 +912,7 @@
         "table": "system_logs",
         "name": "system_logs_span_id_key",
         "nameExplicit": false,
-        "columns": [
-          "span_id"
-        ],
+        "columns": ["span_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }

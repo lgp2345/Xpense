@@ -3,137 +3,75 @@
   "version": "9",
   "dialect": "postgres",
   "id": "3478dfc5-f464-4b80-a5c3-96cee4f5fc2f",
-  "prevIds": [
-    "c5928f31-495d-44b0-8c12-f63f9e431554"
-  ],
+  "prevIds": ["c5928f31-495d-44b0-8c12-f63f9e431554"],
   "footprints": [
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "organizations",
-        "contact_name"
-      ],
+      "statementTarget": ["column", "public", "organizations", "contact_name"],
       "writes": [
         "s|col|public.organizations.contact_name",
         "n|col|public.organizations.contact_name",
         "e|col|public.organizations.contact_name"
       ],
-      "reads": [
-        "n|tbl|public.organizations",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.organizations", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "organizations",
-        "contact_phone"
-      ],
+      "statementTarget": ["column", "public", "organizations", "contact_phone"],
       "writes": [
         "s|col|public.organizations.contact_phone",
         "n|col|public.organizations.contact_phone",
         "e|col|public.organizations.contact_phone"
       ],
-      "reads": [
-        "n|tbl|public.organizations",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.organizations", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "organizations",
-        "address"
-      ],
+      "statementTarget": ["column", "public", "organizations", "address"],
       "writes": [
         "s|col|public.organizations.address",
         "n|col|public.organizations.address",
         "e|col|public.organizations.address"
       ],
-      "reads": [
-        "n|tbl|public.organizations",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.organizations", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "users",
-        "initial_password_unchanged"
-      ],
+      "statementTarget": ["column", "public", "users", "initial_password_unchanged"],
       "writes": [
         "s|col|public.users.initial_password_unchanged",
         "n|col|public.users.initial_password_unchanged",
         "e|col|public.users.initial_password_unchanged"
       ],
-      "reads": [
-        "n|tbl|public.users",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.users", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "users",
-        "last_organization_id"
-      ],
+      "statementTarget": ["column", "public", "users", "last_organization_id"],
       "writes": [
         "s|col|public.users.last_organization_id",
         "n|col|public.users.last_organization_id",
         "e|col|public.users.last_organization_id"
       ],
-      "reads": [
-        "n|tbl|public.users",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.users", "n|sch|public"]
     },
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "users",
-        "email"
-      ],
-      "writes": [
-        "s|colprop|public.users.email.notNull"
-      ],
-      "reads": [
-        "n|tbl|public.users",
-        "n|sch|public",
-        "n|col|public.users.email"
-      ],
+      "statementTarget": ["column", "public", "users", "email"],
+      "writes": ["s|colprop|public.users.email.notNull"],
+      "reads": ["n|tbl|public.users", "n|sch|public", "n|col|public.users.email"],
       "sqlHash": "fb7521ebb57d0a4e"
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "organizations",
-        "organizations_name_unique"
-      ],
+      "statementTarget": ["index", "public", "organizations", "organizations_name_unique"],
       "writes": [
         "s|idx|public.organizations_name_unique",
         "n|idx|public.organizations_name_unique",
         "e|idx|public.organizations_name_unique",
         "n|rel|public.organizations_name_unique"
       ],
-      "reads": [
-        "n|tbl|public.organizations",
-        "n|sch|public",
-        "n|col|public.organizations.name"
-      ]
+      "reads": ["n|tbl|public.organizations", "n|sch|public", "n|col|public.organizations.name"]
     }
   ],
   "deltas": [

@@ -3,20 +3,12 @@
   "version": "9",
   "dialect": "postgres",
   "id": "2b72c6fc-7aa3-45af-b68c-9b8bb2e8b873",
-  "prevIds": [
-    "55b253c9-2a89-4075-af0b-d3b26d161a1f"
-  ],
+  "prevIds": ["55b253c9-2a89-4075-af0b-d3b26d161a1f"],
   "footprints": [
     {
       "statementType": "alter_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_bills"
-      ],
-      "writes": [
-        "s|ck|public.rental_bills.rental_bills_period_check"
-      ],
+      "statementTarget": ["table", "public", "rental_bills"],
+      "writes": ["s|ck|public.rental_bills.rental_bills_period_check"],
       "reads": [
         "n|tbl|public.rental_bills",
         "n|sch|public",

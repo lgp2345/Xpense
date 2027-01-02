@@ -3,27 +3,17 @@
   "version": "9",
   "dialect": "postgres",
   "id": "070dedc1-42d4-4fcd-a120-10de60e145f9",
-  "prevIds": [
-    "6cafad5b-b2a0-457c-9e1b-e487be7a470d"
-  ],
+  "prevIds": ["6cafad5b-b2a0-457c-9e1b-e487be7a470d"],
   "footprints": [
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "rental_charge_terms",
-        "water_collection_enabled"
-      ],
+      "statementTarget": ["column", "public", "rental_charge_terms", "water_collection_enabled"],
       "writes": [
         "s|col|public.rental_charge_terms.water_collection_enabled",
         "n|col|public.rental_charge_terms.water_collection_enabled",
         "e|col|public.rental_charge_terms.water_collection_enabled"
       ],
-      "reads": [
-        "n|tbl|public.rental_charge_terms",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.rental_charge_terms", "n|sch|public"]
     },
     {
       "statementType": "add_column",
@@ -38,10 +28,7 @@
         "n|col|public.rental_charge_terms.electricity_collection_enabled",
         "e|col|public.rental_charge_terms.electricity_collection_enabled"
       ],
-      "reads": [
-        "n|tbl|public.rental_charge_terms",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.rental_charge_terms", "n|sch|public"]
     }
   ],
   "deltas": [

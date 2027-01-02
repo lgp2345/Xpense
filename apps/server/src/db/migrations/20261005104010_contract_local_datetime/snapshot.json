@@ -3,18 +3,11 @@
   "version": "9",
   "dialect": "postgres",
   "id": "b4fb5dfc-76c2-4eb2-955b-4abe4ca778c2",
-  "prevIds": [
-    "070dedc1-42d4-4fcd-a120-10de60e145f9"
-  ],
+  "prevIds": ["070dedc1-42d4-4fcd-a120-10de60e145f9"],
   "footprints": [
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "rental_contracts",
-        "start_date"
-      ],
+      "statementTarget": ["column", "public", "rental_contracts", "start_date"],
       "writes": [
         "s|colprop|public.rental_contracts.start_date.type",
         "s|colprop|public.rental_contracts.start_date.default"
@@ -28,12 +21,7 @@
     },
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "rental_contracts",
-        "end_date"
-      ],
+      "statementTarget": ["column", "public", "rental_contracts", "end_date"],
       "writes": [
         "s|colprop|public.rental_contracts.end_date.type",
         "s|colprop|public.rental_contracts.end_date.default"
@@ -47,14 +35,8 @@
     },
     {
       "statementType": "alter_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contracts"
-      ],
-      "writes": [
-        "s|ck|public.rental_contracts.rental_contracts_termination_date_check"
-      ],
+      "statementTarget": ["table", "public", "rental_contracts"],
+      "writes": ["s|ck|public.rental_contracts.rental_contracts_termination_date_check"],
       "reads": [
         "n|tbl|public.rental_contracts",
         "n|sch|public",

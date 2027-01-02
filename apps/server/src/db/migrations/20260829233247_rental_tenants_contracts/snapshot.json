@@ -3,153 +3,99 @@
   "version": "9",
   "dialect": "postgres",
   "id": "27226964-a086-4756-8f03-0c360663b50b",
-  "prevIds": [
-    "f9227018-5275-417c-99d1-cc15933331d9"
-  ],
+  "prevIds": ["f9227018-5275-417c-99d1-cc15933331d9"],
   "footprints": [
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "rental_billing_anchor"
-      ],
+      "statementTarget": ["enum", "public", "rental_billing_anchor"],
       "writes": [
         "s|enum|public.rental_billing_anchor",
         "n|enum|public.rental_billing_anchor",
         "e|enum|public.rental_billing_anchor",
         "n|type|public.rental_billing_anchor"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "rental_contract_change_type"
-      ],
+      "statementTarget": ["enum", "public", "rental_contract_change_type"],
       "writes": [
         "s|enum|public.rental_contract_change_type",
         "n|enum|public.rental_contract_change_type",
         "e|enum|public.rental_contract_change_type",
         "n|type|public.rental_contract_change_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "rental_contract_status"
-      ],
+      "statementTarget": ["enum", "public", "rental_contract_status"],
       "writes": [
         "s|enum|public.rental_contract_status",
         "n|enum|public.rental_contract_status",
         "e|enum|public.rental_contract_status",
         "n|type|public.rental_contract_status"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "rental_deposit_calculation_mode"
-      ],
+      "statementTarget": ["enum", "public", "rental_deposit_calculation_mode"],
       "writes": [
         "s|enum|public.rental_deposit_calculation_mode",
         "n|enum|public.rental_deposit_calculation_mode",
         "e|enum|public.rental_deposit_calculation_mode",
         "n|type|public.rental_deposit_calculation_mode"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "rental_deposit_type"
-      ],
+      "statementTarget": ["enum", "public", "rental_deposit_type"],
       "writes": [
         "s|enum|public.rental_deposit_type",
         "n|enum|public.rental_deposit_type",
         "e|enum|public.rental_deposit_type",
         "n|type|public.rental_deposit_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "rental_gender"
-      ],
+      "statementTarget": ["enum", "public", "rental_gender"],
       "writes": [
         "s|enum|public.rental_gender",
         "n|enum|public.rental_gender",
         "e|enum|public.rental_gender",
         "n|type|public.rental_gender"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "rental_identity_document_type"
-      ],
+      "statementTarget": ["enum", "public", "rental_identity_document_type"],
       "writes": [
         "s|enum|public.rental_identity_document_type",
         "n|enum|public.rental_identity_document_type",
         "e|enum|public.rental_identity_document_type",
         "n|type|public.rental_identity_document_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "rental_tenant_type"
-      ],
+      "statementTarget": ["enum", "public", "rental_tenant_type"],
       "writes": [
         "s|enum|public.rental_tenant_type",
         "n|enum|public.rental_tenant_type",
         "e|enum|public.rental_tenant_type",
         "n|type|public.rental_tenant_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contract_changes"
-      ],
+      "statementTarget": ["table", "public", "rental_contract_changes"],
       "writes": [
         "s|tbl|public.rental_contract_changes",
         "n|tbl|public.rental_contract_changes",
@@ -158,18 +104,11 @@
         "n|type|public.rental_contract_changes",
         "n|rel|public.rental_contract_changes_pkey"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.rental_contract_change_type"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.rental_contract_change_type"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contract_deposit_terms"
-      ],
+      "statementTarget": ["table", "public", "rental_contract_deposit_terms"],
       "writes": [
         "s|tbl|public.rental_contract_deposit_terms",
         "n|tbl|public.rental_contract_deposit_terms",
@@ -186,11 +125,7 @@
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contract_number_counters"
-      ],
+      "statementTarget": ["table", "public", "rental_contract_number_counters"],
       "writes": [
         "s|tbl|public.rental_contract_number_counters",
         "n|tbl|public.rental_contract_number_counters",
@@ -199,17 +134,11 @@
         "n|type|public.rental_contract_number_counters",
         "n|rel|public.rental_contract_number_counters_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contract_party_periods"
-      ],
+      "statementTarget": ["table", "public", "rental_contract_party_periods"],
       "writes": [
         "s|tbl|public.rental_contract_party_periods",
         "n|tbl|public.rental_contract_party_periods",
@@ -227,11 +156,7 @@
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contract_spaces"
-      ],
+      "statementTarget": ["table", "public", "rental_contract_spaces"],
       "writes": [
         "s|tbl|public.rental_contract_spaces",
         "n|tbl|public.rental_contract_spaces",
@@ -242,17 +167,11 @@
         "n|rel|public.rental_contract_spaces_organization_contract_id_unique",
         "n|rel|public.rental_contract_spaces_contract_space_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contracts"
-      ],
+      "statementTarget": ["table", "public", "rental_contracts"],
       "writes": [
         "s|tbl|public.rental_contracts",
         "n|tbl|public.rental_contracts",
@@ -272,11 +191,7 @@
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_tenants"
-      ],
+      "statementTarget": ["table", "public", "rental_tenants"],
       "writes": [
         "s|tbl|public.rental_tenants",
         "n|tbl|public.rental_tenants",
@@ -294,21 +209,13 @@
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "rental_spaces",
-        "updated_by_user_id"
-      ],
+      "statementTarget": ["column", "public", "rental_spaces", "updated_by_user_id"],
       "writes": [
         "s|col|public.rental_spaces.updated_by_user_id",
         "n|col|public.rental_spaces.updated_by_user_id",
         "e|col|public.rental_spaces.updated_by_user_id"
       ],
-      "reads": [
-        "n|tbl|public.rental_spaces",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.rental_spaces", "n|sch|public"]
     },
     {
       "statementType": "create_index",
@@ -509,11 +416,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contract_changes"
-      ],
+      "statementTarget": ["table", "public", "rental_contract_changes"],
       "writes": [
         "s|fk|public.rental_contract_changes.rental_contract_changes_organization_id_organizations_id_fkey",
         "n|fk|public.rental_contract_changes.rental_contract_changes_organization_id_organizations_id_fkey",
@@ -532,11 +435,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contract_changes"
-      ],
+      "statementTarget": ["table", "public", "rental_contract_changes"],
       "writes": [
         "s|fk|public.rental_contract_changes.rental_contract_changes_created_by_user_id_users_id_fkey",
         "n|fk|public.rental_contract_changes.rental_contract_changes_created_by_user_id_users_id_fkey",
@@ -555,11 +454,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contract_changes"
-      ],
+      "statementTarget": ["table", "public", "rental_contract_changes"],
       "writes": [
         "s|fk|public.rental_contract_changes.rental_contract_changes_contract_scope_fk",
         "n|fk|public.rental_contract_changes.rental_contract_changes_contract_scope_fk",
@@ -580,11 +475,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contract_deposit_terms"
-      ],
+      "statementTarget": ["table", "public", "rental_contract_deposit_terms"],
       "writes": [
         "s|fk|public.rental_contract_deposit_terms.rental_contract_deposit_terms_rByso3MKXk3T_fkey",
         "n|fk|public.rental_contract_deposit_terms.rental_contract_deposit_terms_rByso3MKXk3T_fkey",
@@ -603,11 +494,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contract_deposit_terms"
-      ],
+      "statementTarget": ["table", "public", "rental_contract_deposit_terms"],
       "writes": [
         "s|fk|public.rental_contract_deposit_terms.rental_contract_deposit_terms_contract_scope_fk",
         "n|fk|public.rental_contract_deposit_terms.rental_contract_deposit_terms_contract_scope_fk",
@@ -628,11 +515,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contract_number_counters"
-      ],
+      "statementTarget": ["table", "public", "rental_contract_number_counters"],
       "writes": [
         "s|fk|public.rental_contract_number_counters.rental_contract_number_counters_MvFYH921Wavc_fkey",
         "n|fk|public.rental_contract_number_counters.rental_contract_number_counters_MvFYH921Wavc_fkey",
@@ -651,11 +534,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contract_party_periods"
-      ],
+      "statementTarget": ["table", "public", "rental_contract_party_periods"],
       "writes": [
         "s|fk|public.rental_contract_party_periods.rental_contract_party_periods_BOd1h5rZ1PwM_fkey",
         "n|fk|public.rental_contract_party_periods.rental_contract_party_periods_BOd1h5rZ1PwM_fkey",
@@ -674,11 +553,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contract_party_periods"
-      ],
+      "statementTarget": ["table", "public", "rental_contract_party_periods"],
       "writes": [
         "s|fk|public.rental_contract_party_periods.rental_contract_party_periods_contract_scope_fk",
         "n|fk|public.rental_contract_party_periods.rental_contract_party_periods_contract_scope_fk",
@@ -699,11 +574,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contract_party_periods"
-      ],
+      "statementTarget": ["table", "public", "rental_contract_party_periods"],
       "writes": [
         "s|fk|public.rental_contract_party_periods.rental_contract_party_periods_tenant_scope_fk",
         "n|fk|public.rental_contract_party_periods.rental_contract_party_periods_tenant_scope_fk",
@@ -724,11 +595,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contract_spaces"
-      ],
+      "statementTarget": ["table", "public", "rental_contract_spaces"],
       "writes": [
         "s|fk|public.rental_contract_spaces.rental_contract_spaces_organization_id_organizations_id_fkey",
         "n|fk|public.rental_contract_spaces.rental_contract_spaces_organization_id_organizations_id_fkey",
@@ -747,11 +614,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contract_spaces"
-      ],
+      "statementTarget": ["table", "public", "rental_contract_spaces"],
       "writes": [
         "s|fk|public.rental_contract_spaces.rental_contract_spaces_contract_scope_fk",
         "n|fk|public.rental_contract_spaces.rental_contract_spaces_contract_scope_fk",
@@ -774,11 +637,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contract_spaces"
-      ],
+      "statementTarget": ["table", "public", "rental_contract_spaces"],
       "writes": [
         "s|fk|public.rental_contract_spaces.rental_contract_spaces_space_scope_fk",
         "n|fk|public.rental_contract_spaces.rental_contract_spaces_space_scope_fk",
@@ -801,11 +660,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contracts"
-      ],
+      "statementTarget": ["table", "public", "rental_contracts"],
       "writes": [
         "s|fk|public.rental_contracts.rental_contracts_organization_id_organizations_id_fkey",
         "n|fk|public.rental_contracts.rental_contracts_organization_id_organizations_id_fkey",
@@ -824,11 +679,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contracts"
-      ],
+      "statementTarget": ["table", "public", "rental_contracts"],
       "writes": [
         "s|fk|public.rental_contracts.rental_contracts_cancelled_by_user_id_users_id_fkey",
         "n|fk|public.rental_contracts.rental_contracts_cancelled_by_user_id_users_id_fkey",
@@ -847,11 +698,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contracts"
-      ],
+      "statementTarget": ["table", "public", "rental_contracts"],
       "writes": [
         "s|fk|public.rental_contracts.rental_contracts_terminated_by_user_id_users_id_fkey",
         "n|fk|public.rental_contracts.rental_contracts_terminated_by_user_id_users_id_fkey",
@@ -870,11 +717,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contracts"
-      ],
+      "statementTarget": ["table", "public", "rental_contracts"],
       "writes": [
         "s|fk|public.rental_contracts.rental_contracts_created_by_user_id_users_id_fkey",
         "n|fk|public.rental_contracts.rental_contracts_created_by_user_id_users_id_fkey",
@@ -893,11 +736,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contracts"
-      ],
+      "statementTarget": ["table", "public", "rental_contracts"],
       "writes": [
         "s|fk|public.rental_contracts.rental_contracts_updated_by_user_id_users_id_fkey",
         "n|fk|public.rental_contracts.rental_contracts_updated_by_user_id_users_id_fkey",
@@ -916,11 +755,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contracts"
-      ],
+      "statementTarget": ["table", "public", "rental_contracts"],
       "writes": [
         "s|fk|public.rental_contracts.rental_contracts_deleted_by_user_id_users_id_fkey",
         "n|fk|public.rental_contracts.rental_contracts_deleted_by_user_id_users_id_fkey",
@@ -939,11 +774,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contracts"
-      ],
+      "statementTarget": ["table", "public", "rental_contracts"],
       "writes": [
         "s|fk|public.rental_contracts.rental_contracts_property_scope_fk",
         "n|fk|public.rental_contracts.rental_contracts_property_scope_fk",
@@ -964,11 +795,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contracts"
-      ],
+      "statementTarget": ["table", "public", "rental_contracts"],
       "writes": [
         "s|fk|public.rental_contracts.rental_contracts_renewed_from_scope_fk",
         "n|fk|public.rental_contracts.rental_contracts_renewed_from_scope_fk",
@@ -991,11 +818,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_tenants"
-      ],
+      "statementTarget": ["table", "public", "rental_tenants"],
       "writes": [
         "s|fk|public.rental_tenants.rental_tenants_organization_id_organizations_id_fkey",
         "n|fk|public.rental_tenants.rental_tenants_organization_id_organizations_id_fkey",
@@ -1014,11 +837,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_tenants"
-      ],
+      "statementTarget": ["table", "public", "rental_tenants"],
       "writes": [
         "s|fk|public.rental_tenants.rental_tenants_created_by_user_id_users_id_fkey",
         "n|fk|public.rental_tenants.rental_tenants_created_by_user_id_users_id_fkey",
@@ -1037,11 +856,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_tenants"
-      ],
+      "statementTarget": ["table", "public", "rental_tenants"],
       "writes": [
         "s|fk|public.rental_tenants.rental_tenants_updated_by_user_id_users_id_fkey",
         "n|fk|public.rental_tenants.rental_tenants_updated_by_user_id_users_id_fkey",
@@ -1060,11 +875,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_tenants"
-      ],
+      "statementTarget": ["table", "public", "rental_tenants"],
       "writes": [
         "s|fk|public.rental_tenants.rental_tenants_deleted_by_user_id_users_id_fkey",
         "n|fk|public.rental_tenants.rental_tenants_deleted_by_user_id_users_id_fkey",
@@ -1151,10 +962,7 @@
       "row": {
         "schema": "public",
         "name": "rental_billing_anchor",
-        "values": [
-          "contract_start",
-          "calendar_month"
-        ],
+        "values": ["contract_start", "calendar_month"],
         "entityType": "enums"
       }
     },
@@ -1163,9 +971,7 @@
       "row": {
         "schema": "public",
         "name": "rental_contract_change_type",
-        "values": [
-          "parties_changed"
-        ],
+        "values": ["parties_changed"],
         "entityType": "enums"
       }
     },
@@ -1174,12 +980,7 @@
       "row": {
         "schema": "public",
         "name": "rental_contract_status",
-        "values": [
-          "draft",
-          "confirmed",
-          "cancelled",
-          "terminated"
-        ],
+        "values": ["draft", "confirmed", "cancelled", "terminated"],
         "entityType": "enums"
       }
     },
@@ -1188,10 +989,7 @@
       "row": {
         "schema": "public",
         "name": "rental_deposit_calculation_mode",
-        "values": [
-          "fixed_amount",
-          "rent_multiple"
-        ],
+        "values": ["fixed_amount", "rent_multiple"],
         "entityType": "enums"
       }
     },
@@ -1200,12 +998,7 @@
       "row": {
         "schema": "public",
         "name": "rental_deposit_type",
-        "values": [
-          "rental",
-          "utility",
-          "access_card",
-          "other"
-        ],
+        "values": ["rental", "utility", "access_card", "other"],
         "entityType": "enums"
       }
     },
@@ -1214,11 +1007,7 @@
       "row": {
         "schema": "public",
         "name": "rental_gender",
-        "values": [
-          "male",
-          "female",
-          "unspecified"
-        ],
+        "values": ["male", "female", "unspecified"],
         "entityType": "enums"
       }
     },
@@ -1227,13 +1016,7 @@
       "row": {
         "schema": "public",
         "name": "rental_identity_document_type",
-        "values": [
-          "national_id",
-          "passport",
-          "residence_permit",
-          "business_registration",
-          "other"
-        ],
+        "values": ["national_id", "passport", "residence_permit", "business_registration", "other"],
         "entityType": "enums"
       }
     },
@@ -1242,10 +1025,7 @@
       "row": {
         "schema": "public",
         "name": "rental_tenant_type",
-        "values": [
-          "individual",
-          "company"
-        ],
+        "values": ["individual", "company"],
         "entityType": "enums"
       }
     },
@@ -3271,14 +3051,10 @@
         "table": "rental_contract_changes",
         "name": "rental_contract_changes_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3291,14 +3067,10 @@
         "table": "rental_contract_changes",
         "name": "rental_contract_changes_created_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "created_by_user_id"
-        ],
+        "columns": ["created_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3311,16 +3083,10 @@
         "table": "rental_contract_changes",
         "name": "rental_contract_changes_contract_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id"
-        ],
+        "columns": ["organization_id", "contract_id"],
         "schemaTo": "public",
         "tableTo": "rental_contracts",
-        "columnsTo": [
-          "organization_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3333,14 +3099,10 @@
         "table": "rental_contract_deposit_terms",
         "name": "rental_contract_deposit_terms_rByso3MKXk3T_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3353,16 +3115,10 @@
         "table": "rental_contract_deposit_terms",
         "name": "rental_contract_deposit_terms_contract_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id"
-        ],
+        "columns": ["organization_id", "contract_id"],
         "schemaTo": "public",
         "tableTo": "rental_contracts",
-        "columnsTo": [
-          "organization_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3375,14 +3131,10 @@
         "table": "rental_contract_number_counters",
         "name": "rental_contract_number_counters_MvFYH921Wavc_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3395,14 +3147,10 @@
         "table": "rental_contract_party_periods",
         "name": "rental_contract_party_periods_BOd1h5rZ1PwM_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3415,16 +3163,10 @@
         "table": "rental_contract_party_periods",
         "name": "rental_contract_party_periods_contract_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id"
-        ],
+        "columns": ["organization_id", "contract_id"],
         "schemaTo": "public",
         "tableTo": "rental_contracts",
-        "columnsTo": [
-          "organization_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3437,16 +3179,10 @@
         "table": "rental_contract_party_periods",
         "name": "rental_contract_party_periods_tenant_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "tenant_id"
-        ],
+        "columns": ["organization_id", "tenant_id"],
         "schemaTo": "public",
         "tableTo": "rental_tenants",
-        "columnsTo": [
-          "organization_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3459,14 +3195,10 @@
         "table": "rental_contract_spaces",
         "name": "rental_contract_spaces_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3479,18 +3211,10 @@
         "table": "rental_contract_spaces",
         "name": "rental_contract_spaces_contract_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "property_id"
-        ],
+        "columns": ["organization_id", "contract_id", "property_id"],
         "schemaTo": "public",
         "tableTo": "rental_contracts",
-        "columnsTo": [
-          "organization_id",
-          "id",
-          "property_id"
-        ],
+        "columnsTo": ["organization_id", "id", "property_id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3503,18 +3227,10 @@
         "table": "rental_contract_spaces",
         "name": "rental_contract_spaces_space_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "property_id",
-          "space_id"
-        ],
+        "columns": ["organization_id", "property_id", "space_id"],
         "schemaTo": "public",
         "tableTo": "rental_spaces",
-        "columnsTo": [
-          "organization_id",
-          "property_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "property_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3527,14 +3243,10 @@
         "table": "rental_contracts",
         "name": "rental_contracts_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3547,14 +3259,10 @@
         "table": "rental_contracts",
         "name": "rental_contracts_cancelled_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "cancelled_by_user_id"
-        ],
+        "columns": ["cancelled_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3567,14 +3275,10 @@
         "table": "rental_contracts",
         "name": "rental_contracts_terminated_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "terminated_by_user_id"
-        ],
+        "columns": ["terminated_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3587,14 +3291,10 @@
         "table": "rental_contracts",
         "name": "rental_contracts_created_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "created_by_user_id"
-        ],
+        "columns": ["created_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3607,14 +3307,10 @@
         "table": "rental_contracts",
         "name": "rental_contracts_updated_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "updated_by_user_id"
-        ],
+        "columns": ["updated_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3627,14 +3323,10 @@
         "table": "rental_contracts",
         "name": "rental_contracts_deleted_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "deleted_by_user_id"
-        ],
+        "columns": ["deleted_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3647,16 +3339,10 @@
         "table": "rental_contracts",
         "name": "rental_contracts_property_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "property_id"
-        ],
+        "columns": ["organization_id", "property_id"],
         "schemaTo": "public",
         "tableTo": "rental_properties",
-        "columnsTo": [
-          "organization_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3669,18 +3355,10 @@
         "table": "rental_contracts",
         "name": "rental_contracts_renewed_from_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "property_id",
-          "renewed_from_contract_id"
-        ],
+        "columns": ["organization_id", "property_id", "renewed_from_contract_id"],
         "schemaTo": "public",
         "tableTo": "rental_contracts",
-        "columnsTo": [
-          "organization_id",
-          "property_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "property_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3693,14 +3371,10 @@
         "table": "rental_tenants",
         "name": "rental_tenants_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3713,14 +3387,10 @@
         "table": "rental_tenants",
         "name": "rental_tenants_created_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "created_by_user_id"
-        ],
+        "columns": ["created_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3733,14 +3403,10 @@
         "table": "rental_tenants",
         "name": "rental_tenants_updated_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "updated_by_user_id"
-        ],
+        "columns": ["updated_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3753,14 +3419,10 @@
         "table": "rental_tenants",
         "name": "rental_tenants_deleted_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "deleted_by_user_id"
-        ],
+        "columns": ["deleted_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3772,10 +3434,7 @@
         "schema": "public",
         "table": "rental_contract_number_counters",
         "name": "rental_contract_number_counters_pkey",
-        "columns": [
-          "organization_id",
-          "year"
-        ],
+        "columns": ["organization_id", "year"],
         "nameExplicit": true,
         "entityType": "pks"
       }
@@ -3786,9 +3445,7 @@
         "schema": "public",
         "table": "rental_contract_changes",
         "name": "rental_contract_changes_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -3799,9 +3456,7 @@
         "schema": "public",
         "table": "rental_contract_deposit_terms",
         "name": "rental_contract_deposit_terms_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -3812,9 +3467,7 @@
         "schema": "public",
         "table": "rental_contract_party_periods",
         "name": "rental_contract_party_periods_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -3825,9 +3478,7 @@
         "schema": "public",
         "table": "rental_contract_spaces",
         "name": "rental_contract_spaces_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -3838,9 +3489,7 @@
         "schema": "public",
         "table": "rental_contracts",
         "name": "rental_contracts_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -3851,9 +3500,7 @@
         "schema": "public",
         "table": "rental_tenants",
         "name": "rental_tenants_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -3865,11 +3512,7 @@
         "table": "rental_contract_party_periods",
         "name": "rental_contract_party_periods_organization_contract_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "id"
-        ],
+        "columns": ["organization_id", "contract_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -3881,11 +3524,7 @@
         "table": "rental_contract_spaces",
         "name": "rental_contract_spaces_organization_contract_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "id"
-        ],
+        "columns": ["organization_id", "contract_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -3897,11 +3536,7 @@
         "table": "rental_contract_spaces",
         "name": "rental_contract_spaces_contract_space_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "space_id"
-        ],
+        "columns": ["organization_id", "contract_id", "space_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -3913,10 +3548,7 @@
         "table": "rental_contracts",
         "name": "rental_contracts_organization_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "id"
-        ],
+        "columns": ["organization_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -3928,11 +3560,7 @@
         "table": "rental_contracts",
         "name": "rental_contracts_organization_property_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "property_id",
-          "id"
-        ],
+        "columns": ["organization_id", "property_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -3944,10 +3572,7 @@
         "table": "rental_contracts",
         "name": "rental_contracts_organization_contract_number_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_number"
-        ],
+        "columns": ["organization_id", "contract_number"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -3959,10 +3584,7 @@
         "table": "rental_tenants",
         "name": "rental_tenants_organization_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "id"
-        ],
+        "columns": ["organization_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }

@@ -3,47 +3,28 @@
   "version": "9",
   "dialect": "postgres",
   "id": "b1dc7f24-6902-44df-aeeb-5aa9ce7ea44c",
-  "prevIds": [
-    "cfe136dc-1f68-4778-9c40-22b4727bc790"
-  ],
+  "prevIds": ["cfe136dc-1f68-4778-9c40-22b4727bc790"],
   "footprints": [
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "users",
-        "phone"
-      ],
+      "statementTarget": ["column", "public", "users", "phone"],
       "writes": [
         "s|col|public.users.phone",
         "n|col|public.users.phone",
         "e|col|public.users.phone"
       ],
-      "reads": [
-        "n|tbl|public.users",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.users", "n|sch|public"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "users",
-        "users_phone_unique"
-      ],
+      "statementTarget": ["index", "public", "users", "users_phone_unique"],
       "writes": [
         "s|idx|public.users_phone_unique",
         "n|idx|public.users_phone_unique",
         "e|idx|public.users_phone_unique",
         "n|rel|public.users_phone_unique"
       ],
-      "reads": [
-        "n|tbl|public.users",
-        "n|sch|public",
-        "n|col|public.users.phone"
-      ]
+      "reads": ["n|tbl|public.users", "n|sch|public", "n|col|public.users.phone"]
     }
   ],
   "deltas": [

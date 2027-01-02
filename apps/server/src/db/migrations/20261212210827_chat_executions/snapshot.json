@@ -3,17 +3,11 @@
   "version": "9",
   "dialect": "postgres",
   "id": "64c6ac3d-8e21-4a62-9d83-7f6a68bc64fb",
-  "prevIds": [
-    "28cfa925-933b-42c3-9344-d6eff11bd068"
-  ],
+  "prevIds": ["28cfa925-933b-42c3-9344-d6eff11bd068"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "chat_executions"
-      ],
+      "statementTarget": ["table", "public", "chat_executions"],
       "writes": [
         "s|tbl|public.chat_executions",
         "n|tbl|public.chat_executions",
@@ -22,18 +16,11 @@
         "n|type|public.chat_executions",
         "n|rel|public.chat_executions_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "chat_executions",
-        "chat_execution_once"
-      ],
+      "statementTarget": ["index", "public", "chat_executions", "chat_execution_once"],
       "writes": [
         "s|idx|public.chat_execution_once",
         "n|idx|public.chat_execution_once",
@@ -49,11 +36,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "chat_executions"
-      ],
+      "statementTarget": ["table", "public", "chat_executions"],
       "writes": [
         "s|fk|public.chat_executions.chat_executions_owner_id_users_id_fkey",
         "n|fk|public.chat_executions.chat_executions_owner_id_users_id_fkey",
@@ -72,11 +55,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "chat_executions"
-      ],
+      "statementTarget": ["table", "public", "chat_executions"],
       "writes": [
         "s|fk|public.chat_executions.chat_executions_organization_id_organizations_id_fkey",
         "n|fk|public.chat_executions.chat_executions_organization_id_organizations_id_fkey",
@@ -286,14 +265,10 @@
         "table": "chat_executions",
         "name": "chat_executions_owner_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "owner_id"
-        ],
+        "columns": ["owner_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -306,14 +281,10 @@
         "table": "chat_executions",
         "name": "chat_executions_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -325,9 +296,7 @@
         "schema": "public",
         "table": "chat_executions",
         "name": "chat_executions_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }

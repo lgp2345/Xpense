@@ -3,17 +3,11 @@
   "version": "9",
   "dialect": "postgres",
   "id": "9aa9ecaf-430c-4499-9577-b8dc2e5945fc",
-  "prevIds": [
-    "c59f951c-b0f9-47a7-994a-8f0d98abda81"
-  ],
+  "prevIds": ["c59f951c-b0f9-47a7-994a-8f0d98abda81"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "menus"
-      ],
+      "statementTarget": ["table", "public", "menus"],
       "writes": [
         "s|tbl|public.menus",
         "n|tbl|public.menus",
@@ -22,37 +16,22 @@
         "n|type|public.menus",
         "n|rel|public.menus_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "menus",
-        "menus_parent_idx"
-      ],
+      "statementTarget": ["index", "public", "menus", "menus_parent_idx"],
       "writes": [
         "s|idx|public.menus_parent_idx",
         "n|idx|public.menus_parent_idx",
         "e|idx|public.menus_parent_idx",
         "n|rel|public.menus_parent_idx"
       ],
-      "reads": [
-        "n|tbl|public.menus",
-        "n|sch|public",
-        "n|col|public.menus.parent_id"
-      ]
+      "reads": ["n|tbl|public.menus", "n|sch|public", "n|col|public.menus.parent_id"]
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "menus"
-      ],
+      "statementTarget": ["table", "public", "menus"],
       "writes": [
         "s|fk|public.menus.menus_parent_id_menus_id_fkey",
         "n|fk|public.menus.menus_parent_id_menus_id_fkey",
@@ -271,14 +250,10 @@
         "table": "menus",
         "name": "menus_parent_id_menus_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "parent_id"
-        ],
+        "columns": ["parent_id"],
         "schemaTo": "public",
         "tableTo": "menus",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -290,9 +265,7 @@
         "schema": "public",
         "table": "menus",
         "name": "menus_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }

@@ -3,17 +3,11 @@
   "version": "9",
   "dialect": "postgres",
   "id": "0a7d1d31-a9a9-4410-b101-636de38939e0",
-  "prevIds": [
-    "b4fb5dfc-76c2-4eb2-955b-4abe4ca778c2"
-  ],
+  "prevIds": ["b4fb5dfc-76c2-4eb2-955b-4abe4ca778c2"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_billing_starts"
-      ],
+      "statementTarget": ["table", "public", "rental_billing_starts"],
       "writes": [
         "s|tbl|public.rental_billing_starts",
         "n|tbl|public.rental_billing_starts",
@@ -24,17 +18,11 @@
         "n|rel|public.rental_billing_starts_contract_unique",
         "n|rel|public.rental_billing_starts_scope_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "drop_unique",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_meter_readings"
-      ],
+      "statementTarget": ["table", "public", "rental_meter_readings"],
       "writes": [
         "s|uq|public.rental_meter_readings.rental_meter_readings_date_unique",
         "n|uq|public.rental_meter_readings.rental_meter_readings_date_unique",
@@ -57,11 +45,7 @@
     },
     {
       "statementType": "drop_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_bills"
-      ],
+      "statementTarget": ["table", "public", "rental_bills"],
       "writes": [
         "s|ck|public.rental_bills.rental_bills_model_version_check",
         "n|ck|public.rental_bills.rental_bills_model_version_check",
@@ -77,11 +61,7 @@
     },
     {
       "statementType": "drop_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_bills"
-      ],
+      "statementTarget": ["table", "public", "rental_bills"],
       "writes": [
         "s|ck|public.rental_bills.rental_bills_billing_month_check",
         "n|ck|public.rental_bills.rental_bills_billing_month_check",
@@ -98,11 +78,7 @@
     },
     {
       "statementType": "drop_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contracts"
-      ],
+      "statementTarget": ["table", "public", "rental_contracts"],
       "writes": [
         "s|ck|public.rental_contracts.rental_contracts_billing_mode_check",
         "n|ck|public.rental_contracts.rental_contracts_billing_mode_check",
@@ -117,12 +93,7 @@
     },
     {
       "statementType": "drop_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "rental_bills",
-        "rental_bills_monthly_current_unique"
-      ],
+      "statementTarget": ["index", "public", "rental_bills", "rental_bills_monthly_current_unique"],
       "writes": [
         "s|idx|public.rental_bills_monthly_current_unique",
         "n|idx|public.rental_bills_monthly_current_unique",
@@ -140,83 +111,47 @@
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "rental_meter_readings",
-        "source"
-      ],
+      "statementTarget": ["column", "public", "rental_meter_readings", "source"],
       "writes": [
         "s|col|public.rental_meter_readings.source",
         "n|col|public.rental_meter_readings.source",
         "e|col|public.rental_meter_readings.source"
       ],
-      "reads": [
-        "n|tbl|public.rental_meter_readings",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.rental_meter_readings", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "rental_meter_readings",
-        "billing_start_id"
-      ],
+      "statementTarget": ["column", "public", "rental_meter_readings", "billing_start_id"],
       "writes": [
         "s|col|public.rental_meter_readings.billing_start_id",
         "n|col|public.rental_meter_readings.billing_start_id",
         "e|col|public.rental_meter_readings.billing_start_id"
       ],
-      "reads": [
-        "n|tbl|public.rental_meter_readings",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.rental_meter_readings", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "rental_meter_readings",
-        "bill_id"
-      ],
+      "statementTarget": ["column", "public", "rental_meter_readings", "bill_id"],
       "writes": [
         "s|col|public.rental_meter_readings.bill_id",
         "n|col|public.rental_meter_readings.bill_id",
         "e|col|public.rental_meter_readings.bill_id"
       ],
-      "reads": [
-        "n|tbl|public.rental_meter_readings",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.rental_meter_readings", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "rental_meter_readings",
-        "settlement_id"
-      ],
+      "statementTarget": ["column", "public", "rental_meter_readings", "settlement_id"],
       "writes": [
         "s|col|public.rental_meter_readings.settlement_id",
         "n|col|public.rental_meter_readings.settlement_id",
         "e|col|public.rental_meter_readings.settlement_id"
       ],
-      "reads": [
-        "n|tbl|public.rental_meter_readings",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.rental_meter_readings", "n|sch|public"]
     },
     {
       "statementType": "recreate_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "rental_bill_type"
-      ],
+      "statementTarget": ["enum", "public", "rental_bill_type"],
       "writes": [
         "s|enum|public.rental_bill_type",
         "n|enum|public.rental_bill_type",
@@ -235,57 +170,33 @@
     },
     {
       "statementType": "drop_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "rental_bills",
-        "model_version"
-      ],
+      "statementTarget": ["column", "public", "rental_bills", "model_version"],
       "writes": [
         "s|col|public.rental_bills.model_version",
         "n|col|public.rental_bills.model_version",
         "e|col|public.rental_bills.model_version"
       ],
-      "reads": [
-        "n|tbl|public.rental_bills",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.rental_bills", "n|sch|public"]
     },
     {
       "statementType": "drop_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "rental_bills",
-        "billing_month"
-      ],
+      "statementTarget": ["column", "public", "rental_bills", "billing_month"],
       "writes": [
         "s|col|public.rental_bills.billing_month",
         "n|col|public.rental_bills.billing_month",
         "e|col|public.rental_bills.billing_month"
       ],
-      "reads": [
-        "n|tbl|public.rental_bills",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.rental_bills", "n|sch|public"]
     },
     {
       "statementType": "drop_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "rental_contracts",
-        "billing_mode"
-      ],
+      "statementTarget": ["column", "public", "rental_contracts", "billing_mode"],
       "writes": [
         "s|col|public.rental_contracts.billing_mode",
         "n|col|public.rental_contracts.billing_mode",
         "e|col|public.rental_contracts.billing_mode"
       ],
-      "reads": [
-        "n|tbl|public.rental_contracts",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.rental_contracts", "n|sch|public"]
     },
     {
       "statementType": "recreate_index",
@@ -314,12 +225,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "rental_bills",
-        "rental_bills_period_current_unique"
-      ],
+      "statementTarget": ["index", "public", "rental_bills", "rental_bills_period_current_unique"],
       "writes": [
         "s|idx|public.rental_bills_period_current_unique",
         "n|idx|public.rental_bills_period_current_unique",
@@ -405,11 +311,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_meter_readings"
-      ],
+      "statementTarget": ["table", "public", "rental_meter_readings"],
       "writes": [
         "s|fk|public.rental_meter_readings.rental_meter_readings_start_scope_fk",
         "n|fk|public.rental_meter_readings.rental_meter_readings_start_scope_fk",
@@ -432,11 +334,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_meter_readings"
-      ],
+      "statementTarget": ["table", "public", "rental_meter_readings"],
       "writes": [
         "s|fk|public.rental_meter_readings.rental_meter_readings_bill_scope_fk",
         "n|fk|public.rental_meter_readings.rental_meter_readings_bill_scope_fk",
@@ -459,11 +357,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_meter_readings"
-      ],
+      "statementTarget": ["table", "public", "rental_meter_readings"],
       "writes": [
         "s|fk|public.rental_meter_readings.rental_meter_readings_settlement_scope_fk",
         "n|fk|public.rental_meter_readings.rental_meter_readings_settlement_scope_fk",
@@ -486,11 +380,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_billing_starts"
-      ],
+      "statementTarget": ["table", "public", "rental_billing_starts"],
       "writes": [
         "s|fk|public.rental_billing_starts.rental_billing_starts_created_by_user_id_users_id_fkey",
         "n|fk|public.rental_billing_starts.rental_billing_starts_created_by_user_id_users_id_fkey",
@@ -509,11 +399,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_billing_starts"
-      ],
+      "statementTarget": ["table", "public", "rental_billing_starts"],
       "writes": [
         "s|fk|public.rental_billing_starts.rental_billing_starts_contract_scope_fk",
         "n|fk|public.rental_billing_starts.rental_billing_starts_contract_scope_fk",
@@ -534,30 +420,18 @@
     },
     {
       "statementType": "add_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_bills"
-      ],
+      "statementTarget": ["table", "public", "rental_bills"],
       "writes": [
         "s|ck|public.rental_bills.rental_bills_revision_check",
         "n|ck|public.rental_bills.rental_bills_revision_check",
         "e|ck|public.rental_bills.rental_bills_revision_check",
         "n|con|public.rental_bills.rental_bills_revision_check"
       ],
-      "reads": [
-        "n|tbl|public.rental_bills",
-        "n|sch|public",
-        "n|col|public.rental_bills.revision"
-      ]
+      "reads": ["n|tbl|public.rental_bills", "n|sch|public", "n|col|public.rental_bills.revision"]
     },
     {
       "statementType": "add_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_meter_readings"
-      ],
+      "statementTarget": ["table", "public", "rental_meter_readings"],
       "writes": [
         "s|ck|public.rental_meter_readings.rental_meter_readings_source_check",
         "n|ck|public.rental_meter_readings.rental_meter_readings_source_check",
@@ -576,14 +450,8 @@
     },
     {
       "statementType": "alter_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_bills"
-      ],
-      "writes": [
-        "s|ck|public.rental_bills.rental_bills_period_check"
-      ],
+      "statementTarget": ["table", "public", "rental_bills"],
+      "writes": ["s|ck|public.rental_bills.rental_bills_period_check"],
       "reads": [
         "n|tbl|public.rental_bills",
         "n|sch|public",
@@ -965,18 +833,10 @@
         "table": "rental_meter_readings",
         "name": "rental_meter_readings_start_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "billing_start_id"
-        ],
+        "columns": ["organization_id", "contract_id", "billing_start_id"],
         "schemaTo": "public",
         "tableTo": "rental_billing_starts",
-        "columnsTo": [
-          "organization_id",
-          "contract_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "contract_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -989,18 +849,10 @@
         "table": "rental_meter_readings",
         "name": "rental_meter_readings_bill_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "bill_id"
-        ],
+        "columns": ["organization_id", "contract_id", "bill_id"],
         "schemaTo": "public",
         "tableTo": "rental_bills",
-        "columnsTo": [
-          "organization_id",
-          "contract_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "contract_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1013,18 +865,10 @@
         "table": "rental_meter_readings",
         "name": "rental_meter_readings_settlement_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "settlement_id"
-        ],
+        "columns": ["organization_id", "contract_id", "settlement_id"],
         "schemaTo": "public",
         "tableTo": "rental_settlements",
-        "columnsTo": [
-          "organization_id",
-          "contract_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "contract_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1037,14 +881,10 @@
         "table": "rental_billing_starts",
         "name": "rental_billing_starts_created_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "created_by_user_id"
-        ],
+        "columns": ["created_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1057,16 +897,10 @@
         "table": "rental_billing_starts",
         "name": "rental_billing_starts_contract_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id"
-        ],
+        "columns": ["organization_id", "contract_id"],
         "schemaTo": "public",
         "tableTo": "rental_contracts",
-        "columnsTo": [
-          "organization_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1078,9 +912,7 @@
         "schema": "public",
         "table": "rental_billing_starts",
         "name": "rental_billing_starts_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1092,10 +924,7 @@
         "table": "rental_billing_starts",
         "name": "rental_billing_starts_contract_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id"
-        ],
+        "columns": ["organization_id", "contract_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -1107,11 +936,7 @@
         "table": "rental_billing_starts",
         "name": "rental_billing_starts_scope_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "id"
-        ],
+        "columns": ["organization_id", "contract_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -1182,10 +1007,7 @@
       "op": "alter",
       "key": "enums\u0000[\"public\",\"rental_bill_type\"]",
       "set": {
-        "values": [
-          "period",
-          "deposit"
-        ]
+        "values": ["period", "deposit"]
       }
     },
     {

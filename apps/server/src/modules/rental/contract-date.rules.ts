@@ -166,7 +166,8 @@ export function deriveContractDisplayStatus(
   today: string,
 ): DerivedContractDisplayStatus {
   const now = normalizeContractTime(today, "start");
-  const start = contract.startDate === null ? null : normalizeContractTime(contract.startDate, "start");
+  const start =
+    contract.startDate === null ? null : normalizeContractTime(contract.startDate, "start");
   const end = contract.endDate === null ? null : normalizeContractTime(contract.endDate, "end");
   if (contract.terminationDate !== null && contract.terminationDate !== undefined) {
     assertCalendarDate(contract.terminationDate);

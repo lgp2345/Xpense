@@ -1,21 +1,21 @@
-import { X } from 'lucide-react'
-import { type JSX, useLayoutEffect, useRef } from 'react'
+import { X } from "lucide-react";
+import { type JSX, useLayoutEffect, useRef } from "react";
 
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export type PageTabItem = {
-  href: string
-  identity: string
-  title: string
-}
+  href: string;
+  identity: string;
+  title: string;
+};
 
 type PageTabsProps = {
-  activeIdentity: string | null
-  onActivate: (identity: string) => void
-  onClose: (identity: string) => void
-  tabs: readonly PageTabItem[]
-}
+  activeIdentity: string | null;
+  onActivate: (identity: string) => void;
+  onClose: (identity: string) => void;
+  tabs: readonly PageTabItem[];
+};
 
 export function PageTabs({
   activeIdentity,
@@ -23,33 +23,33 @@ export function PageTabs({
   onClose,
   tabs,
 }: PageTabsProps): JSX.Element | null {
-  const navigationRef = useRef<HTMLElement>(null)
-  const activeTabRef = useRef<HTMLDivElement>(null)
+  const navigationRef = useRef<HTMLElement>(null);
+  const activeTabRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     if (activeIdentity === null) {
-      return
+      return;
     }
 
-    const navigation = navigationRef.current
-    const activeTab = activeTabRef.current
+    const navigation = navigationRef.current;
+    const activeTab = activeTabRef.current;
 
     if (!navigation || !activeTab) {
-      return
+      return;
     }
 
-    const navigationRect = navigation.getBoundingClientRect()
-    const activeTabRect = activeTab.getBoundingClientRect()
+    const navigationRect = navigation.getBoundingClientRect();
+    const activeTabRect = activeTab.getBoundingClientRect();
 
     if (activeTabRect.left < navigationRect.left) {
-      navigation.scrollLeft -= navigationRect.left - activeTabRect.left
+      navigation.scrollLeft -= navigationRect.left - activeTabRect.left;
     } else if (activeTabRect.right > navigationRect.right) {
-      navigation.scrollLeft += activeTabRect.right - navigationRect.right
+      navigation.scrollLeft += activeTabRect.right - navigationRect.right;
     }
-  }, [activeIdentity])
+  }, [activeIdentity]);
 
   if (tabs.length === 0) {
-    return null
+    return null;
   }
 
   return (
@@ -60,22 +60,22 @@ export function PageTabs({
     >
       <div className="flex min-w-max h-10 px-2 pt-1 gap-1 items-end">
         {tabs.map((tab) => {
-          const isActive = tab.identity === activeIdentity
+          const isActive = tab.identity === activeIdentity;
 
           return (
             <div
               className={cn(
-                'group flex h-9 max-w-56 items-center rounded-t-md border border-b-0 border-transparent text-sm text-muted-foreground',
+                "group flex h-9 max-w-56 items-center rounded-t-md border border-b-0 border-transparent text-sm text-muted-foreground",
                 isActive
-                  ? 'border-border bg-background text-foreground'
-                  : 'hover:bg-accent/70 hover:text-foreground',
+                  ? "border-border bg-background text-foreground"
+                  : "hover:bg-accent/70 hover:text-foreground",
               )}
               data-active={isActive || undefined}
               key={tab.identity}
               ref={isActive ? activeTabRef : undefined}
             >
               <Button
-                aria-current={isActive ? 'page' : undefined}
+                aria-current={isActive ? "page" : undefined}
                 className="h-full min-w-0 basis-0 grow shrink justify-start rounded-none px-3 text-left truncate focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-2"
                 onClick={() => onActivate(tab.identity)}
                 title={tab.title}
@@ -95,9 +95,9 @@ export function PageTabs({
                 <X aria-hidden="true" className="size-3.5" />
               </Button>
             </div>
-          )
+          );
         })}
       </div>
     </nav>
-  )
+  );
 }

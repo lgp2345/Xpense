@@ -3,9 +3,7 @@
   "version": "9",
   "dialect": "postgres",
   "id": "c0c17cb6-879e-438d-9ee5-eeb824b6408a",
-  "prevIds": [
-    "2b72c6fc-7aa3-45af-b68c-9b8bb2e8b873"
-  ],
+  "prevIds": ["2b72c6fc-7aa3-45af-b68c-9b8bb2e8b873"],
   "footprints": [
     {
       "statementType": "drop_index",
@@ -33,21 +31,13 @@
     },
     {
       "statementType": "drop_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "rental_meter_readings",
-        "reading_date"
-      ],
+      "statementTarget": ["column", "public", "rental_meter_readings", "reading_date"],
       "writes": [
         "s|col|public.rental_meter_readings.reading_date",
         "n|col|public.rental_meter_readings.reading_date",
         "e|col|public.rental_meter_readings.reading_date"
       ],
-      "reads": [
-        "n|tbl|public.rental_meter_readings",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.rental_meter_readings", "n|sch|public"]
     },
     {
       "statementType": "create_index",

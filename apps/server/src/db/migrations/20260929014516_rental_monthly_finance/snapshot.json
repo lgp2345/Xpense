@@ -3,17 +3,11 @@
   "version": "9",
   "dialect": "postgres",
   "id": "7d13b1bf-7249-4f11-b0c8-f672d607985c",
-  "prevIds": [
-    "318b07fd-d6ab-4c69-aa78-69883237bdf3"
-  ],
+  "prevIds": ["318b07fd-d6ab-4c69-aa78-69883237bdf3"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_bill_revisions"
-      ],
+      "statementTarget": ["table", "public", "rental_bill_revisions"],
       "writes": [
         "s|tbl|public.rental_bill_revisions",
         "n|tbl|public.rental_bill_revisions",
@@ -23,17 +17,11 @@
         "n|rel|public.rental_bill_revisions_pkey",
         "n|rel|public.rental_bill_revisions_version_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_cash_entries"
-      ],
+      "statementTarget": ["table", "public", "rental_cash_entries"],
       "writes": [
         "s|tbl|public.rental_cash_entries",
         "n|tbl|public.rental_cash_entries",
@@ -43,17 +31,11 @@
         "n|rel|public.rental_cash_entries_pkey",
         "n|rel|public.rental_cash_entries_scope_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_finance_requests"
-      ],
+      "statementTarget": ["table", "public", "rental_finance_requests"],
       "writes": [
         "s|tbl|public.rental_finance_requests",
         "n|tbl|public.rental_finance_requests",
@@ -63,17 +45,11 @@
         "n|rel|public.rental_finance_requests_pkey",
         "n|rel|public.rental_finance_requests_request_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_bill_meter_intervals"
-      ],
+      "statementTarget": ["table", "public", "rental_bill_meter_intervals"],
       "writes": [
         "s|tbl|public.rental_bill_meter_intervals",
         "n|tbl|public.rental_bill_meter_intervals",
@@ -84,18 +60,11 @@
         "n|rel|public.rental_bill_meter_intervals_line_unique",
         "n|rel|public.rental_bill_meter_intervals_period_unique"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.rental_bill_line_kind"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.rental_bill_line_kind"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_charge_term_revisions"
-      ],
+      "statementTarget": ["table", "public", "rental_charge_term_revisions"],
       "writes": [
         "s|tbl|public.rental_charge_term_revisions",
         "n|tbl|public.rental_charge_term_revisions",
@@ -105,17 +74,11 @@
         "n|rel|public.rental_charge_term_revisions_pkey",
         "n|rel|public.rental_charge_term_revisions_version_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_charge_terms"
-      ],
+      "statementTarget": ["table", "public", "rental_charge_terms"],
       "writes": [
         "s|tbl|public.rental_charge_terms",
         "n|tbl|public.rental_charge_terms",
@@ -125,17 +88,11 @@
         "n|rel|public.rental_charge_terms_pkey",
         "n|rel|public.rental_charge_terms_scope_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_meter_reading_revisions"
-      ],
+      "statementTarget": ["table", "public", "rental_meter_reading_revisions"],
       "writes": [
         "s|tbl|public.rental_meter_reading_revisions",
         "n|tbl|public.rental_meter_reading_revisions",
@@ -145,17 +102,11 @@
         "n|rel|public.rental_meter_reading_revisions_pkey",
         "n|rel|public.rental_meter_reading_revisions_version_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_meter_readings"
-      ],
+      "statementTarget": ["table", "public", "rental_meter_readings"],
       "writes": [
         "s|tbl|public.rental_meter_readings",
         "n|tbl|public.rental_meter_readings",
@@ -168,18 +119,11 @@
         "n|rel|public.rental_meter_readings_predecessor_target_unique",
         "n|rel|public.rental_meter_readings_date_unique"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.rental_bill_line_kind"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.rental_bill_line_kind"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_settlement_bills"
-      ],
+      "statementTarget": ["table", "public", "rental_settlement_bills"],
       "writes": [
         "s|tbl|public.rental_settlement_bills",
         "n|tbl|public.rental_settlement_bills",
@@ -188,17 +132,11 @@
         "n|type|public.rental_settlement_bills",
         "n|rel|public.rental_settlement_bills_contract_bill_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_settlement_revisions"
-      ],
+      "statementTarget": ["table", "public", "rental_settlement_revisions"],
       "writes": [
         "s|tbl|public.rental_settlement_revisions",
         "n|tbl|public.rental_settlement_revisions",
@@ -208,17 +146,11 @@
         "n|rel|public.rental_settlement_revisions_pkey",
         "n|rel|public.rental_settlement_revisions_version_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_settlements"
-      ],
+      "statementTarget": ["table", "public", "rental_settlements"],
       "writes": [
         "s|tbl|public.rental_settlements",
         "n|tbl|public.rental_settlements",
@@ -230,125 +162,71 @@
         "n|rel|public.rental_settlements_contract_current_unique",
         "n|rel|public.rental_settlements_event_unique"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "rental_bill_lines",
-        "note"
-      ],
+      "statementTarget": ["column", "public", "rental_bill_lines", "note"],
       "writes": [
         "s|col|public.rental_bill_lines.note",
         "n|col|public.rental_bill_lines.note",
         "e|col|public.rental_bill_lines.note"
       ],
-      "reads": [
-        "n|tbl|public.rental_bill_lines",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.rental_bill_lines", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "rental_bill_lines",
-        "fee_snapshot"
-      ],
+      "statementTarget": ["column", "public", "rental_bill_lines", "fee_snapshot"],
       "writes": [
         "s|col|public.rental_bill_lines.fee_snapshot",
         "n|col|public.rental_bill_lines.fee_snapshot",
         "e|col|public.rental_bill_lines.fee_snapshot"
       ],
-      "reads": [
-        "n|tbl|public.rental_bill_lines",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.rental_bill_lines", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "rental_bills",
-        "model_version"
-      ],
+      "statementTarget": ["column", "public", "rental_bills", "model_version"],
       "writes": [
         "s|col|public.rental_bills.model_version",
         "n|col|public.rental_bills.model_version",
         "e|col|public.rental_bills.model_version"
       ],
-      "reads": [
-        "n|tbl|public.rental_bills",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.rental_bills", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "rental_bills",
-        "billing_month"
-      ],
+      "statementTarget": ["column", "public", "rental_bills", "billing_month"],
       "writes": [
         "s|col|public.rental_bills.billing_month",
         "n|col|public.rental_bills.billing_month",
         "e|col|public.rental_bills.billing_month"
       ],
-      "reads": [
-        "n|tbl|public.rental_bills",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.rental_bills", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "rental_bills",
-        "revision"
-      ],
+      "statementTarget": ["column", "public", "rental_bills", "revision"],
       "writes": [
         "s|col|public.rental_bills.revision",
         "n|col|public.rental_bills.revision",
         "e|col|public.rental_bills.revision"
       ],
-      "reads": [
-        "n|tbl|public.rental_bills",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.rental_bills", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "rental_contracts",
-        "billing_mode"
-      ],
+      "statementTarget": ["column", "public", "rental_contracts", "billing_mode"],
       "writes": [
         "s|col|public.rental_contracts.billing_mode",
         "n|col|public.rental_contracts.billing_mode",
         "e|col|public.rental_contracts.billing_mode"
       ],
-      "reads": [
-        "n|tbl|public.rental_contracts",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.rental_contracts", "n|sch|public"]
     },
     {
       "statementType": "add_unique",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_bill_lines"
-      ],
+      "statementTarget": ["table", "public", "rental_bill_lines"],
       "writes": [
         "s|uq|public.rental_bill_lines.rental_bill_lines_scope_bill_id_kind_unique",
         "n|uq|public.rental_bill_lines.rental_bill_lines_scope_bill_id_kind_unique",
@@ -368,12 +246,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "rental_bills",
-        "rental_bills_monthly_current_unique"
-      ],
+      "statementTarget": ["index", "public", "rental_bills", "rental_bills_monthly_current_unique"],
       "writes": [
         "s|idx|public.rental_bills_monthly_current_unique",
         "n|idx|public.rental_bills_monthly_current_unique",
@@ -592,11 +465,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_bill_revisions"
-      ],
+      "statementTarget": ["table", "public", "rental_bill_revisions"],
       "writes": [
         "s|fk|public.rental_bill_revisions.rental_bill_revisions_created_by_user_id_users_id_fkey",
         "n|fk|public.rental_bill_revisions.rental_bill_revisions_created_by_user_id_users_id_fkey",
@@ -615,11 +484,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_bill_revisions"
-      ],
+      "statementTarget": ["table", "public", "rental_bill_revisions"],
       "writes": [
         "s|fk|public.rental_bill_revisions.rental_bill_revisions_bill_scope_fk",
         "n|fk|public.rental_bill_revisions.rental_bill_revisions_bill_scope_fk",
@@ -642,11 +507,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_cash_entries"
-      ],
+      "statementTarget": ["table", "public", "rental_cash_entries"],
       "writes": [
         "s|fk|public.rental_cash_entries.rental_cash_entries_created_by_user_id_users_id_fkey",
         "n|fk|public.rental_cash_entries.rental_cash_entries_created_by_user_id_users_id_fkey",
@@ -665,11 +526,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_cash_entries"
-      ],
+      "statementTarget": ["table", "public", "rental_cash_entries"],
       "writes": [
         "s|fk|public.rental_cash_entries.rental_cash_entries_revoked_by_user_id_users_id_fkey",
         "n|fk|public.rental_cash_entries.rental_cash_entries_revoked_by_user_id_users_id_fkey",
@@ -688,11 +545,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_cash_entries"
-      ],
+      "statementTarget": ["table", "public", "rental_cash_entries"],
       "writes": [
         "s|fk|public.rental_cash_entries.rental_cash_entries_contract_scope_fk",
         "n|fk|public.rental_cash_entries.rental_cash_entries_contract_scope_fk",
@@ -713,11 +566,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_cash_entries"
-      ],
+      "statementTarget": ["table", "public", "rental_cash_entries"],
       "writes": [
         "s|fk|public.rental_cash_entries.rental_cash_entries_bill_scope_fk",
         "n|fk|public.rental_cash_entries.rental_cash_entries_bill_scope_fk",
@@ -740,11 +589,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_cash_entries"
-      ],
+      "statementTarget": ["table", "public", "rental_cash_entries"],
       "writes": [
         "s|fk|public.rental_cash_entries.rental_cash_entries_settlement_scope_fk",
         "n|fk|public.rental_cash_entries.rental_cash_entries_settlement_scope_fk",
@@ -767,11 +612,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_finance_requests"
-      ],
+      "statementTarget": ["table", "public", "rental_finance_requests"],
       "writes": [
         "s|fk|public.rental_finance_requests.rental_finance_requests_organization_id_organizations_id_fkey",
         "n|fk|public.rental_finance_requests.rental_finance_requests_organization_id_organizations_id_fkey",
@@ -790,11 +631,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_finance_requests"
-      ],
+      "statementTarget": ["table", "public", "rental_finance_requests"],
       "writes": [
         "s|fk|public.rental_finance_requests.rental_finance_requests_created_by_user_id_users_id_fkey",
         "n|fk|public.rental_finance_requests.rental_finance_requests_created_by_user_id_users_id_fkey",
@@ -813,11 +650,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_finance_requests"
-      ],
+      "statementTarget": ["table", "public", "rental_finance_requests"],
       "writes": [
         "s|fk|public.rental_finance_requests.rental_finance_requests_contract_scope_fk",
         "n|fk|public.rental_finance_requests.rental_finance_requests_contract_scope_fk",
@@ -838,11 +671,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_bill_meter_intervals"
-      ],
+      "statementTarget": ["table", "public", "rental_bill_meter_intervals"],
       "writes": [
         "s|fk|public.rental_bill_meter_intervals.rental_bill_meter_intervals_bill_scope_fk",
         "n|fk|public.rental_bill_meter_intervals.rental_bill_meter_intervals_bill_scope_fk",
@@ -865,11 +694,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_bill_meter_intervals"
-      ],
+      "statementTarget": ["table", "public", "rental_bill_meter_intervals"],
       "writes": [
         "s|fk|public.rental_bill_meter_intervals.rental_bill_meter_intervals_line_scope_kind_fk",
         "n|fk|public.rental_bill_meter_intervals.rental_bill_meter_intervals_line_scope_kind_fk",
@@ -896,11 +721,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_bill_meter_intervals"
-      ],
+      "statementTarget": ["table", "public", "rental_bill_meter_intervals"],
       "writes": [
         "s|fk|public.rental_bill_meter_intervals.rental_bill_meter_intervals_start_reading_scope_kind_fk",
         "n|fk|public.rental_bill_meter_intervals.rental_bill_meter_intervals_start_reading_scope_kind_fk",
@@ -927,11 +748,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_bill_meter_intervals"
-      ],
+      "statementTarget": ["table", "public", "rental_bill_meter_intervals"],
       "writes": [
         "s|fk|public.rental_bill_meter_intervals.rental_bill_meter_intervals_end_predecessor_scope_fk",
         "n|fk|public.rental_bill_meter_intervals.rental_bill_meter_intervals_end_predecessor_scope_fk",
@@ -960,11 +777,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_charge_term_revisions"
-      ],
+      "statementTarget": ["table", "public", "rental_charge_term_revisions"],
       "writes": [
         "s|fk|public.rental_charge_term_revisions.rental_charge_term_revisions_created_by_user_id_users_id_fkey",
         "n|fk|public.rental_charge_term_revisions.rental_charge_term_revisions_created_by_user_id_users_id_fkey",
@@ -983,11 +796,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_charge_term_revisions"
-      ],
+      "statementTarget": ["table", "public", "rental_charge_term_revisions"],
       "writes": [
         "s|fk|public.rental_charge_term_revisions.rental_charge_term_revisions_contract_scope_fk",
         "n|fk|public.rental_charge_term_revisions.rental_charge_term_revisions_contract_scope_fk",
@@ -1008,11 +817,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_charge_terms"
-      ],
+      "statementTarget": ["table", "public", "rental_charge_terms"],
       "writes": [
         "s|fk|public.rental_charge_terms.rental_charge_terms_updated_by_user_id_users_id_fkey",
         "n|fk|public.rental_charge_terms.rental_charge_terms_updated_by_user_id_users_id_fkey",
@@ -1031,11 +836,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_charge_terms"
-      ],
+      "statementTarget": ["table", "public", "rental_charge_terms"],
       "writes": [
         "s|fk|public.rental_charge_terms.rental_charge_terms_contract_scope_fk",
         "n|fk|public.rental_charge_terms.rental_charge_terms_contract_scope_fk",
@@ -1056,11 +857,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_meter_reading_revisions"
-      ],
+      "statementTarget": ["table", "public", "rental_meter_reading_revisions"],
       "writes": [
         "s|fk|public.rental_meter_reading_revisions.rental_meter_reading_revisions_created_by_user_id_users_id_fkey",
         "n|fk|public.rental_meter_reading_revisions.rental_meter_reading_revisions_created_by_user_id_users_id_fkey",
@@ -1079,11 +876,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_meter_reading_revisions"
-      ],
+      "statementTarget": ["table", "public", "rental_meter_reading_revisions"],
       "writes": [
         "s|fk|public.rental_meter_reading_revisions.rental_meter_reading_revisions_reading_scope_fk",
         "n|fk|public.rental_meter_reading_revisions.rental_meter_reading_revisions_reading_scope_fk",
@@ -1106,11 +899,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_meter_readings"
-      ],
+      "statementTarget": ["table", "public", "rental_meter_readings"],
       "writes": [
         "s|fk|public.rental_meter_readings.rental_meter_readings_created_by_user_id_users_id_fkey",
         "n|fk|public.rental_meter_readings.rental_meter_readings_created_by_user_id_users_id_fkey",
@@ -1129,11 +918,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_meter_readings"
-      ],
+      "statementTarget": ["table", "public", "rental_meter_readings"],
       "writes": [
         "s|fk|public.rental_meter_readings.rental_meter_readings_updated_by_user_id_users_id_fkey",
         "n|fk|public.rental_meter_readings.rental_meter_readings_updated_by_user_id_users_id_fkey",
@@ -1152,11 +937,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_meter_readings"
-      ],
+      "statementTarget": ["table", "public", "rental_meter_readings"],
       "writes": [
         "s|fk|public.rental_meter_readings.rental_meter_readings_contract_space_scope_fk",
         "n|fk|public.rental_meter_readings.rental_meter_readings_contract_space_scope_fk",
@@ -1179,11 +960,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_meter_readings"
-      ],
+      "statementTarget": ["table", "public", "rental_meter_readings"],
       "writes": [
         "s|fk|public.rental_meter_readings.rental_meter_readings_predecessor_scope_kind_fk",
         "n|fk|public.rental_meter_readings.rental_meter_readings_predecessor_scope_kind_fk",
@@ -1210,11 +987,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_settlement_bills"
-      ],
+      "statementTarget": ["table", "public", "rental_settlement_bills"],
       "writes": [
         "s|fk|public.rental_settlement_bills.rental_settlement_bills_settlement_scope_fk",
         "n|fk|public.rental_settlement_bills.rental_settlement_bills_settlement_scope_fk",
@@ -1237,11 +1010,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_settlement_bills"
-      ],
+      "statementTarget": ["table", "public", "rental_settlement_bills"],
       "writes": [
         "s|fk|public.rental_settlement_bills.rental_settlement_bills_bill_scope_fk",
         "n|fk|public.rental_settlement_bills.rental_settlement_bills_bill_scope_fk",
@@ -1264,11 +1033,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_settlement_revisions"
-      ],
+      "statementTarget": ["table", "public", "rental_settlement_revisions"],
       "writes": [
         "s|fk|public.rental_settlement_revisions.rental_settlement_revisions_created_by_user_id_users_id_fkey",
         "n|fk|public.rental_settlement_revisions.rental_settlement_revisions_created_by_user_id_users_id_fkey",
@@ -1287,11 +1052,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_settlement_revisions"
-      ],
+      "statementTarget": ["table", "public", "rental_settlement_revisions"],
       "writes": [
         "s|fk|public.rental_settlement_revisions.rental_settlement_revisions_settlement_scope_fk",
         "n|fk|public.rental_settlement_revisions.rental_settlement_revisions_settlement_scope_fk",
@@ -1314,11 +1075,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_settlements"
-      ],
+      "statementTarget": ["table", "public", "rental_settlements"],
       "writes": [
         "s|fk|public.rental_settlements.rental_settlements_confirmed_by_user_id_users_id_fkey",
         "n|fk|public.rental_settlements.rental_settlements_confirmed_by_user_id_users_id_fkey",
@@ -1337,11 +1094,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_settlements"
-      ],
+      "statementTarget": ["table", "public", "rental_settlements"],
       "writes": [
         "s|fk|public.rental_settlements.rental_settlements_contract_scope_fk",
         "n|fk|public.rental_settlements.rental_settlements_contract_scope_fk",
@@ -1362,11 +1115,7 @@
     },
     {
       "statementType": "add_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_bills"
-      ],
+      "statementTarget": ["table", "public", "rental_bills"],
       "writes": [
         "s|ck|public.rental_bills.rental_bills_model_version_check",
         "n|ck|public.rental_bills.rental_bills_model_version_check",
@@ -1382,11 +1131,7 @@
     },
     {
       "statementType": "add_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_bills"
-      ],
+      "statementTarget": ["table", "public", "rental_bills"],
       "writes": [
         "s|ck|public.rental_bills.rental_bills_billing_month_check",
         "n|ck|public.rental_bills.rental_bills_billing_month_check",
@@ -1403,11 +1148,7 @@
     },
     {
       "statementType": "add_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_contracts"
-      ],
+      "statementTarget": ["table", "public", "rental_contracts"],
       "writes": [
         "s|ck|public.rental_contracts.rental_contracts_billing_mode_check",
         "n|ck|public.rental_contracts.rental_contracts_billing_mode_check",
@@ -1422,14 +1163,8 @@
     },
     {
       "statementType": "alter_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_bill_lines"
-      ],
-      "writes": [
-        "s|ck|public.rental_bill_lines.rental_bill_lines_money_check"
-      ],
+      "statementTarget": ["table", "public", "rental_bill_lines"],
+      "writes": ["s|ck|public.rental_bill_lines.rental_bill_lines_money_check"],
       "reads": [
         "n|tbl|public.rental_bill_lines",
         "n|sch|public",
@@ -1442,14 +1177,8 @@
     },
     {
       "statementType": "alter_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_bills"
-      ],
-      "writes": [
-        "s|ck|public.rental_bills.rental_bills_period_check"
-      ],
+      "statementTarget": ["table", "public", "rental_bills"],
+      "writes": ["s|ck|public.rental_bills.rental_bills_period_check"],
       "reads": [
         "n|tbl|public.rental_bills",
         "n|sch|public",
@@ -3870,14 +3599,10 @@
         "table": "rental_bill_revisions",
         "name": "rental_bill_revisions_created_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "created_by_user_id"
-        ],
+        "columns": ["created_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3890,18 +3615,10 @@
         "table": "rental_bill_revisions",
         "name": "rental_bill_revisions_bill_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "bill_id"
-        ],
+        "columns": ["organization_id", "contract_id", "bill_id"],
         "schemaTo": "public",
         "tableTo": "rental_bills",
-        "columnsTo": [
-          "organization_id",
-          "contract_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "contract_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3914,14 +3631,10 @@
         "table": "rental_cash_entries",
         "name": "rental_cash_entries_created_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "created_by_user_id"
-        ],
+        "columns": ["created_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3934,14 +3647,10 @@
         "table": "rental_cash_entries",
         "name": "rental_cash_entries_revoked_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "revoked_by_user_id"
-        ],
+        "columns": ["revoked_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3954,16 +3663,10 @@
         "table": "rental_cash_entries",
         "name": "rental_cash_entries_contract_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id"
-        ],
+        "columns": ["organization_id", "contract_id"],
         "schemaTo": "public",
         "tableTo": "rental_contracts",
-        "columnsTo": [
-          "organization_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -3976,18 +3679,10 @@
         "table": "rental_cash_entries",
         "name": "rental_cash_entries_bill_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "bill_id"
-        ],
+        "columns": ["organization_id", "contract_id", "bill_id"],
         "schemaTo": "public",
         "tableTo": "rental_bills",
-        "columnsTo": [
-          "organization_id",
-          "contract_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "contract_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4000,18 +3695,10 @@
         "table": "rental_cash_entries",
         "name": "rental_cash_entries_settlement_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "settlement_id"
-        ],
+        "columns": ["organization_id", "contract_id", "settlement_id"],
         "schemaTo": "public",
         "tableTo": "rental_settlements",
-        "columnsTo": [
-          "organization_id",
-          "contract_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "contract_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4024,14 +3711,10 @@
         "table": "rental_finance_requests",
         "name": "rental_finance_requests_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4044,14 +3727,10 @@
         "table": "rental_finance_requests",
         "name": "rental_finance_requests_created_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "created_by_user_id"
-        ],
+        "columns": ["created_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4064,16 +3743,10 @@
         "table": "rental_finance_requests",
         "name": "rental_finance_requests_contract_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id"
-        ],
+        "columns": ["organization_id", "contract_id"],
         "schemaTo": "public",
         "tableTo": "rental_contracts",
-        "columnsTo": [
-          "organization_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4086,18 +3759,10 @@
         "table": "rental_bill_meter_intervals",
         "name": "rental_bill_meter_intervals_bill_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "bill_id"
-        ],
+        "columns": ["organization_id", "contract_id", "bill_id"],
         "schemaTo": "public",
         "tableTo": "rental_bills",
-        "columnsTo": [
-          "organization_id",
-          "contract_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "contract_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4110,22 +3775,10 @@
         "table": "rental_bill_meter_intervals",
         "name": "rental_bill_meter_intervals_line_scope_kind_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "bill_id",
-          "bill_line_id",
-          "kind"
-        ],
+        "columns": ["organization_id", "contract_id", "bill_id", "bill_line_id", "kind"],
         "schemaTo": "public",
         "tableTo": "rental_bill_lines",
-        "columnsTo": [
-          "organization_id",
-          "contract_id",
-          "bill_id",
-          "id",
-          "kind"
-        ],
+        "columnsTo": ["organization_id", "contract_id", "bill_id", "id", "kind"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4138,22 +3791,10 @@
         "table": "rental_bill_meter_intervals",
         "name": "rental_bill_meter_intervals_start_reading_scope_kind_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "space_id",
-          "kind",
-          "start_reading_id"
-        ],
+        "columns": ["organization_id", "contract_id", "space_id", "kind", "start_reading_id"],
         "schemaTo": "public",
         "tableTo": "rental_meter_readings",
-        "columnsTo": [
-          "organization_id",
-          "contract_id",
-          "space_id",
-          "kind",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "contract_id", "space_id", "kind", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4176,14 +3817,7 @@
         ],
         "schemaTo": "public",
         "tableTo": "rental_meter_readings",
-        "columnsTo": [
-          "organization_id",
-          "contract_id",
-          "space_id",
-          "kind",
-          "id",
-          "predecessor_id"
-        ],
+        "columnsTo": ["organization_id", "contract_id", "space_id", "kind", "id", "predecessor_id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4196,14 +3830,10 @@
         "table": "rental_charge_term_revisions",
         "name": "rental_charge_term_revisions_created_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "created_by_user_id"
-        ],
+        "columns": ["created_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4216,16 +3846,10 @@
         "table": "rental_charge_term_revisions",
         "name": "rental_charge_term_revisions_contract_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id"
-        ],
+        "columns": ["organization_id", "contract_id"],
         "schemaTo": "public",
         "tableTo": "rental_contracts",
-        "columnsTo": [
-          "organization_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4238,14 +3862,10 @@
         "table": "rental_charge_terms",
         "name": "rental_charge_terms_updated_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "updated_by_user_id"
-        ],
+        "columns": ["updated_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4258,16 +3878,10 @@
         "table": "rental_charge_terms",
         "name": "rental_charge_terms_contract_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id"
-        ],
+        "columns": ["organization_id", "contract_id"],
         "schemaTo": "public",
         "tableTo": "rental_contracts",
-        "columnsTo": [
-          "organization_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4280,14 +3894,10 @@
         "table": "rental_meter_reading_revisions",
         "name": "rental_meter_reading_revisions_created_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "created_by_user_id"
-        ],
+        "columns": ["created_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4300,18 +3910,10 @@
         "table": "rental_meter_reading_revisions",
         "name": "rental_meter_reading_revisions_reading_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "reading_id"
-        ],
+        "columns": ["organization_id", "contract_id", "reading_id"],
         "schemaTo": "public",
         "tableTo": "rental_meter_readings",
-        "columnsTo": [
-          "organization_id",
-          "contract_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "contract_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4324,14 +3926,10 @@
         "table": "rental_meter_readings",
         "name": "rental_meter_readings_created_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "created_by_user_id"
-        ],
+        "columns": ["created_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4344,14 +3942,10 @@
         "table": "rental_meter_readings",
         "name": "rental_meter_readings_updated_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "updated_by_user_id"
-        ],
+        "columns": ["updated_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4364,18 +3958,10 @@
         "table": "rental_meter_readings",
         "name": "rental_meter_readings_contract_space_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "space_id"
-        ],
+        "columns": ["organization_id", "contract_id", "space_id"],
         "schemaTo": "public",
         "tableTo": "rental_contract_spaces",
-        "columnsTo": [
-          "organization_id",
-          "contract_id",
-          "space_id"
-        ],
+        "columnsTo": ["organization_id", "contract_id", "space_id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4388,22 +3974,10 @@
         "table": "rental_meter_readings",
         "name": "rental_meter_readings_predecessor_scope_kind_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "space_id",
-          "kind",
-          "predecessor_id"
-        ],
+        "columns": ["organization_id", "contract_id", "space_id", "kind", "predecessor_id"],
         "schemaTo": "public",
         "tableTo": "rental_meter_readings",
-        "columnsTo": [
-          "organization_id",
-          "contract_id",
-          "space_id",
-          "kind",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "contract_id", "space_id", "kind", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4416,18 +3990,10 @@
         "table": "rental_settlement_bills",
         "name": "rental_settlement_bills_settlement_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "settlement_id"
-        ],
+        "columns": ["organization_id", "contract_id", "settlement_id"],
         "schemaTo": "public",
         "tableTo": "rental_settlements",
-        "columnsTo": [
-          "organization_id",
-          "contract_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "contract_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4440,18 +4006,10 @@
         "table": "rental_settlement_bills",
         "name": "rental_settlement_bills_bill_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "bill_id"
-        ],
+        "columns": ["organization_id", "contract_id", "bill_id"],
         "schemaTo": "public",
         "tableTo": "rental_bills",
-        "columnsTo": [
-          "organization_id",
-          "contract_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "contract_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4464,14 +4022,10 @@
         "table": "rental_settlement_revisions",
         "name": "rental_settlement_revisions_created_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "created_by_user_id"
-        ],
+        "columns": ["created_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4484,18 +4038,10 @@
         "table": "rental_settlement_revisions",
         "name": "rental_settlement_revisions_settlement_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "settlement_id"
-        ],
+        "columns": ["organization_id", "contract_id", "settlement_id"],
         "schemaTo": "public",
         "tableTo": "rental_settlements",
-        "columnsTo": [
-          "organization_id",
-          "contract_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "contract_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4508,14 +4054,10 @@
         "table": "rental_settlements",
         "name": "rental_settlements_confirmed_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "confirmed_by_user_id"
-        ],
+        "columns": ["confirmed_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4528,16 +4070,10 @@
         "table": "rental_settlements",
         "name": "rental_settlements_contract_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id"
-        ],
+        "columns": ["organization_id", "contract_id"],
         "schemaTo": "public",
         "tableTo": "rental_contracts",
-        "columnsTo": [
-          "organization_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4549,9 +4085,7 @@
         "schema": "public",
         "table": "rental_bill_revisions",
         "name": "rental_bill_revisions_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -4562,9 +4096,7 @@
         "schema": "public",
         "table": "rental_cash_entries",
         "name": "rental_cash_entries_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -4575,9 +4107,7 @@
         "schema": "public",
         "table": "rental_finance_requests",
         "name": "rental_finance_requests_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -4588,9 +4118,7 @@
         "schema": "public",
         "table": "rental_bill_meter_intervals",
         "name": "rental_bill_meter_intervals_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -4601,9 +4129,7 @@
         "schema": "public",
         "table": "rental_charge_term_revisions",
         "name": "rental_charge_term_revisions_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -4614,9 +4140,7 @@
         "schema": "public",
         "table": "rental_charge_terms",
         "name": "rental_charge_terms_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -4627,9 +4151,7 @@
         "schema": "public",
         "table": "rental_meter_reading_revisions",
         "name": "rental_meter_reading_revisions_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -4640,9 +4162,7 @@
         "schema": "public",
         "table": "rental_meter_readings",
         "name": "rental_meter_readings_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -4653,9 +4173,7 @@
         "schema": "public",
         "table": "rental_settlement_revisions",
         "name": "rental_settlement_revisions_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -4666,9 +4184,7 @@
         "schema": "public",
         "table": "rental_settlements",
         "name": "rental_settlements_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -4680,13 +4196,7 @@
         "table": "rental_bill_lines",
         "name": "rental_bill_lines_scope_bill_id_kind_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "bill_id",
-          "id",
-          "kind"
-        ],
+        "columns": ["organization_id", "contract_id", "bill_id", "id", "kind"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -4698,12 +4208,7 @@
         "table": "rental_bill_revisions",
         "name": "rental_bill_revisions_version_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "bill_id",
-          "revision"
-        ],
+        "columns": ["organization_id", "contract_id", "bill_id", "revision"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -4715,11 +4220,7 @@
         "table": "rental_cash_entries",
         "name": "rental_cash_entries_scope_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "id"
-        ],
+        "columns": ["organization_id", "contract_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -4731,10 +4232,7 @@
         "table": "rental_finance_requests",
         "name": "rental_finance_requests_request_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "idempotency_key"
-        ],
+        "columns": ["organization_id", "idempotency_key"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -4746,11 +4244,7 @@
         "table": "rental_bill_meter_intervals",
         "name": "rental_bill_meter_intervals_line_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "bill_line_id"
-        ],
+        "columns": ["organization_id", "contract_id", "bill_line_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -4781,11 +4275,7 @@
         "table": "rental_charge_term_revisions",
         "name": "rental_charge_term_revisions_version_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "version"
-        ],
+        "columns": ["organization_id", "contract_id", "version"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -4797,10 +4287,7 @@
         "table": "rental_charge_terms",
         "name": "rental_charge_terms_scope_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id"
-        ],
+        "columns": ["organization_id", "contract_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -4812,12 +4299,7 @@
         "table": "rental_meter_reading_revisions",
         "name": "rental_meter_reading_revisions_version_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "reading_id",
-          "revision"
-        ],
+        "columns": ["organization_id", "contract_id", "reading_id", "revision"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -4829,11 +4311,7 @@
         "table": "rental_meter_readings",
         "name": "rental_meter_readings_scope_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "id"
-        ],
+        "columns": ["organization_id", "contract_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -4845,13 +4323,7 @@
         "table": "rental_meter_readings",
         "name": "rental_meter_readings_scope_kind_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "space_id",
-          "kind",
-          "id"
-        ],
+        "columns": ["organization_id", "contract_id", "space_id", "kind", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -4863,14 +4335,7 @@
         "table": "rental_meter_readings",
         "name": "rental_meter_readings_predecessor_target_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "space_id",
-          "kind",
-          "id",
-          "predecessor_id"
-        ],
+        "columns": ["organization_id", "contract_id", "space_id", "kind", "id", "predecessor_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -4882,13 +4347,7 @@
         "table": "rental_meter_readings",
         "name": "rental_meter_readings_date_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "space_id",
-          "kind",
-          "reading_date"
-        ],
+        "columns": ["organization_id", "contract_id", "space_id", "kind", "reading_date"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -4900,11 +4359,7 @@
         "table": "rental_settlement_bills",
         "name": "rental_settlement_bills_contract_bill_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "bill_id"
-        ],
+        "columns": ["organization_id", "contract_id", "bill_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -4916,12 +4371,7 @@
         "table": "rental_settlement_revisions",
         "name": "rental_settlement_revisions_version_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "settlement_id",
-          "revision"
-        ],
+        "columns": ["organization_id", "contract_id", "settlement_id", "revision"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -4933,11 +4383,7 @@
         "table": "rental_settlements",
         "name": "rental_settlements_scope_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "id"
-        ],
+        "columns": ["organization_id", "contract_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -4949,10 +4395,7 @@
         "table": "rental_settlements",
         "name": "rental_settlements_contract_current_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id"
-        ],
+        "columns": ["organization_id", "contract_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -4964,11 +4407,7 @@
         "table": "rental_settlements",
         "name": "rental_settlements_event_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "contract_id",
-          "event_id"
-        ],
+        "columns": ["organization_id", "contract_id", "event_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }

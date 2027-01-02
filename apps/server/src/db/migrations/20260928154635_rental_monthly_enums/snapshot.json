@@ -3,37 +3,19 @@
   "version": "9",
   "dialect": "postgres",
   "id": "318b07fd-d6ab-4c69-aa78-69883237bdf3",
-  "prevIds": [
-    "d9ceef85-18db-4260-9508-f3a25475a269"
-  ],
+  "prevIds": ["d9ceef85-18db-4260-9508-f3a25475a269"],
   "footprints": [
     {
       "statementType": "alter_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "rental_bill_line_kind"
-      ],
-      "writes": [
-        "s|enum|public.rental_bill_line_kind"
-      ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "statementTarget": ["enum", "public", "rental_bill_line_kind"],
+      "writes": ["s|enum|public.rental_bill_line_kind"],
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "alter_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "rental_bill_type"
-      ],
-      "writes": [
-        "s|enum|public.rental_bill_type"
-      ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "statementTarget": ["enum", "public", "rental_bill_type"],
+      "writes": ["s|enum|public.rental_bill_type"],
+      "reads": ["n|sch|public"]
     }
   ],
   "deltas": [
@@ -56,11 +38,7 @@
       "op": "alter",
       "key": "enums\u0000[\"public\",\"rental_bill_type\"]",
       "set": {
-        "values": [
-          "rent",
-          "deposit",
-          "monthly"
-        ]
+        "values": ["rent", "deposit", "monthly"]
       }
     }
   ]

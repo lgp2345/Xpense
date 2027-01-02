@@ -3,85 +3,55 @@
   "version": "9",
   "dialect": "postgres",
   "id": "49219d37-8591-46be-8e27-10d3fab73dd5",
-  "prevIds": [
-    "b1dc7f24-6902-44df-aeeb-5aa9ce7ea44c"
-  ],
+  "prevIds": ["b1dc7f24-6902-44df-aeeb-5aa9ce7ea44c"],
   "footprints": [
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "account_type"
-      ],
+      "statementTarget": ["enum", "public", "account_type"],
       "writes": [
         "s|enum|public.account_type",
         "n|enum|public.account_type",
         "e|enum|public.account_type",
         "n|type|public.account_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "category_type"
-      ],
+      "statementTarget": ["enum", "public", "category_type"],
       "writes": [
         "s|enum|public.category_type",
         "n|enum|public.category_type",
         "e|enum|public.category_type",
         "n|type|public.category_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "ledger_type"
-      ],
+      "statementTarget": ["enum", "public", "ledger_type"],
       "writes": [
         "s|enum|public.ledger_type",
         "n|enum|public.ledger_type",
         "e|enum|public.ledger_type",
         "n|type|public.ledger_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "transaction_type"
-      ],
+      "statementTarget": ["enum", "public", "transaction_type"],
       "writes": [
         "s|enum|public.transaction_type",
         "n|enum|public.transaction_type",
         "e|enum|public.transaction_type",
         "n|type|public.transaction_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "account_movements"
-      ],
+      "statementTarget": ["table", "public", "account_movements"],
       "writes": [
         "s|tbl|public.account_movements",
         "n|tbl|public.account_movements",
@@ -90,17 +60,11 @@
         "n|type|public.account_movements",
         "n|rel|public.account_movements_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "accounts"
-      ],
+      "statementTarget": ["table", "public", "accounts"],
       "writes": [
         "s|tbl|public.accounts",
         "n|tbl|public.accounts",
@@ -110,18 +74,11 @@
         "n|rel|public.accounts_pkey",
         "n|rel|public.accounts_organization_id_unique"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.account_type"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.account_type"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "categories"
-      ],
+      "statementTarget": ["table", "public", "categories"],
       "writes": [
         "s|tbl|public.categories",
         "n|tbl|public.categories",
@@ -132,18 +89,11 @@
         "n|rel|public.categories_organization_ledger_id_unique",
         "n|rel|public.categories_parent_scope_unique"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.category_type"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.category_type"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "ledgers"
-      ],
+      "statementTarget": ["table", "public", "ledgers"],
       "writes": [
         "s|tbl|public.ledgers",
         "n|tbl|public.ledgers",
@@ -153,18 +103,11 @@
         "n|rel|public.ledgers_pkey",
         "n|rel|public.ledgers_organization_id_unique"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.ledger_type"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.ledger_type"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "transactions"
-      ],
+      "statementTarget": ["table", "public", "transactions"],
       "writes": [
         "s|tbl|public.transactions",
         "n|tbl|public.transactions",
@@ -174,46 +117,27 @@
         "n|rel|public.transactions_pkey",
         "n|rel|public.transactions_organization_id_unique"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.transaction_type"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.transaction_type"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "organizations",
-        "base_currency"
-      ],
+      "statementTarget": ["column", "public", "organizations", "base_currency"],
       "writes": [
         "s|col|public.organizations.base_currency",
         "n|col|public.organizations.base_currency",
         "e|col|public.organizations.base_currency"
       ],
-      "reads": [
-        "n|tbl|public.organizations",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.organizations", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "organizations",
-        "timezone"
-      ],
+      "statementTarget": ["column", "public", "organizations", "timezone"],
       "writes": [
         "s|col|public.organizations.timezone",
         "n|col|public.organizations.timezone",
         "e|col|public.organizations.timezone"
       ],
-      "reads": [
-        "n|tbl|public.organizations",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.organizations", "n|sch|public"]
     },
     {
       "statementType": "create_index",
@@ -239,12 +163,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "accounts",
-        "accounts_organization_deleted_sort_idx"
-      ],
+      "statementTarget": ["index", "public", "accounts", "accounts_organization_deleted_sort_idx"],
       "writes": [
         "s|idx|public.accounts_organization_deleted_sort_idx",
         "n|idx|public.accounts_organization_deleted_sort_idx",
@@ -261,12 +180,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "categories",
-        "categories_active_root_name_unique"
-      ],
+      "statementTarget": ["index", "public", "categories", "categories_active_root_name_unique"],
       "writes": [
         "s|idx|public.categories_active_root_name_unique",
         "n|idx|public.categories_active_root_name_unique",
@@ -284,12 +198,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "categories",
-        "categories_active_child_name_unique"
-      ],
+      "statementTarget": ["index", "public", "categories", "categories_active_child_name_unique"],
       "writes": [
         "s|idx|public.categories_active_child_name_unique",
         "n|idx|public.categories_active_child_name_unique",
@@ -308,12 +217,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "categories",
-        "categories_scope_parent_deleted_idx"
-      ],
+      "statementTarget": ["index", "public", "categories", "categories_scope_parent_deleted_idx"],
       "writes": [
         "s|idx|public.categories_scope_parent_deleted_idx",
         "n|idx|public.categories_scope_parent_deleted_idx",
@@ -332,12 +236,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "ledgers",
-        "ledgers_organization_deleted_idx"
-      ],
+      "statementTarget": ["index", "public", "ledgers", "ledgers_organization_deleted_idx"],
       "writes": [
         "s|idx|public.ledgers_organization_deleted_idx",
         "n|idx|public.ledgers_organization_deleted_idx",
@@ -365,11 +264,7 @@
         "e|idx|public.ledgers_organization_active_default_unique",
         "n|rel|public.ledgers_organization_active_default_unique"
       ],
-      "reads": [
-        "n|tbl|public.ledgers",
-        "n|sch|public",
-        "n|col|public.ledgers.organization_id"
-      ]
+      "reads": ["n|tbl|public.ledgers", "n|sch|public", "n|col|public.ledgers.organization_id"]
     },
     {
       "statementType": "create_index",
@@ -439,11 +334,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "account_movements"
-      ],
+      "statementTarget": ["table", "public", "account_movements"],
       "writes": [
         "s|fk|public.account_movements.account_movements_organization_id_organizations_id_fkey",
         "n|fk|public.account_movements.account_movements_organization_id_organizations_id_fkey",
@@ -462,11 +353,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "account_movements"
-      ],
+      "statementTarget": ["table", "public", "account_movements"],
       "writes": [
         "s|fk|public.account_movements.account_movements_organization_transaction_fk",
         "n|fk|public.account_movements.account_movements_organization_transaction_fk",
@@ -487,11 +374,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "account_movements"
-      ],
+      "statementTarget": ["table", "public", "account_movements"],
       "writes": [
         "s|fk|public.account_movements.account_movements_organization_account_fk",
         "n|fk|public.account_movements.account_movements_organization_account_fk",
@@ -512,11 +395,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "accounts"
-      ],
+      "statementTarget": ["table", "public", "accounts"],
       "writes": [
         "s|fk|public.accounts.accounts_organization_id_organizations_id_fkey",
         "n|fk|public.accounts.accounts_organization_id_organizations_id_fkey",
@@ -535,11 +414,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "accounts"
-      ],
+      "statementTarget": ["table", "public", "accounts"],
       "writes": [
         "s|fk|public.accounts.accounts_created_by_user_id_users_id_fkey",
         "n|fk|public.accounts.accounts_created_by_user_id_users_id_fkey",
@@ -558,11 +433,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "accounts"
-      ],
+      "statementTarget": ["table", "public", "accounts"],
       "writes": [
         "s|fk|public.accounts.accounts_deleted_by_user_id_users_id_fkey",
         "n|fk|public.accounts.accounts_deleted_by_user_id_users_id_fkey",
@@ -581,11 +452,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "categories"
-      ],
+      "statementTarget": ["table", "public", "categories"],
       "writes": [
         "s|fk|public.categories.categories_organization_id_organizations_id_fkey",
         "n|fk|public.categories.categories_organization_id_organizations_id_fkey",
@@ -604,11 +471,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "categories"
-      ],
+      "statementTarget": ["table", "public", "categories"],
       "writes": [
         "s|fk|public.categories.categories_created_by_user_id_users_id_fkey",
         "n|fk|public.categories.categories_created_by_user_id_users_id_fkey",
@@ -627,11 +490,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "categories"
-      ],
+      "statementTarget": ["table", "public", "categories"],
       "writes": [
         "s|fk|public.categories.categories_deleted_by_user_id_users_id_fkey",
         "n|fk|public.categories.categories_deleted_by_user_id_users_id_fkey",
@@ -650,11 +509,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "categories"
-      ],
+      "statementTarget": ["table", "public", "categories"],
       "writes": [
         "s|fk|public.categories.categories_organization_ledger_fk",
         "n|fk|public.categories.categories_organization_ledger_fk",
@@ -675,11 +530,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "categories"
-      ],
+      "statementTarget": ["table", "public", "categories"],
       "writes": [
         "s|fk|public.categories.categories_parent_scope_fk",
         "n|fk|public.categories.categories_parent_scope_fk",
@@ -704,11 +555,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "ledgers"
-      ],
+      "statementTarget": ["table", "public", "ledgers"],
       "writes": [
         "s|fk|public.ledgers.ledgers_organization_id_organizations_id_fkey",
         "n|fk|public.ledgers.ledgers_organization_id_organizations_id_fkey",
@@ -727,11 +574,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "ledgers"
-      ],
+      "statementTarget": ["table", "public", "ledgers"],
       "writes": [
         "s|fk|public.ledgers.ledgers_created_by_user_id_users_id_fkey",
         "n|fk|public.ledgers.ledgers_created_by_user_id_users_id_fkey",
@@ -750,11 +593,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "ledgers"
-      ],
+      "statementTarget": ["table", "public", "ledgers"],
       "writes": [
         "s|fk|public.ledgers.ledgers_deleted_by_user_id_users_id_fkey",
         "n|fk|public.ledgers.ledgers_deleted_by_user_id_users_id_fkey",
@@ -773,11 +612,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "transactions"
-      ],
+      "statementTarget": ["table", "public", "transactions"],
       "writes": [
         "s|fk|public.transactions.transactions_organization_id_organizations_id_fkey",
         "n|fk|public.transactions.transactions_organization_id_organizations_id_fkey",
@@ -796,11 +631,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "transactions"
-      ],
+      "statementTarget": ["table", "public", "transactions"],
       "writes": [
         "s|fk|public.transactions.transactions_created_by_user_id_users_id_fkey",
         "n|fk|public.transactions.transactions_created_by_user_id_users_id_fkey",
@@ -819,11 +650,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "transactions"
-      ],
+      "statementTarget": ["table", "public", "transactions"],
       "writes": [
         "s|fk|public.transactions.transactions_updated_by_user_id_users_id_fkey",
         "n|fk|public.transactions.transactions_updated_by_user_id_users_id_fkey",
@@ -842,11 +669,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "transactions"
-      ],
+      "statementTarget": ["table", "public", "transactions"],
       "writes": [
         "s|fk|public.transactions.transactions_deleted_by_user_id_users_id_fkey",
         "n|fk|public.transactions.transactions_deleted_by_user_id_users_id_fkey",
@@ -865,11 +688,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "transactions"
-      ],
+      "statementTarget": ["table", "public", "transactions"],
       "writes": [
         "s|fk|public.transactions.transactions_organization_ledger_fk",
         "n|fk|public.transactions.transactions_organization_ledger_fk",
@@ -890,11 +709,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "transactions"
-      ],
+      "statementTarget": ["table", "public", "transactions"],
       "writes": [
         "s|fk|public.transactions.transactions_category_scope_fk",
         "n|fk|public.transactions.transactions_category_scope_fk",
@@ -967,13 +782,7 @@
       "row": {
         "schema": "public",
         "name": "account_type",
-        "values": [
-          "cash",
-          "bank",
-          "e_wallet",
-          "credit_card",
-          "other"
-        ],
+        "values": ["cash", "bank", "e_wallet", "credit_card", "other"],
         "entityType": "enums"
       }
     },
@@ -982,10 +791,7 @@
       "row": {
         "schema": "public",
         "name": "category_type",
-        "values": [
-          "income",
-          "expense"
-        ],
+        "values": ["income", "expense"],
         "entityType": "enums"
       }
     },
@@ -994,10 +800,7 @@
       "row": {
         "schema": "public",
         "name": "ledger_type",
-        "values": [
-          "personal",
-          "rental"
-        ],
+        "values": ["personal", "rental"],
         "entityType": "enums"
       }
     },
@@ -1006,13 +809,7 @@
       "row": {
         "schema": "public",
         "name": "transaction_type",
-        "values": [
-          "income",
-          "expense",
-          "transfer",
-          "excluded_inflow",
-          "excluded_outflow"
-        ],
+        "values": ["income", "expense", "transfer", "excluded_inflow", "excluded_outflow"],
         "entityType": "enums"
       }
     },
@@ -2377,14 +2174,10 @@
         "table": "account_movements",
         "name": "account_movements_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2397,16 +2190,10 @@
         "table": "account_movements",
         "name": "account_movements_organization_transaction_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "transaction_id"
-        ],
+        "columns": ["organization_id", "transaction_id"],
         "schemaTo": "public",
         "tableTo": "transactions",
-        "columnsTo": [
-          "organization_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2419,16 +2206,10 @@
         "table": "account_movements",
         "name": "account_movements_organization_account_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "account_id"
-        ],
+        "columns": ["organization_id", "account_id"],
         "schemaTo": "public",
         "tableTo": "accounts",
-        "columnsTo": [
-          "organization_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2441,14 +2222,10 @@
         "table": "accounts",
         "name": "accounts_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2461,14 +2238,10 @@
         "table": "accounts",
         "name": "accounts_created_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "created_by_user_id"
-        ],
+        "columns": ["created_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2481,14 +2254,10 @@
         "table": "accounts",
         "name": "accounts_deleted_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "deleted_by_user_id"
-        ],
+        "columns": ["deleted_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2501,14 +2270,10 @@
         "table": "categories",
         "name": "categories_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2521,14 +2286,10 @@
         "table": "categories",
         "name": "categories_created_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "created_by_user_id"
-        ],
+        "columns": ["created_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2541,14 +2302,10 @@
         "table": "categories",
         "name": "categories_deleted_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "deleted_by_user_id"
-        ],
+        "columns": ["deleted_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2561,16 +2318,10 @@
         "table": "categories",
         "name": "categories_organization_ledger_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "ledger_id"
-        ],
+        "columns": ["organization_id", "ledger_id"],
         "schemaTo": "public",
         "tableTo": "ledgers",
-        "columnsTo": [
-          "organization_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2583,20 +2334,10 @@
         "table": "categories",
         "name": "categories_parent_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "ledger_id",
-          "type",
-          "parent_id"
-        ],
+        "columns": ["organization_id", "ledger_id", "type", "parent_id"],
         "schemaTo": "public",
         "tableTo": "categories",
-        "columnsTo": [
-          "organization_id",
-          "ledger_id",
-          "type",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "ledger_id", "type", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2609,14 +2350,10 @@
         "table": "ledgers",
         "name": "ledgers_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2629,14 +2366,10 @@
         "table": "ledgers",
         "name": "ledgers_created_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "created_by_user_id"
-        ],
+        "columns": ["created_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2649,14 +2382,10 @@
         "table": "ledgers",
         "name": "ledgers_deleted_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "deleted_by_user_id"
-        ],
+        "columns": ["deleted_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2669,14 +2398,10 @@
         "table": "transactions",
         "name": "transactions_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2689,14 +2414,10 @@
         "table": "transactions",
         "name": "transactions_created_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "created_by_user_id"
-        ],
+        "columns": ["created_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2709,14 +2430,10 @@
         "table": "transactions",
         "name": "transactions_updated_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "updated_by_user_id"
-        ],
+        "columns": ["updated_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2729,14 +2446,10 @@
         "table": "transactions",
         "name": "transactions_deleted_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "deleted_by_user_id"
-        ],
+        "columns": ["deleted_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2749,16 +2462,10 @@
         "table": "transactions",
         "name": "transactions_organization_ledger_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "ledger_id"
-        ],
+        "columns": ["organization_id", "ledger_id"],
         "schemaTo": "public",
         "tableTo": "ledgers",
-        "columnsTo": [
-          "organization_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2771,18 +2478,10 @@
         "table": "transactions",
         "name": "transactions_category_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "ledger_id",
-          "category_id"
-        ],
+        "columns": ["organization_id", "ledger_id", "category_id"],
         "schemaTo": "public",
         "tableTo": "categories",
-        "columnsTo": [
-          "organization_id",
-          "ledger_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "ledger_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -2794,9 +2493,7 @@
         "schema": "public",
         "table": "account_movements",
         "name": "account_movements_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -2807,9 +2504,7 @@
         "schema": "public",
         "table": "accounts",
         "name": "accounts_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -2820,9 +2515,7 @@
         "schema": "public",
         "table": "categories",
         "name": "categories_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -2833,9 +2526,7 @@
         "schema": "public",
         "table": "ledgers",
         "name": "ledgers_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -2846,9 +2537,7 @@
         "schema": "public",
         "table": "transactions",
         "name": "transactions_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -2860,10 +2549,7 @@
         "table": "accounts",
         "name": "accounts_organization_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "id"
-        ],
+        "columns": ["organization_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -2875,11 +2561,7 @@
         "table": "categories",
         "name": "categories_organization_ledger_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "ledger_id",
-          "id"
-        ],
+        "columns": ["organization_id", "ledger_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -2891,12 +2573,7 @@
         "table": "categories",
         "name": "categories_parent_scope_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "ledger_id",
-          "type",
-          "id"
-        ],
+        "columns": ["organization_id", "ledger_id", "type", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -2908,10 +2585,7 @@
         "table": "ledgers",
         "name": "ledgers_organization_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "id"
-        ],
+        "columns": ["organization_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -2923,10 +2597,7 @@
         "table": "transactions",
         "name": "transactions_organization_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "id"
-        ],
+        "columns": ["organization_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }

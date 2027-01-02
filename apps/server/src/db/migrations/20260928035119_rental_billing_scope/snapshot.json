@@ -3,17 +3,11 @@
   "version": "9",
   "dialect": "postgres",
   "id": "d9ceef85-18db-4260-9508-f3a25475a269",
-  "prevIds": [
-    "f82bf591-e726-4094-b4d7-73b3de5a8375"
-  ],
+  "prevIds": ["f82bf591-e726-4094-b4d7-73b3de5a8375"],
   "footprints": [
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_bills"
-      ],
+      "statementTarget": ["table", "public", "rental_bills"],
       "writes": [
         "s|fk|public.rental_bills.rental_bills_property_scope_fk",
         "n|fk|public.rental_bills.rental_bills_property_scope_fk",
@@ -34,11 +28,7 @@
     },
     {
       "statementType": "recreate_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_bills"
-      ],
+      "statementTarget": ["table", "public", "rental_bills"],
       "writes": [
         "s|fk|public.rental_bills.rental_bills_contract_scope_fk",
         "n|fk|public.rental_bills.rental_bills_contract_scope_fk",
@@ -67,16 +57,10 @@
         "table": "rental_bills",
         "name": "rental_bills_property_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "property_id"
-        ],
+        "columns": ["organization_id", "property_id"],
         "schemaTo": "public",
         "tableTo": "rental_properties",
-        "columnsTo": [
-          "organization_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -86,14 +70,8 @@
       "op": "alter",
       "key": "fks\u0000[\"public\",\"rental_bills\",\"rental_bills_contract_scope_fk\"]",
       "set": {
-        "columns": [
-          "organization_id",
-          "contract_id"
-        ],
-        "columnsTo": [
-          "organization_id",
-          "id"
-        ]
+        "columns": ["organization_id", "contract_id"],
+        "columnsTo": ["organization_id", "id"]
       }
     }
   ]

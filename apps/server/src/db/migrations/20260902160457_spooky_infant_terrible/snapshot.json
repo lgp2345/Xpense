@@ -3,9 +3,7 @@
   "version": "9",
   "dialect": "postgres",
   "id": "05e071e2-1651-4ccb-a349-318d0a425419",
-  "prevIds": [
-    "b368fe23-033a-47f2-9ba6-9a5854b8be93"
-  ],
+  "prevIds": ["b368fe23-033a-47f2-9ba6-9a5854b8be93"],
   "footprints": [
     {
       "statementType": "add_column",
@@ -20,28 +18,17 @@
         "n|col|public.rental_contract_party_periods.primary_contact_phone_snapshot",
         "e|col|public.rental_contract_party_periods.primary_contact_phone_snapshot"
       ],
-      "reads": [
-        "n|tbl|public.rental_contract_party_periods",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.rental_contract_party_periods", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "rental_tenants",
-        "primary_contact_phone"
-      ],
+      "statementTarget": ["column", "public", "rental_tenants", "primary_contact_phone"],
       "writes": [
         "s|col|public.rental_tenants.primary_contact_phone",
         "n|col|public.rental_tenants.primary_contact_phone",
         "e|col|public.rental_tenants.primary_contact_phone"
       ],
-      "reads": [
-        "n|tbl|public.rental_tenants",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.rental_tenants", "n|sch|public"]
     }
   ],
   "deltas": [

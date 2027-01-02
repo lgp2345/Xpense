@@ -3,51 +3,33 @@
   "version": "9",
   "dialect": "postgres",
   "id": "f9227018-5275-417c-99d1-cc15933331d9",
-  "prevIds": [
-    "49219d37-8591-46be-8e27-10d3fab73dd5"
-  ],
+  "prevIds": ["49219d37-8591-46be-8e27-10d3fab73dd5"],
   "footprints": [
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "rental_property_type"
-      ],
+      "statementTarget": ["enum", "public", "rental_property_type"],
       "writes": [
         "s|enum|public.rental_property_type",
         "n|enum|public.rental_property_type",
         "e|enum|public.rental_property_type",
         "n|type|public.rental_property_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "rental_space_type"
-      ],
+      "statementTarget": ["enum", "public", "rental_space_type"],
       "writes": [
         "s|enum|public.rental_space_type",
         "n|enum|public.rental_space_type",
         "e|enum|public.rental_space_type",
         "n|type|public.rental_space_type"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_properties"
-      ],
+      "statementTarget": ["table", "public", "rental_properties"],
       "writes": [
         "s|tbl|public.rental_properties",
         "n|tbl|public.rental_properties",
@@ -58,18 +40,11 @@
         "n|rel|public.rental_properties_organization_id_unique",
         "n|rel|public.rental_properties_organization_ledger_unique"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.rental_property_type"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.rental_property_type"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_spaces"
-      ],
+      "statementTarget": ["table", "public", "rental_spaces"],
       "writes": [
         "s|tbl|public.rental_spaces",
         "n|tbl|public.rental_spaces",
@@ -79,10 +54,7 @@
         "n|rel|public.rental_spaces_pkey",
         "n|rel|public.rental_spaces_organization_property_id_unique"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.rental_space_type"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.rental_space_type"]
     },
     {
       "statementType": "create_index",
@@ -242,11 +214,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_properties"
-      ],
+      "statementTarget": ["table", "public", "rental_properties"],
       "writes": [
         "s|fk|public.rental_properties.rental_properties_organization_id_organizations_id_fkey",
         "n|fk|public.rental_properties.rental_properties_organization_id_organizations_id_fkey",
@@ -265,11 +233,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_properties"
-      ],
+      "statementTarget": ["table", "public", "rental_properties"],
       "writes": [
         "s|fk|public.rental_properties.rental_properties_created_by_user_id_users_id_fkey",
         "n|fk|public.rental_properties.rental_properties_created_by_user_id_users_id_fkey",
@@ -288,11 +252,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_properties"
-      ],
+      "statementTarget": ["table", "public", "rental_properties"],
       "writes": [
         "s|fk|public.rental_properties.rental_properties_updated_by_user_id_users_id_fkey",
         "n|fk|public.rental_properties.rental_properties_updated_by_user_id_users_id_fkey",
@@ -311,11 +271,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_properties"
-      ],
+      "statementTarget": ["table", "public", "rental_properties"],
       "writes": [
         "s|fk|public.rental_properties.rental_properties_deleted_by_user_id_users_id_fkey",
         "n|fk|public.rental_properties.rental_properties_deleted_by_user_id_users_id_fkey",
@@ -334,11 +290,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_properties"
-      ],
+      "statementTarget": ["table", "public", "rental_properties"],
       "writes": [
         "s|fk|public.rental_properties.rental_properties_organization_ledger_fk",
         "n|fk|public.rental_properties.rental_properties_organization_ledger_fk",
@@ -359,11 +311,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_spaces"
-      ],
+      "statementTarget": ["table", "public", "rental_spaces"],
       "writes": [
         "s|fk|public.rental_spaces.rental_spaces_organization_id_organizations_id_fkey",
         "n|fk|public.rental_spaces.rental_spaces_organization_id_organizations_id_fkey",
@@ -382,11 +330,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_spaces"
-      ],
+      "statementTarget": ["table", "public", "rental_spaces"],
       "writes": [
         "s|fk|public.rental_spaces.rental_spaces_created_by_user_id_users_id_fkey",
         "n|fk|public.rental_spaces.rental_spaces_created_by_user_id_users_id_fkey",
@@ -405,11 +349,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_spaces"
-      ],
+      "statementTarget": ["table", "public", "rental_spaces"],
       "writes": [
         "s|fk|public.rental_spaces.rental_spaces_updated_by_user_id_users_id_fkey",
         "n|fk|public.rental_spaces.rental_spaces_updated_by_user_id_users_id_fkey",
@@ -428,11 +368,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_spaces"
-      ],
+      "statementTarget": ["table", "public", "rental_spaces"],
       "writes": [
         "s|fk|public.rental_spaces.rental_spaces_deleted_by_user_id_users_id_fkey",
         "n|fk|public.rental_spaces.rental_spaces_deleted_by_user_id_users_id_fkey",
@@ -451,11 +387,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_spaces"
-      ],
+      "statementTarget": ["table", "public", "rental_spaces"],
       "writes": [
         "s|fk|public.rental_spaces.rental_spaces_organization_property_fk",
         "n|fk|public.rental_spaces.rental_spaces_organization_property_fk",
@@ -476,11 +408,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_spaces"
-      ],
+      "statementTarget": ["table", "public", "rental_spaces"],
       "writes": [
         "s|fk|public.rental_spaces.rental_spaces_parent_scope_fk",
         "n|fk|public.rental_spaces.rental_spaces_parent_scope_fk",
@@ -1422,14 +1350,10 @@
         "table": "rental_properties",
         "name": "rental_properties_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1442,14 +1366,10 @@
         "table": "rental_properties",
         "name": "rental_properties_created_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "created_by_user_id"
-        ],
+        "columns": ["created_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1462,14 +1382,10 @@
         "table": "rental_properties",
         "name": "rental_properties_updated_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "updated_by_user_id"
-        ],
+        "columns": ["updated_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1482,14 +1398,10 @@
         "table": "rental_properties",
         "name": "rental_properties_deleted_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "deleted_by_user_id"
-        ],
+        "columns": ["deleted_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1502,16 +1414,10 @@
         "table": "rental_properties",
         "name": "rental_properties_organization_ledger_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "ledger_id"
-        ],
+        "columns": ["organization_id", "ledger_id"],
         "schemaTo": "public",
         "tableTo": "ledgers",
-        "columnsTo": [
-          "organization_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1524,14 +1430,10 @@
         "table": "rental_spaces",
         "name": "rental_spaces_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "public",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1544,14 +1446,10 @@
         "table": "rental_spaces",
         "name": "rental_spaces_created_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "created_by_user_id"
-        ],
+        "columns": ["created_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1564,14 +1462,10 @@
         "table": "rental_spaces",
         "name": "rental_spaces_updated_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "updated_by_user_id"
-        ],
+        "columns": ["updated_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1584,14 +1478,10 @@
         "table": "rental_spaces",
         "name": "rental_spaces_deleted_by_user_id_users_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "deleted_by_user_id"
-        ],
+        "columns": ["deleted_by_user_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1604,16 +1494,10 @@
         "table": "rental_spaces",
         "name": "rental_spaces_organization_property_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "property_id"
-        ],
+        "columns": ["organization_id", "property_id"],
         "schemaTo": "public",
         "tableTo": "rental_properties",
-        "columnsTo": [
-          "organization_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1626,18 +1510,10 @@
         "table": "rental_spaces",
         "name": "rental_spaces_parent_scope_fk",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "property_id",
-          "parent_id"
-        ],
+        "columns": ["organization_id", "property_id", "parent_id"],
         "schemaTo": "public",
         "tableTo": "rental_spaces",
-        "columnsTo": [
-          "organization_id",
-          "property_id",
-          "id"
-        ],
+        "columnsTo": ["organization_id", "property_id", "id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -1649,9 +1525,7 @@
         "schema": "public",
         "table": "rental_properties",
         "name": "rental_properties_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1662,9 +1536,7 @@
         "schema": "public",
         "table": "rental_spaces",
         "name": "rental_spaces_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1676,10 +1548,7 @@
         "table": "rental_properties",
         "name": "rental_properties_organization_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "id"
-        ],
+        "columns": ["organization_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -1691,10 +1560,7 @@
         "table": "rental_properties",
         "name": "rental_properties_organization_ledger_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "ledger_id"
-        ],
+        "columns": ["organization_id", "ledger_id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -1706,11 +1572,7 @@
         "table": "rental_spaces",
         "name": "rental_spaces_organization_property_id_unique",
         "nameExplicit": true,
-        "columns": [
-          "organization_id",
-          "property_id",
-          "id"
-        ],
+        "columns": ["organization_id", "property_id", "id"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }

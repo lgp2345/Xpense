@@ -3,17 +3,11 @@
   "version": "9",
   "dialect": "postgres",
   "id": "55b253c9-2a89-4075-af0b-d3b26d161a1f",
-  "prevIds": [
-    "0a7d1d31-a9a9-4410-b101-636de38939e0"
-  ],
+  "prevIds": ["0a7d1d31-a9a9-4410-b101-636de38939e0"],
   "footprints": [
     {
       "statementType": "drop_unique",
-      "statementTarget": [
-        "table",
-        "public",
-        "rental_billing_starts"
-      ],
+      "statementTarget": ["table", "public", "rental_billing_starts"],
       "writes": [
         "s|uq|public.rental_billing_starts.rental_billing_starts_contract_unique",
         "n|uq|public.rental_billing_starts.rental_billing_starts_contract_unique",
@@ -27,27 +21,17 @@
         "e|col|public.rental_billing_starts.organization_id",
         "e|col|public.rental_billing_starts.contract_id"
       ],
-      "sharedWrites": [
-        "e|uniqueness|public.rental_billing_starts.contract_id.organization_id"
-      ]
+      "sharedWrites": ["e|uniqueness|public.rental_billing_starts.contract_id.organization_id"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "rental_billing_starts",
-        "invalidated_at"
-      ],
+      "statementTarget": ["column", "public", "rental_billing_starts", "invalidated_at"],
       "writes": [
         "s|col|public.rental_billing_starts.invalidated_at",
         "n|col|public.rental_billing_starts.invalidated_at",
         "e|col|public.rental_billing_starts.invalidated_at"
       ],
-      "reads": [
-        "n|tbl|public.rental_billing_starts",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.rental_billing_starts", "n|sch|public"]
     },
     {
       "statementType": "create_index",
