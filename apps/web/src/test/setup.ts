@@ -1,4 +1,8 @@
 import "@testing-library/jest-dom/vitest";
+import { configure } from "@testing-library/react";
+
+// CI 下首次懒加载页面及依赖可能超过默认 1 秒，统一保留有界异步等待，不改变测试断言。
+configure({ asyncUtilTimeout: 3000 });
 
 const storage = new Map<string, string>();
 

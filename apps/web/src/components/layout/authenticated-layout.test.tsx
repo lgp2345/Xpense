@@ -659,7 +659,14 @@ describe("AuthenticatedLayout", () => {
 
   it("恢复路由可绕过菜单门控，但匿名会话仍不能呈现受保护内容", async () => {
     const store = createAuthStore();
-    const session = createWebSession({ authStore: store, baseUrl: "http://localhost:4000" });
+    const instance = axios.create();
+    const mock = new MockAdapter(instance);
+    mock.onGet(/\/user\/organizations$/).reply(200, { code: "OK", message: "ok", data: [] });
+    const session = createWebSession({
+      authStore: store,
+      baseUrl: "http://localhost:4000",
+      instance,
+    });
     const rootRoute = createRootRoute({
       component: () => <AuthenticatedLayout requiresMenuBootstrap={false} session={session} />,
     });
@@ -735,10 +742,12 @@ describe("AuthenticatedLayout", () => {
     expect(await screen.findByText("已退出")).toBeInTheDocument();
 
     await logoutStarted.promise;
+    expect(screen.queryByText("网络异常，请检查网络连接")).not.toBeInTheDocument();
     await act(async () => logoutResponse.reject(new Error("logout failed")));
 
     expect(await screen.findByText("网络异常，请检查网络连接")).toBeInTheDocument();
     expect(screen.getAllByText("网络异常，请检查网络连接")).toHaveLength(1);
+    expect(mock.history.post.filter(({ url }) => url?.endsWith("/auth/logout"))).toHaveLength(1);
     expect(screen.queryByRole("button", { name: "复制错误编号" })).not.toBeInTheDocument();
   });
 });
