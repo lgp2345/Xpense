@@ -7,7 +7,9 @@ node_modules
 **/src/test
 **/*.test.ts
 **/*.test.tsx
-*.tsbuildinfo
+**/*.test-fixture.ts
+**/*-test-helpers.ts
+**/*.tsbuildinfo
 coverage
 .env
 .env.*

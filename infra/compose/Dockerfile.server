@@ -23,9 +23,7 @@ RUN pnpm --filter @xpense/shared build
 RUN pnpm --filter @xpense/server build
 
 FROM build AS package
-RUN pnpm --filter @xpense/server deploy --legacy --prod /runtime && \
-    mkdir -p /runtime/node_modules/@xpense/shared/dist && \
-    cp -R packages/shared/dist/. /runtime/node_modules/@xpense/shared/dist/
+RUN pnpm --filter @xpense/server deploy --legacy --prod /runtime
 
 FROM node:26.13.0-alpine AS production
 WORKDIR /app
