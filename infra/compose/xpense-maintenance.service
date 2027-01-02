@@ -1,0 +1,11 @@
+[Unit]
+Description=Xpense production backup and local retention
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+User=xpense-deploy
+WorkingDirectory=/opt/xpense
+UMask=0077
+ExecStart=/bin/bash /opt/xpense/bin/storage.sh --daily

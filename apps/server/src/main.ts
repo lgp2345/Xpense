@@ -1,20 +1,25 @@
 import "reflect-metadata";
 
 import { NestFactory } from "@nestjs/core";
-import { type NestNodeApplication, NodeAdapter } from "@nestjs/platform-node";
+import type { NestNodeApplication } from "@nestjs/platform-node";
 import { ZodError } from "zod";
 import { AppModule } from "./app.module.js";
 import { createConsoleLogger } from "./common/logging/console-format.js";
 import { ServerConfigService } from "./config/config.service.js";
+import { createHttpAdapter } from "./config/http-adapter.js";
 import { LoggingConfigError } from "./config/logging-config.js";
 import { configureHttpApplication } from "./configure-http-application.js";
 import { LogDelivery } from "./modules/system-logs/log-delivery.js";
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestNodeApplication>(AppModule, new NodeAdapter(), {
-    logger: false,
-    abortOnError: false,
-  });
+  const app = await NestFactory.create<NestNodeApplication>(
+    AppModule,
+    createHttpAdapter(process.env.TRUSTED_PROXY_IP),
+    {
+      logger: false,
+      abortOnError: false,
+    },
+  );
   const config = app.get(ServerConfigService);
   const delivery = app.get(LogDelivery);
   delivery.start();

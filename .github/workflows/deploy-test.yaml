@@ -1,0 +1,69 @@
+name: Build and deploy test
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xpense-test
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yaml
+
+  build:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      release: ${{ steps.bundle.outputs.release }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: 登录 GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: 构建并发布镜像
+        id: bundle
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          release="$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          repository="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker buildx build --platform linux/amd64 --push \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --file infra/compose/Dockerfile.server --target build --tag "$repository-migration:$release" .
+          docker buildx build --platform linux/amd64 --push \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --file infra/compose/Dockerfile.server --tag "$repository-server:$release" \
+            --target production .
+          docker buildx build --platform linux/amd64 --push \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --file infra/compose/Dockerfile.web --target production --build-arg VITE_API_PREFIX=api \
+            --tag "$repository-web:$release" .
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          printf '发布版本: `%s`\n' "$release" >> "$GITHUB_STEP_SUMMARY"
+  deploy:
+    environment: test
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: 部署测试环境
+        env:
+          RELEASE_ID: ${{ needs.build.outputs.release }}
+          PUBLIC_ORIGIN: ${{ vars.PUBLIC_ORIGIN }}
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVER_SSH_KEY: ${{ secrets.TEST_SERVER_SSH_KEY }}
+          SERVER_SSH_KNOWN_HOSTS: ${{ secrets.SERVER_SSH_KNOWN_HOSTS }}
+        run: bash scripts/deploy/remote.sh test "$RELEASE_ID"

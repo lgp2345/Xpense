@@ -1,0 +1,33 @@
+name: Deploy production
+on:
+  workflow_dispatch:
+    inputs:
+      release_id:
+        description: 已通过测试环境验证的完整发布版本 ID
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xpense-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment: production
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: 发布已验证版本
+        env:
+          RELEASE_ID: ${{ inputs.release_id }}
+          PUBLIC_ORIGIN: ${{ vars.PUBLIC_ORIGIN }}
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVER_SSH_KEY: ${{ secrets.PROD_SERVER_SSH_KEY }}
+          SERVER_SSH_KNOWN_HOSTS: ${{ secrets.SERVER_SSH_KNOWN_HOSTS }}
+        run: bash scripts/deploy/remote.sh production "$RELEASE_ID"

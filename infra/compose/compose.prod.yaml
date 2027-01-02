@@ -1,0 +1,79 @@
+# 独立部署配置：仅从镜像仓库拉取，不在服务器构建。
+x-server: &server
+  image: ${SERVER_IMAGE:?SERVER_IMAGE is required}
+  env_file: ${XPENSE_ENV_FILE:?XPENSE_ENV_FILE is required}
+  environment: &server-env
+    NODE_ENV: production
+    PORT: "4000"
+    VITE_API_PREFIX: api
+    DATABASE_URL: postgresql://${APP_DB_NAME}:${DB_PASSWORD:?DB_PASSWORD is required}@postgres:5432/${APP_DB_NAME}
+    JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET is required}
+    RENTAL_PII_ENCRYPTION_KEY: ${RENTAL_PII_ENCRYPTION_KEY:?RENTAL_PII_ENCRYPTION_KEY is required}
+    RENTAL_PII_LOOKUP_KEY: ${RENTAL_PII_LOOKUP_KEY:?RENTAL_PII_LOOKUP_KEY is required}
+    WEB_ORIGIN: ${WEB_ORIGIN:?WEB_ORIGIN is required}
+    LOG_FILE_DIR: /app/logs
+  networks: [default, database]
+  logging: &logging
+    driver: json-file
+    options:
+      max-size: "20m"
+      max-file: "3"
+
+services:
+  db-prepare:
+    <<: *server
+    image: ${MIGRATION_IMAGE:?MIGRATION_IMAGE is required}
+    cpus: 0.75
+    mem_limit: 768m
+    command: pnpm --filter @xpense/server db:prepare
+    restart: "no"
+    profiles: [migration]
+
+  server:
+    <<: *server
+    environment:
+      <<: *server-env
+      TRUSTED_PROXY_IP: 172.29.${APP_SUBNET:?}.2
+    cpus: ${API_CPUS:?}
+    mem_limit: ${API_MEMORY:?}
+    restart: unless-stopped
+    volumes:
+      - server-logs:/app/logs
+    healthcheck:
+      test: [CMD-SHELL, "wget -qO- http://127.0.0.1:4000/api/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 10s
+
+  web:
+    image: ${WEB_IMAGE:?WEB_IMAGE is required}
+    restart: unless-stopped
+    cpus: 0.25
+    mem_limit: 96m
+    networks:
+      default:
+        ipv4_address: 172.29.${APP_SUBNET:?}.2
+    ports:
+      - "127.0.0.1:${APP_WEB_PORT:?APP_WEB_PORT is required}:80"
+    depends_on:
+      server:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD-SHELL, "wget -qO- http://127.0.0.1/api/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    logging: *logging
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.29.${APP_SUBNET:?}.0/24
+  database:
+    external: true
+    name: xpense-db-${XPENSE_ENV:?XPENSE_ENV is required}
+
+volumes:
+  server-logs:

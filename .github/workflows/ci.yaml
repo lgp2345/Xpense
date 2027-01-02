@@ -1,0 +1,61 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: ["feature/**"]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # GitHub 临时 Runner 专用数据库；不使用任何业务库连接或部署密钥。
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: xpense_ci
+          POSTGRES_PASSWORD: ci-only-disposable
+          POSTGRES_DB: xpense_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U xpense_ci -d xpense_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      VITE_API_PREFIX: api
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+      - run: npm install --global pnpm@10.30.2
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm check
+      - name: 验证数据库迁移
+        env:
+          DATABASE_URL: postgresql://xpense_ci:ci-only-disposable@127.0.0.1:5432/xpense_ci
+        run: pnpm --filter @xpense/server db:migrate
+      - name: 执行单元测试与隔离库集成测试
+        env:
+          RENTAL_MIGRATION_TEST_DATABASE_URL: postgresql://xpense_ci:ci-only-disposable@127.0.0.1:5432/xpense_ci
+          RENTAL_FINANCE_TEST_DDL_APPROVED: isolated-schema
+          OPERATION_LOG_TEST_DATABASE_URL: postgresql://xpense_ci:ci-only-disposable@127.0.0.1:5432/xpense_ci
+          SYSTEM_LOG_TEST_DATABASE_URL: postgresql://xpense_ci:ci-only-disposable@127.0.0.1:5432/xpense_ci
+        run: pnpm test --env-mode=loose
+  deployment-config:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: 验证部署脚本和 Compose 配置
+        run: |
+          bash scripts/deploy/deploy.test.sh
+          bash scripts/deploy/compose.test.sh
+          python3 scripts/deploy/storage.test.py

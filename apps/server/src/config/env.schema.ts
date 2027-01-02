@@ -51,6 +51,7 @@ const serverEnvSchema = z
     RENTAL_PII_LOOKUP_KEY: rentalPiiKeySchema,
     ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(900),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
+    TRUSTED_PROXY_IP: z.ipv4().optional(),
     WEB_ORIGIN: z.string().url(),
     VITE_API_PREFIX: z
       .string()
