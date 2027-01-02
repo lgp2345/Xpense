@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 
 import { describe, expect, it } from "vitest";
-
+import { readMigrationSnapshot } from "../test/migration-snapshot-test-helpers.js";
 import { stripSqlComments } from "./bookkeeping-migration-test-helpers.js";
 
 const migrationDirectory = new URL(
@@ -11,24 +11,8 @@ const migrationDirectory = new URL(
 const migrationUrl = new URL("migration.sql", migrationDirectory);
 const snapshotUrl = new URL("snapshot.json", migrationDirectory);
 
-type SnapshotEntity = {
-  entityType: string;
-  name?: string;
-  schema?: string;
-  table?: string;
-  type?: string;
-  identity?: { type?: string } | null;
-  columns?: string[];
-  columnsTo?: string[];
-  tableTo?: string;
-  where?: string | null;
-};
-
-type MigrationSnapshot = {
-  version: string;
-  dialect: string;
-  ddl: SnapshotEntity[];
-};
+type MigrationSnapshot = Awaited<ReturnType<typeof readMigrationSnapshot>>;
+type SnapshotEntity = MigrationSnapshot["ddl"][number];
 
 async function readOptionalFile(url: URL): Promise<string | null> {
   try {
@@ -207,8 +191,8 @@ describe("organization menu UUID-to-identity migration contract", () => {
 
     expect(source).not.toBeNull();
 
-    const snapshot = JSON.parse(requireSource(source)) as MigrationSnapshot;
-    expect(snapshot.version).toBe("8");
+    const snapshot = await readMigrationSnapshot("20260810230000_organization_menus");
+    expect(snapshot.version).toBe("9");
     expect(snapshot.dialect).toBe("postgres");
 
     expect(
@@ -222,8 +206,8 @@ describe("organization menu UUID-to-identity migration contract", () => {
         snapshot,
         (entity) =>
           entity.entityType === "columns" && entity.table === "menus" && entity.name === "id",
-      ).identity?.type,
-    ).toBe("always");
+      ),
+    ).toMatchObject({ identity: { type: "always" } });
     expect(
       findEntity(
         snapshot,
@@ -231,8 +215,8 @@ describe("organization menu UUID-to-identity migration contract", () => {
           entity.entityType === "columns" &&
           entity.table === "menus" &&
           entity.name === "parent_id",
-      ).type,
-    ).toBe("integer");
+      ),
+    ).toMatchObject({ type: "integer" });
     expect(
       snapshot.ddl.some(
         (entity) =>
@@ -244,9 +228,11 @@ describe("organization menu UUID-to-identity migration contract", () => {
       snapshot,
       (entity) => entity.entityType === "fks" && entity.name === "menus_organization_parent_fk",
     );
-    expect(parentForeignKey.columns).toEqual(["organization_id", "parent_id"]);
-    expect(parentForeignKey.tableTo).toBe("menus");
-    expect(parentForeignKey.columnsTo).toEqual(["organization_id", "id"]);
+    expect(parentForeignKey).toMatchObject({
+      columns: ["organization_id", "parent_id"],
+      tableTo: "menus",
+      columnsTo: ["organization_id", "id"],
+    });
   });
 });
 

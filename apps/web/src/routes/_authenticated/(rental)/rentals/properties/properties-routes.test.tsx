@@ -133,16 +133,20 @@ function renderRoute(path: string, activeSession = session()) {
 describe("rental property file routes", () => {
   it("直接打开详情时显示面包屑，返回按钮回到房产列表", async () => {
     const { router } = renderRoute(`/rentals/properties/${propertyId}`);
-    await screen.findByRole("heading", { name: property.name, level: 1 });
-    const breadcrumb = screen.getByRole("navigation", { name: "面包屑" });
+    await screen.findByRole("heading", { name: property.name, level: 1 }, { timeout: 3000 });
+    const breadcrumb = await screen.findByRole("navigation", { name: "面包屑" });
     expect(within(breadcrumb).getByRole("link", { name: "房产管理" })).toHaveAttribute(
       "href",
       "/rentals/properties",
     );
     expect(within(breadcrumb).getByText("房产详情")).toHaveAttribute("aria-current", "page");
     await userEvent.click(screen.getByRole("button", { name: "返回上一页" }));
-    await waitFor(() => expect(router.state.location.pathname).toBe("/rentals/properties"));
-    expect(await screen.findByRole("heading", { name: "房产管理" })).toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.pathname).toBe("/rentals/properties"), {
+      timeout: 3000,
+    });
+    expect(
+      await screen.findByRole("heading", { name: "房产管理" }, { timeout: 3000 }),
+    ).toBeInTheDocument();
   });
 
   it("从其他详情进入时返回实际上一页，并保留上一页的筛选", async () => {

@@ -40,15 +40,34 @@ export async function insertRentalPostgresFixture(
       VALUES (${userId}, ${`${userId}@example.invalid`}, 'unused-test-hash')`);
   await db.execute(sql`INSERT INTO organizations (id, name, created_by_user_id)
     VALUES (${organizationId}, ${`隔离租赁测试-${organizationId}`}, ${userId})`);
-  await db.insert(tables.rentalProperties).values({
-    id: propertyId,
-    organizationId,
-    name: "测试房产",
-    type: "residential_unit",
-    countryCode: "CN",
-    addressLine: "测试地址",
-    ...actor,
-  });
+  // 旧迁移在移除独立记账模块前要求房产绑定组织内租赁账本。
+  const [propertySchema] = Array.from(
+    await db.execute(sql`
+    SELECT EXISTS (
+      SELECT 1 FROM information_schema.columns
+      WHERE table_schema = current_schema() AND table_name = 'rental_properties'
+        AND column_name = 'ledger_id'
+    ) AS "hasLedger"
+  `),
+  ) as Array<{ hasLedger: boolean }>;
+  if (propertySchema?.hasLedger) {
+    const ledgerId = randomUUID();
+    await db.execute(sql`INSERT INTO ledgers (id, organization_id, name, type, created_by_user_id)
+      VALUES (${ledgerId}, ${organizationId}, '迁移测试租赁账本', 'rental', ${userId})`);
+    await db.execute(sql`INSERT INTO rental_properties
+      (id, organization_id, ledger_id, name, type, country_code, address_line, created_by_user_id, updated_by_user_id)
+      VALUES (${propertyId}, ${organizationId}, ${ledgerId}, '测试房产', 'residential_unit', 'CN', '测试地址', ${userId}, ${userId})`);
+  } else {
+    await db.insert(tables.rentalProperties).values({
+      id: propertyId,
+      organizationId,
+      name: "测试房产",
+      type: "residential_unit",
+      countryCode: "CN",
+      addressLine: "测试地址",
+      ...actor,
+    });
+  }
   await db.insert(tables.rentalSpaces).values({
     id: spaceId,
     organizationId,

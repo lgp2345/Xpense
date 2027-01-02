@@ -4,6 +4,7 @@ import { getTableName } from "drizzle-orm";
 import { getTableConfig } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
 
+import { readMigrationSnapshot } from "../test/migration-snapshot-test-helpers.js";
 import * as schema from "./schema.js";
 
 const migrationUrl = new URL("./migrations/20261026055429_remove_bookkeeping/", import.meta.url);
@@ -35,7 +36,7 @@ describe("记账数据结构移除", () => {
     expect(config.columns.find((column) => column.name === "organization_id")?.notNull).toBe(true);
   });
 
-  it("迁移只删除独立记账表，先解除房产外键且不级联删除租赁数据", () => {
+  it("迁移只删除独立记账表，先解除房产外键且不级联删除租赁数据", async () => {
     const droppedTables = [...migration.matchAll(/DROP TABLE "([^"]+)"/g)].map((match) => match[1]);
     expect(droppedTables.sort()).toEqual([
       "account_movements",
@@ -48,9 +49,7 @@ describe("记账数据结构移除", () => {
     expect(
       migration.indexOf('DROP CONSTRAINT "rental_properties_organization_ledger_fk"'),
     ).toBeLessThan(migration.indexOf('DROP TABLE "ledgers"'));
-    const snapshot = JSON.parse(readFileSync(new URL("snapshot.json", migrationUrl), "utf8")) as {
-      ddl: Array<{ entityType: string; name: string; table?: string }>;
-    };
+    const snapshot = await readMigrationSnapshot("20261026055429_remove_bookkeeping");
     const tableNames = snapshot.ddl
       .filter((item) => item.entityType === "tables")
       .map((item) => item.name);

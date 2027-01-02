@@ -696,15 +696,14 @@ describe("AuthenticatedLayout", () => {
     const user = userEvent.setup();
     const store = createAuthStore({ accessToken: "access-token" });
     store.getState().setCurrentUserContext(userContext);
-    let rejectLogout: (reason?: unknown) => void = () => undefined;
+    const logoutStarted = Promise.withResolvers<void>();
+    const logoutResponse = Promise.withResolvers<[number, unknown]>();
     const instance = axios.create();
     const mock = new MockAdapter(instance);
-    mock.onPost(/\/auth\/logout$/).reply(
-      () =>
-        new Promise<[number, unknown]>((_resolve, reject) => {
-          rejectLogout = reject;
-        }),
-    );
+    mock.onPost(/\/auth\/logout$/).reply(() => {
+      logoutStarted.resolve();
+      return logoutResponse.promise;
+    });
     mock.onAny().reply(200, { code: "OK", message: "ok", data: [] });
     const session = createWebSession({
       authStore: store,
@@ -735,7 +734,8 @@ describe("AuthenticatedLayout", () => {
 
     expect(await screen.findByText("已退出")).toBeInTheDocument();
 
-    await act(async () => rejectLogout(new Error("logout failed")));
+    await logoutStarted.promise;
+    await act(async () => logoutResponse.reject(new Error("logout failed")));
 
     expect(await screen.findByText("网络异常，请检查网络连接")).toBeInTheDocument();
     expect(screen.getAllByText("网络异常，请检查网络连接")).toHaveLength(1);

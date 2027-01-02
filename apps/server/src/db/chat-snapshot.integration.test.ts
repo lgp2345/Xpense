@@ -84,7 +84,7 @@ it.skipIf(!url)("快照按会话、本人和当前权限读取，保留原序号
     const run = await pg.db.transaction((tx) => generation.reserve(tx, owner, send));
     expect(run).toMatchObject({
       kind: "new",
-      reference: rows[1]?.ref,
+      reference: { ref: rows[1]?.ref, fields: { 空间: "乙" } },
       permissions: ["rental_spaces:read"],
     });
   });

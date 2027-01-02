@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { type NestNodeApplication, NodeAdapter } from "@nestjs/platform-node";
+import type { NestNodeApplication } from "@nestjs/platform-node";
 import { Test } from "@nestjs/testing";
 import { type ClientType, type PermissionKey, permissionKeys } from "@xpense/shared";
 import { AppModule } from "../app.module.js";
 import { ServerConfigService } from "../config/config.service.js";
+import { createHttpAdapter } from "../config/http-adapter.js";
 import { configureHttpApplication } from "../configure-http-application.js";
 import { DatabaseTransactionService } from "../db/database-transaction.service.js";
 import type { AppDb, AppDbTransaction } from "../db/db.module.js";
@@ -350,7 +351,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   }
   const moduleRef = await moduleBuilder.compile();
 
-  const app = moduleRef.createNestApplication<NestNodeApplication>(new NodeAdapter());
+  const app = moduleRef.createNestApplication<NestNodeApplication>(createHttpAdapter());
   const config = app.get(ServerConfigService);
   app.setGlobalPrefix(config.apiPrefix);
   configureHttpApplication(app);

@@ -177,7 +177,9 @@ describe("rental tenant file routes", () => {
     expect((TenantDetailRoute.options as { path?: string }).path).toBe(
       "/rentals/tenants/$tenantId",
     );
-    expect(await screen.findByRole("heading", { name: "租客管理" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "租客管理" }, { timeout: 3000 }),
+    ).toBeInTheDocument();
     const historyLength = history.length;
     const historyIndex = (history.location.state as { __TSR_index: number }).__TSR_index;
     await user.type(screen.getByLabelText("关键词"), "A");

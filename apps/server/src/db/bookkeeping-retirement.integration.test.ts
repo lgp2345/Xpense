@@ -67,7 +67,7 @@ describe.skipIf(!databaseUrl)("记账移除升级", () => {
           (${organizationId}, ${retired.id}, 'button', '新增交易', 'transactions:create'),
           (${organizationId}, ${preserved.id}, 'button', '新增房产', 'rental_properties:create')`;
 
-      await pg.applyMigrations();
+      await pg.applyMigrations("20261026055429_remove_bookkeeping");
 
       const tables = await pg.client<{ tablename: string }[]>`
         SELECT tablename FROM pg_tables WHERE schemaname = ${pg.schema}`;
@@ -96,6 +96,33 @@ describe.skipIf(!databaseUrl)("记账移除升级", () => {
       expect(
         await pg.client`SELECT id FROM permissions WHERE key LIKE 'transactions:%'`,
       ).toHaveLength(0);
+
+      // 后续迁移可以新增其他业务菜单，但不可恢复已移除的旧菜单、授权和账本关系。
+      await pg.applyMigrations();
+      expect(
+        await pg.client`SELECT id, parent_id, name FROM menus
+        WHERE organization_id = ${organizationId} AND id = ANY(${remainingMenus.map((menu) => menu.id)}::integer[])
+        ORDER BY id`,
+      ).toEqual(remainingMenus);
+      expect(
+        await pg.client`SELECT id FROM menus WHERE organization_id = ${organizationId}
+        AND (name = '记账管理' OR permission_code LIKE 'transactions:%')`,
+      ).toHaveLength(0);
+      expect(
+        await pg.client`SELECT id FROM permissions WHERE key LIKE 'transactions:%'`,
+      ).toHaveLength(0);
+      expect(
+        await pg.client`SELECT permission.key FROM role_permissions grant_row
+        JOIN permissions permission ON permission.id = grant_row.permission_id
+        WHERE grant_row.role_id = ${roleId}`,
+      ).toEqual(grants);
+      expect(await pg.client`SELECT * FROM rental_properties WHERE id = ${propertyId}`).toEqual([
+        property,
+      ]);
+      const finalTables = await pg.client<{ tablename: string }[]>`
+        SELECT tablename FROM pg_tables WHERE schemaname = ${pg.schema}`;
+      for (const name of ["ledgers", "accounts", "categories", "transactions", "account_movements"])
+        expect(finalTables.map((table) => table.tablename)).not.toContain(name);
     });
   });
 });

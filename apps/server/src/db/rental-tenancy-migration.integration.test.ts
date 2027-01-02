@@ -3,7 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 
 import postgres from "postgres";
 import { describe, expect, it } from "vitest";
-
+import { readMigrationSnapshot } from "../test/migration-snapshot-test-helpers.js";
 import { stripSqlComments } from "./bookkeeping-migration-test-helpers.js";
 
 type SnapshotEntity = {
@@ -194,16 +194,13 @@ async function readMigrationContaining(table: string): Promise<MigrationArtifact
 
     const directoryUrl = new URL(`${entry.name}/`, migrationsUrl);
     try {
-      const [migration, snapshotSource] = await Promise.all([
-        readFile(new URL("migration.sql", directoryUrl), "utf8"),
-        readFile(new URL("snapshot.json", directoryUrl), "utf8"),
-      ]);
+      const migration = await readFile(new URL("migration.sql", directoryUrl), "utf8");
 
       if (stripSqlComments(migration).includes(`CREATE TABLE "${table}"`)) {
         candidates.push({
           directoryName: entry.name,
           migration,
-          snapshot: JSON.parse(snapshotSource) as MigrationArtifact["snapshot"],
+          snapshot: await readMigrationSnapshot(entry.name),
         });
       }
     } catch (error) {
@@ -293,7 +290,7 @@ describe("rental tenant and contract migration contract", () => {
     const artifact = await readMigrationContaining("rental_tenants");
 
     expect(artifact.directoryName).toMatch(/^\d{14}_rental_tenants_contracts$/);
-    expect(artifact.snapshot).toMatchObject({ version: "8", dialect: "postgres" });
+    expect(artifact.snapshot).toMatchObject({ version: "9", dialect: "postgres" });
   });
 
   it("contains enum values, tables, a partial index, and exact composite scope FKs", async () => {

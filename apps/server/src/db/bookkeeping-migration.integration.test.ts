@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 
 import { describe, expect, it } from "vitest";
-
+import { readMigrationSnapshot } from "../test/migration-snapshot-test-helpers.js";
 import {
   bookkeepingPermissions,
   bookkeepingTables,
@@ -85,13 +85,9 @@ async function readBookkeepingMigration(): Promise<BookkeepingMigrationArtifact>
 
     const directoryUrl = new URL(`${entry.name}/`, migrationsUrl);
     let migration: string;
-    let snapshotSource: string;
 
     try {
-      [migration, snapshotSource] = await Promise.all([
-        readFile(new URL("migration.sql", directoryUrl), "utf8"),
-        readFile(new URL("snapshot.json", directoryUrl), "utf8"),
-      ]);
+      migration = await readFile(new URL("migration.sql", directoryUrl), "utf8");
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") {
         continue;
@@ -104,7 +100,7 @@ async function readBookkeepingMigration(): Promise<BookkeepingMigrationArtifact>
       candidates.push({
         directoryName: entry.name,
         migration,
-        snapshot: JSON.parse(snapshotSource) as MigrationSnapshot,
+        snapshot: await readMigrationSnapshot(entry.name),
       });
     }
   }
@@ -149,7 +145,7 @@ describe("bookkeeping migration contract", () => {
     const { migration, snapshot } = await readBookkeepingMigration();
     const executableSql = stripSqlComments(migration);
 
-    expect(snapshot.version).toBe("8");
+    expect(snapshot.version).toBe("9");
     expect(snapshot.dialect).toBe("postgres");
     for (const table of bookkeepingTables) {
       expect(snapshot.ddl).toContainEqual(

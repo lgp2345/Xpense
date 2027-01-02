@@ -5,27 +5,13 @@ import postgres from "postgres";
 import { describe, expect, it } from "vitest";
 
 import { normalizeStoredContractTime } from "../modules/rental/contract-time.rules.js";
+import { readMigrationSnapshot } from "../test/migration-snapshot-test-helpers.js";
 
 const migrationContents = readFileSync(
   new URL("./migrations/20261005104010_contract_local_datetime/migration.sql", import.meta.url),
   "utf8",
 );
 const migrationSql = migrationContents.replace(/\s+/g, " ");
-const schemaSnapshot = JSON.parse(
-  readFileSync(
-    new URL("./migrations/20261005104010_contract_local_datetime/snapshot.json", import.meta.url),
-    "utf8",
-  ),
-) as {
-  ddl: Array<{
-    type?: string;
-    notNull?: boolean;
-    value?: string;
-    name: string;
-    entityType: string;
-    table?: string;
-  }>;
-};
 
 describe("rental contract local datetime migration", () => {
   it("converts legacy start and end dates to their contract time boundaries", () => {
@@ -57,10 +43,11 @@ describe("rental contract local datetime migration", () => {
     );
   });
 
-  it("keeps nullable second-precision timestamps and the start-before-end constraint in its snapshot", () => {
-    const columns = schemaSnapshot.ddl.filter(
-      (entry) => entry.entityType === "columns" && entry.table === "rental_contracts",
-    );
+  it("keeps nullable second-precision timestamps and the start-before-end constraint in its snapshot", async () => {
+    const schemaSnapshot = await readMigrationSnapshot("20261005104010_contract_local_datetime");
+    const columns = schemaSnapshot.ddl
+      .filter((entry) => entry.entityType === "columns")
+      .filter((entry) => entry.table === "rental_contracts");
     for (const columnName of ["start_date", "end_date"]) {
       expect(columns.find((column) => column.name === columnName)).toMatchObject({
         type: "timestamp(0)",
@@ -69,10 +56,9 @@ describe("rental contract local datetime migration", () => {
     }
 
     expect(
-      schemaSnapshot.ddl.find(
-        (entry) =>
-          entry.entityType === "checks" && entry.name === "rental_contracts_date_order_check",
-      )?.value,
+      schemaSnapshot.ddl
+        .filter((entry) => entry.entityType === "checks")
+        .find((entry) => entry.name === "rental_contracts_date_order_check")?.value,
     ).toBe('"start_date" IS NULL OR "end_date" IS NULL OR "start_date" <= "end_date"');
   });
 
